@@ -11,13 +11,16 @@ build on the same requirements catalogue.
 
 This is a plan, not a promise. Dates are deliberately left out.
 
+Work is merged on the `develop` branch as each stage is completed. The first tagged
+release will be v1.0.0; until then, the version numbers below mark stages of work.
+
 ## Where we are
 
 | Release | Theme | Status |
 | --- | --- | --- |
-| v0.1.0 | Project foundation | In progress (work complete on `develop`, not yet released) |
-| v0.2.0 | Assessment toolbox | Next |
-| v0.3.0 | Developer enablement | Planned |
+| v0.1.0 | Project foundation | Complete |
+| v0.2.0 | Assessment toolbox | Complete |
+| v0.3.0 | Developer enablement | Next |
 | v0.4.0 | Repository integration | Planned |
 | v0.5.0 | Security as code | Planned |
 | v0.6.0 | Self-service portal | Planned |
@@ -40,22 +43,27 @@ This is a plan, not a promise. Dates are deliberately left out.
 
 A self-assessment workbook in the spirit of the OWASP SAMM toolbox.
 
-- [ ] Assessment data model (statuses, evidence, owners, exceptions)
-- [ ] Applicability questionnaire that suggests which chapters to review first
-- [ ] Excel workbook generated from the catalogue
-- [ ] Google Sheets version
-- [ ] Scorecard that reports evidence-backed verification coverage
-- [ ] "About & License" sheet in every workbook, so licence and attribution travel
+- [x] Assessment data model (statuses, evidence, owners, exceptions) with a JSON Schema
+- [x] Applicability questionnaire that suggests which chapters to review first
+- [x] Excel workbook generated from the catalogue
+- [x] Google Sheets support: the same workbook, with import instructions
+- [x] Scorecard that reports evidence-backed verification coverage
+- [x] "About & License" sheet in every workbook, so licence and attribution travel
       with the file
-- [ ] One worked example
+- [x] One worked example
+- [x] Tests that check the workbook formulas against the Python scoring rules
 
 The scorecard reports **coverage** (verified ÷ applicable requirements). It is not a
 maturity score, and a high percentage does not by itself mean a level has been achieved.
+
+Not included yet: a "Developer Guidance" sheet with plain-English help per requirement.
+That content is the subject of v0.3.0 and will be added to the workbook then.
 
 ### v0.3.0: Developer enablement
 
 - [ ] Plain-English guidance per requirement: what to build, why, how to test, what
       evidence to keep
+- [ ] "Developer Guidance" sheet in the assessment workbook
 - [ ] Architecture profiles (LLM application, RAG, agentic, MCP)
 - [ ] Verification examples
 

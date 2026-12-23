@@ -61,6 +61,9 @@ jobs:
       - run:
           name: Check the catalogue matches the vendored AISVS sources
           command: uv run aisvs-catalog check
+      - run:
+          name: Check the workbooks match the catalogue and examples
+          command: uv run aisvs-toolbox check
 
   licensing:
     description: Check that every file states its licence (REUSE)

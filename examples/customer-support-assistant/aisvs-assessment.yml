@@ -1,0 +1,467 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+# Worked example. The application, the people, the evidence and the results are all
+# invented to show how an assessment looks. They do not describe a real system.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+
+application:
+  name: customer-support-assistant
+  repository: https://github.com/example-org/customer-support-assistant
+  owner: Head of Customer Platform
+  team: customer-platform-team
+  environment: Production
+  architecture: >-
+    Chat assistant for support agents. Calls a hosted LLM through the provider API and
+    retrieves help-centre articles and past tickets from a vector database (RAG).
+    No tool calling, no agents, no MCP, no fine-tuning.
+  assessment_lead: Security champion, customer platform
+  assessment_date: "2026-12-01"
+  appsec_reviewer: AppSec team
+  next_review_date: "2027-06-01"
+
+target_level: 2
+
+capabilities:
+  llm: true
+  rag: true
+  agentic: false
+  mcp: false
+  model_training: false
+  self_hosted_models: false
+  sensitive_data: true
+  ai_assisted_coding: true
+
+# Chapters excluded from this assessment. Each exclusion needs a justification.
+scope:
+  C1:
+    in_scope: false
+    justification: The team does not train or fine-tune models and holds no training data.
+  C9:
+    in_scope: false
+    justification: The assistant cannot call tools or take actions. It only returns text to a human agent.
+  C10:
+    in_scope: false
+    justification: The application does not use the Model Context Protocol.
+
+# Requirements that are not listed here are "not_assessed".
+results:
+  C2.1.1:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_prompt_injection.py
+    review_date: "2026-12-01"
+  C2.1.2:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_prompt_injection.py
+    review_date: "2026-12-01"
+  C2.1.3:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_prompt_injection.py
+    review_date: "2026-12-01"
+  C2.1.4:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_prompt_injection.py
+    review_date: "2026-12-01"
+  C2.1.5:
+    status: partial
+    method: Automated test
+    owner: customer-platform-team
+    notes: "Screening covers chat input but not uploaded documents."
+  C2.1.6:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_prompt_injection.py
+    review_date: "2026-12-01"
+  C2.1.7:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_prompt_injection.py
+    review_date: "2026-12-01"
+  C2.2.1:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_prompt_injection.py
+    review_date: "2026-12-01"
+  C2.2.2:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_prompt_injection.py
+    review_date: "2026-12-01"
+  C2.2.3:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_prompt_injection.py
+    review_date: "2026-12-01"
+  C3.1.1:
+    status: verified
+    method: Manual review
+    evidence: docs/security/model-change-control.md
+    review_date: "2026-12-01"
+  C3.2.1:
+    status: verified
+    method: Manual review
+    evidence: docs/security/model-change-control.md
+    review_date: "2026-12-01"
+  C3.4.1:
+    status: verified
+    method: Manual review
+    evidence: docs/security/model-change-control.md
+    review_date: "2026-12-01"
+  C4.1.1:
+    status: verified
+    method: Manual review
+    evidence: infra/terraform/ai-workloads/
+    review_date: "2026-12-01"
+  C4.1.2:
+    status: verified
+    method: Manual review
+    evidence: infra/terraform/ai-workloads/
+    review_date: "2026-12-01"
+  C4.2.1:
+    status: not_applicable
+    notes: "Hosted model API only. The team operates no AI accelerator hardware."
+  C4.3.1:
+    status: not_applicable
+    notes: "No edge or on-device deployment."
+  C5.2.1:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_authorization.py
+    review_date: "2026-12-01"
+  C5.2.2:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_authorization.py
+    review_date: "2026-12-01"
+  C5.2.3:
+    status: failed
+    method: Automated test
+    owner: customer-platform-team
+    notes: "Retrieval does not yet filter documents by the caller's permissions."
+  C5.2.4:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_authorization.py
+    review_date: "2026-12-01"
+  C5.2.5:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_authorization.py
+    review_date: "2026-12-01"
+  C5.3.1:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_authorization.py
+    review_date: "2026-12-01"
+  C6.1.1:
+    status: not_applicable
+    notes: "No model files are imported. The model is consumed through the provider API."
+  C6.1.2:
+    status: verified
+    method: Vendor assurance
+    evidence: docs/security/vendor-assurance-model-provider.pdf
+    review_date: "2026-12-01"
+  C6.2.1:
+    status: verified
+    method: Vendor assurance
+    evidence: docs/security/vendor-assurance-model-provider.pdf
+    review_date: "2026-12-01"
+  C7.1.1:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_output_handling.py
+    review_date: "2026-12-01"
+  C7.1.2:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_output_handling.py
+    review_date: "2026-12-01"
+  C7.1.3:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_output_handling.py
+    review_date: "2026-12-01"
+  C7.2.1:
+    status: partial
+    method: Automated test
+    owner: customer-platform-team
+    notes: "Confidence scoring exists for answers but not for summaries."
+  C7.2.2:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_output_handling.py
+    review_date: "2026-12-01"
+  C7.3.1:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_output_handling.py
+    review_date: "2026-12-01"
+  C7.3.2:
+    status: failed
+    method: Automated test
+    owner: customer-platform-team
+    notes: "No output safety filter on the summarisation endpoint."
+  C7.3.3:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_output_handling.py
+    review_date: "2026-12-01"
+  C7.4.1:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_output_handling.py
+    review_date: "2026-12-01"
+  C7.4.2:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_output_handling.py
+    review_date: "2026-12-01"
+  C7.4.3:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_output_handling.py
+    review_date: "2026-12-01"
+  C8.1.1:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_vector_store_access.py
+    review_date: "2026-12-01"
+  C8.2.1:
+    status: verified
+    method: Automated test
+    evidence: tests/ai-security/test_vector_store_access.py
+    review_date: "2026-12-01"
+  C8.2.2:
+    status: partial
+    method: Automated test
+    owner: customer-platform-team
+    notes: "Sanitisation runs at ingestion only."
+  C11.1.1:
+    status: verified
+    method: Automated and manual
+    evidence: reports/red-team-2026-11.pdf
+    review_date: "2026-12-01"
+  C11.1.2:
+    status: verified
+    method: Automated and manual
+    evidence: reports/red-team-2026-11.pdf
+    review_date: "2026-12-01"
+  C11.1.3:
+    status: verified
+    method: Automated and manual
+    evidence: reports/red-team-2026-11.pdf
+    review_date: "2026-12-01"
+  C11.2.1:
+    status: verified
+    method: Automated and manual
+    evidence: reports/red-team-2026-11.pdf
+    review_date: "2026-12-01"
+  C11.2.2:
+    status: verified
+    method: Automated and manual
+    evidence: reports/red-team-2026-11.pdf
+    review_date: "2026-12-01"
+  C11.3.1:
+    status: verified
+    method: Automated and manual
+    evidence: reports/red-team-2026-11.pdf
+    review_date: "2026-12-01"
+  C12.1.1:
+    status: verified
+    method: Manual review
+    evidence: docs/security/ai-logging-and-alerting.md
+    review_date: "2026-12-01"
+  C12.1.2:
+    status: failed
+    method: Manual review
+    owner: customer-platform-team
+    notes: "Prompts are logged without redaction of personal data."
+  C12.1.3:
+    status: verified
+    method: Manual review
+    evidence: docs/security/ai-logging-and-alerting.md
+    review_date: "2026-12-01"
+  C12.1.4:
+    status: verified
+    method: Manual review
+    evidence: docs/security/ai-logging-and-alerting.md
+    review_date: "2026-12-01"
+  C12.2.1:
+    status: verified
+    method: Manual review
+    evidence: docs/security/ai-logging-and-alerting.md
+    review_date: "2026-12-01"
+  C12.2.2:
+    status: partial
+    method: Manual review
+    owner: customer-platform-team
+    notes: "Alerts exist but are not routed to on-call."
+  C12.3.1:
+    status: verified
+    method: Manual review
+    evidence: docs/security/ai-logging-and-alerting.md
+    review_date: "2026-12-01"
+  C12.5.1:
+    status: verified
+    method: Manual review
+    evidence: docs/security/ai-logging-and-alerting.md
+    review_date: "2026-12-01"
+  C12.5.2:
+    status: verified
+    method: Manual review
+    evidence: docs/security/ai-logging-and-alerting.md
+    review_date: "2026-12-01"
+  AC.1.1:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.2.1:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.3.1:
+    status: partial
+    method: Manual review
+    owner: customer-platform-team
+    notes: "Guidance is written; pre-commit enforcement is not rolled out to all repositories."
+  AC.3.2:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.3.3:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.3.4:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.4.1:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.5.1:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.6.1:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.7.1:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.8.1:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.10.1:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.11.1:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.11.2:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.11.3:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.12.1:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.12.2:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.12.3:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.13.1:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.13.2:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.14.1:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+  AC.14.2:
+    status: verified
+    method: Manual review
+    evidence: docs/engineering/ai-coding-policy.md
+    review_date: "2026-12-01"
+
+remediation:
+  - requirement: C5.2.3
+    gap: Retrieval returns documents the caller is not allowed to read.
+    action: Apply the caller's document permissions as a filter on every vector query.
+    owner: customer-platform-team
+    ticket: CSA-412
+    priority: High
+    due_date: "2027-01-15"
+    state: In progress
+  - requirement: C7.3.2
+    gap: Summaries are returned without output safety filtering.
+    action: Route the summarisation endpoint through the existing output filter.
+    owner: customer-platform-team
+    ticket: CSA-418
+    priority: High
+    due_date: "2027-01-31"
+    state: Open
+  - requirement: C12.1.2
+    gap: Logged prompts can contain customer personal data.
+    action: Redact personal data before prompts and responses are written to logs.
+    owner: customer-platform-team
+    ticket: CSA-420
+    priority: Medium
+    due_date: "2027-02-28"
+    state: Open
+
+# An accepted risk does not change the status above. C12.1.2 stays "failed".
+exceptions:
+  - id: EX-001
+    requirement: C12.1.2
+    risk: Personal data may be present in AI request logs until redaction is delivered.
+    compensating_controls: Log access is limited to the on-call group and logs are deleted after 30 days.
+    approved_by: Head of Customer Platform
+    approved_on: "2026-12-05"
+    expires_on: "2027-03-01"

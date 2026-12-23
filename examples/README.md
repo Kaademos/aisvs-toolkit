@@ -1,0 +1,38 @@
+<!--
+SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+
+SPDX-License-Identifier: CC-BY-SA-4.0
+-->
+
+# Examples
+
+Worked examples that show what a finished assessment looks like.
+
+> [!NOTE]
+> The applications, people, evidence and results in this folder are invented. They do
+> not describe real systems.
+
+| Example | Architecture | Target level | Files |
+| --- | --- | :---: | --- |
+| Customer support assistant | Hosted LLM with retrieval (RAG). No agents, no MCP, no fine-tuning | 2 | [Assessment file](customer-support-assistant/aisvs-assessment.yml), [workbook](customer-support-assistant/customer-support-assistant-assessment.xlsx) |
+
+## What the customer support example shows
+
+- Three chapters excluded with a justification: training data (C1), agents (C9) and
+  MCP (C10).
+- 144 requirements in scope at Level 2, of which 3 are justified as not applicable.
+- 66 of 141 applicable requirements verified with evidence: **47% coverage**.
+- 5 partial and 3 failed requirements, with a remediation plan for the failed ones.
+- One accepted risk with an expiry date. The related requirement still counts as failed.
+
+Open the workbook and look at the **Scorecard** sheet first.
+
+## Rebuild the example workbook
+
+The workbook is generated from the assessment file:
+
+```bash
+uv run aisvs-toolbox build
+```
+
+See the [assessment file format](../docs/assessment-file.md) to write your own.

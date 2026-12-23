@@ -10,3 +10,6 @@ catalog/json/** linguist-generated
 catalog/yaml/** linguist-generated
 catalog/csv/** linguist-generated
 uv.lock linguist-generated
+
+# Generated workbooks are binary. Rebuild them with `uv run aisvs-toolbox build`.
+*.xlsx binary linguist-generated

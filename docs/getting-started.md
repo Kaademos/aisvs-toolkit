@@ -9,9 +9,10 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 This guide shows how a team can start using the AISVS requirements catalogue. It takes
 about ten minutes and needs no installation.
 
-> [!NOTE]
-> Today the toolkit provides the requirements catalogue only. The assessment workbook,
-> guidance and automation are on the [roadmap](../ROADMAP.md).
+> [!TIP]
+> Want to assess an application rather than work with data? Use the
+> [assessment toolbox](assessment-toolbox.md) instead. It is a ready-made workbook built
+> from this catalogue.
 
 ## Before you start: three things to know
 
@@ -134,6 +135,7 @@ To validate a copy, use the [JSON Schema](../catalog/schema/catalog.schema.json)
 ## Next steps
 
 - [Catalogue format](catalogue-format.md): every field explained.
-- [Roadmap](../ROADMAP.md): the assessment workbook arrives in v0.2.0.
+- [Assessment toolbox](assessment-toolbox.md): a ready-made workbook for assessments.
+- [Roadmap](../ROADMAP.md): what is coming next.
 - [Official AISVS v1.01](https://github.com/OWASP/AISVS/tree/v1.01/1.01/en): the full
   standard, including the glossary and references.

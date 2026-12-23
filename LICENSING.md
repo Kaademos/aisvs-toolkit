@@ -35,11 +35,13 @@ its licences for software.
 
 | Path | Contents | Licence |
 | --- | --- | --- |
-| `src/`, `tests/` | Python code and tests | Apache-2.0 |
+| `src/`, `tests/` | Python code and tests, including the workbook generator and the assessment JSON Schema | Apache-2.0 |
 | `.circleci/`, `.github/` issue forms, configuration files, `pyproject.toml`, `uv.lock` | Automation and configuration | Apache-2.0 |
 | `catalog/schema/` | JSON Schema for the catalogue | Apache-2.0 |
 | `catalog/sources/` | Exact copies of AISVS v1.01 chapters | CC-BY-SA-4.0, © The AISVS Project |
 | `catalog/json/`, `catalog/yaml/`, `catalog/csv/` | Catalogue generated from AISVS v1.01 | CC-BY-SA-4.0, © The AISVS Project and AISVS Toolkit contributors |
+| `toolbox/excel/`, `examples/**/*.xlsx` | Assessment workbooks, which contain AISVS v1.01 text | CC-BY-SA-4.0, © The AISVS Project and AISVS Toolkit contributors |
+| `profiles/`, `examples/**/*.yml` | Applicability questionnaire and example assessments | CC-BY-SA-4.0 |
 | `README.md`, `docs/`, other Markdown documentation | Documentation we wrote | CC-BY-SA-4.0 |
 | `CODE_OF_CONDUCT.md` | [Contributor Covenant 2.1](https://www.contributor-covenant.org/) | [CC-BY-4.0](LICENSES/CC-BY-4.0.txt) |
 
@@ -49,12 +51,11 @@ These follow the same rule as they are added. See the [roadmap](ROADMAP.md).
 
 | Module | Licence |
 | --- | --- |
-| Spreadsheet generators, CLI, CI integrations, portal code | Apache-2.0 |
-| Excel and Google Sheets workbooks that contain requirement text | CC-BY-SA-4.0 |
-| Developer guidance, applicability profiles, control mappings | CC-BY-SA-4.0 |
+| CLI, CI integrations, portal code | Apache-2.0 |
+| Developer guidance, architecture profiles, control mappings | CC-BY-SA-4.0 |
 
-Every workbook will include an "About & License" sheet so that the licence and
-attribution travel with the file when it leaves GitHub.
+Every workbook includes an "About & License" sheet so that the licence and attribution
+travel with the file when it leaves GitHub. Keep that sheet in any copy you share.
 
 ## Using the catalogue and other content (CC BY-SA 4.0)
 

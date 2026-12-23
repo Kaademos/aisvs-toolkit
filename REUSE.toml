@@ -25,6 +25,9 @@ path = [
     "catalog/yaml/**",
     "catalog/csv/**",
     "catalog/sources/v1.01/SOURCE.json",
+    # Workbooks contain the AISVS requirement text plus toolkit content.
+    "toolbox/excel/**",
+    "examples/**/*.xlsx",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = [
@@ -37,6 +40,7 @@ SPDX-License-Identifier = "CC-BY-SA-4.0"
 [[annotations]]
 path = [
     "catalog/schema/**",
+    "src/aisvs_toolkit/assessment/assessment.schema.json",
     "uv.lock",
     "NOTICE",
 ]

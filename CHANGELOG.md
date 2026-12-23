@@ -13,9 +13,41 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Work towards **v0.1.0: Project foundation**.
+No version has been tagged yet. The first tagged release will be v1.0.0. The headings
+below mark completed stages of the [roadmap](ROADMAP.md).
 
-### Added
+### Stage v0.2.0: Assessment toolbox
+
+#### Added
+
+- Assessment workbook for Excel, Google Sheets and LibreOffice
+  (`toolbox/excel/AISVS-Assessment-Toolbox-v1.01.xlsx`) with eleven sheets: instructions,
+  application profile, applicability, self-assessment, scorecard, evidence register,
+  remediation roadmap, risk exceptions, requirements reference, change log, and
+  "About & License".
+- Scorecard that reports evidence-backed verification coverage overall, by chapter and
+  by level. "Verified" needs evidence and "Not applicable" needs a justification to
+  count; accepted risks never change a status.
+- Applicability questionnaire (`profiles/applicability.yaml`): eight questions that
+  suggest which chapters to review. Labelled as toolkit guidance, not an OWASP rule.
+- Assessment file format (YAML) with a JSON Schema, and Python scoring rules that match
+  the workbook formulas.
+- `aisvs-toolbox` command with `build` (blank workbook, or filled in from an assessment
+  file) and `check`.
+- Worked example: `examples/customer-support-assistant/`.
+- Tests that calculate the workbook formulas with an independent engine and compare the
+  result with the Python scoring.
+- Documentation: assessment toolbox user guide, assessment file format, Google Sheets
+  instructions, examples and profiles pages.
+- CircleCI step that fails when the committed workbooks are out of date.
+
+#### Changed
+
+- README quick start now leads with the assessment workbook.
+
+### Stage v0.1.0: Project foundation
+
+#### Added
 
 - Requirements catalogue for OWASP AISVS v1.01 in JSON, YAML and CSV: 282 active
   requirements across 12 core chapters and Appendix C, plus one identifier that upstream
@@ -41,7 +73,7 @@ Work towards **v0.1.0: Project foundation**.
 - `.gitignore` covering local environments, caches, secrets, editor and operating system
   files, and local assessment working files.
 
-### Changed
+#### Changed
 
 - Rewrote the README around what is available today and how to use it.
 

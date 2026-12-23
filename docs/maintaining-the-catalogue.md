@@ -75,9 +75,11 @@ without notice and must not be published as a catalogue.
    requirements against the official PDF.
 5. Add tests for the new version in `tests/test_catalog.py`, and add a
    `aisvs-catalog --version 1.02 check` step to `.circleci/config.yml`.
-6. Add the new `catalog/sources/v<version>/` paths to `REUSE.toml`, using the copyright
+6. Add a rule for any new chapter to `profiles/applicability.yaml`, then build the
+   workbook for the new version with `uv run aisvs-toolbox --version 1.02 build`.
+7. Add the new `catalog/sources/v<version>/` paths to `REUSE.toml`, using the copyright
    notice recorded in the new `SOURCE.json`, and run `uv run reuse lint`.
-7. Update `catalog/README.md`, `NOTICE`, `LICENSING.md`, the README and the changelog.
+8. Update `catalog/README.md`, `NOTICE`, `LICENSING.md`, the README and the changelog.
 
 Existing catalogue files for older versions stay as they are. Teams that pinned
 `v1.01` identifiers must be able to keep using them.

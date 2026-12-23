@@ -12,6 +12,7 @@ body:
       label: Area
       options:
         - Requirements catalogue (data files)
+        - Assessment workbook (Excel or Google Sheets)
         - Catalogue build tooling
         - Documentation
         - CI or repository setup

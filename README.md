@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 [![CircleCI](https://dl.circleci.com/status-badge/img/gh/Kaademos/aisvs-toolkit/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/Kaademos/aisvs-toolkit/tree/main)
 [![AISVS version](https://img.shields.io/badge/OWASP%20AISVS-v1.01-blue)](https://github.com/OWASP/AISVS/tree/v1.01/1.01/en)
-[![Status](https://img.shields.io/badge/status-pre--alpha%20(v0.1.0)-orange)](ROADMAP.md)
+[![Status](https://img.shields.io/badge/status-early%20development%20(v0.2.0)-orange)](ROADMAP.md)
 [![Code licence](https://img.shields.io/badge/code%20licence-Apache%202.0-blue)](LICENSES/Apache-2.0.txt)
 [![Content licence](https://img.shields.io/badge/content%20licence-CC%20BY--SA%204.0-green)](LICENSES/CC-BY-SA-4.0.txt)
 [![REUSE 3.3](https://img.shields.io/badge/REUSE-3.3%20checked%20in%20CI-brightgreen)](LICENSING.md#how-licences-are-recorded)
@@ -18,7 +18,8 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 AISVS is a list of testable security requirements for applications that use AI. It is
 thorough, but it ships as a PDF and Markdown. AISVS Toolkit turns it into things a team
-can use directly: data files, assessment workbooks and, later, automation for GitHub.
+can use directly: an assessment workbook, data files and, later, automation for your
+repository.
 
 > [!NOTE]
 > This is an independent community project. It is **not** an official OWASP project and
@@ -30,8 +31,8 @@ The project is built in stages. Only the items marked **Available** exist right 
 
 | Module | What it gives you | Status |
 | --- | --- | --- |
+| [Assessment toolbox](docs/assessment-toolbox.md) | Workbook for Excel and Google Sheets with applicability questionnaire, evidence tracking and scorecard | **Available** |
 | [Requirements catalogue](catalog/README.md) | Every AISVS v1.01 requirement as JSON, YAML and CSV | **Available** |
-| Assessment toolbox | Excel and Google Sheets workbook with scorecard and applicability questionnaire | Planned for v0.2.0 |
 | Developer playbook | Plain-English guidance and test ideas for each requirement | Planned for v0.3.0 |
 | Starter kit for your repository | Application profile, issue templates and reusable CI configuration | Planned for v0.4.0 |
 | CLI | Assessments and checks from the command line and CI | Planned for v0.5.0 |
@@ -39,9 +40,28 @@ The project is built in stages. Only the items marked **Available** exist right 
 
 See the [roadmap](ROADMAP.md) for details.
 
-## Quick start: use the requirements catalogue
+## Quick start: assess your application
 
-You do not need to install anything. Download the file that suits your tooling:
+You do not need to install anything.
+
+1. Download the workbook:
+   [`AISVS-Assessment-Toolbox-v1.01.xlsx`](toolbox/excel/AISVS-Assessment-Toolbox-v1.01.xlsx).
+   For Google Sheets, follow [these steps](toolbox/google-sheets/README.md).
+2. **Application Profile** sheet: describe the application and choose a target level.
+3. **Applicability** sheet: answer eight yes/no questions to see which chapters to
+   review.
+4. **Self-Assessment** sheet: set a status and link evidence for each requirement.
+5. **Scorecard** sheet: read your verification coverage and remaining gaps.
+
+The [user guide](docs/assessment-toolbox.md) explains each step. To see a finished
+assessment first, open the [worked example](examples/README.md).
+
+The scorecard reports **coverage backed by evidence** (verified ÷ applicable
+requirements). It is not a maturity score, and an accepted risk never counts as a pass.
+
+## Use the requirements catalogue
+
+Building your own tooling? The requirements are available as data:
 
 | Format | File | Good for |
 | --- | --- | --- |
@@ -93,7 +113,11 @@ Two points that often cause confusion:
 
 | I want to... | Read |
 | --- | --- |
-| Start using the catalogue in my team | [Getting started](docs/getting-started.md) |
+| Assess an application with the workbook | [Assessment toolbox](docs/assessment-toolbox.md) |
+| Use the workbook in Google Sheets | [Google Sheets instructions](toolbox/google-sheets/README.md) |
+| See a finished assessment | [Examples](examples/README.md) |
+| Keep an assessment as a file next to my code | [Assessment file format](docs/assessment-file.md) |
+| Use the requirements as data | [Getting started with the catalogue](docs/getting-started.md) |
 | Understand every field in the data files | [Catalogue format](docs/catalogue-format.md) |
 | Know what I may do with the files | [Licensing](LICENSING.md) |
 | Update the catalogue to a new AISVS release | [Maintaining the catalogue](docs/maintaining-the-catalogue.md) |
@@ -124,7 +148,7 @@ Licensing is by component. Each file has one licence:
 | Material | Licence |
 | --- | --- |
 | Software: code, tests, CI configuration, schemas | [Apache License 2.0](LICENSES/Apache-2.0.txt) |
-| Content: the requirements catalogue, documentation, and anything containing AISVS text | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) |
+| Content: the workbook, the requirements catalogue, documentation, and anything containing AISVS text | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) |
 
 AISVS requirement text is © The AISVS Project and is used under CC BY-SA 4.0, the licence
 of the standard itself. Using the toolkit inside your organisation does not require you

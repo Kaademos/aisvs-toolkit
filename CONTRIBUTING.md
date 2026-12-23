@@ -47,6 +47,7 @@ uv run ruff format .          # format the code
 uv run ruff check .           # lint
 uv run pytest                 # run the tests
 uv run aisvs-catalog check    # confirm the catalogue files are up to date
+uv run aisvs-toolbox check    # confirm the workbooks are up to date
 uv run reuse lint             # confirm every file states its licence
 npx --yes markdownlint-cli2   # lint the Markdown (needs Node.js)
 ```
@@ -70,7 +71,7 @@ We use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
 ```
 
 Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `build`, `ci`, `chore`.
-Common scopes: `catalog`, `toolbox`, `docs`, `ci`.
+Common scopes: `catalog`, `toolbox`, `assessment`, `docs`, `ci`.
 
 Examples:
 
@@ -94,8 +95,10 @@ These rules protect the accuracy of the catalogue and keep us within the AISVS l
 
 1. **Never edit files in `catalog/sources/`.** They are exact copies of the upstream
    standard and are checked against recorded checksums.
-2. **Never edit generated files by hand** (`catalog/json`, `catalog/yaml`,
-   `catalog/csv`). Change the generator and run `uv run aisvs-catalog build`.
+2. **Never edit generated files by hand.** For `catalog/json`, `catalog/yaml` and
+   `catalog/csv`, change the generator and run `uv run aisvs-catalog build`. For the
+   `.xlsx` workbooks, change `src/aisvs_toolkit/toolbox/` (or the example assessment
+   file) and run `uv run aisvs-toolbox build`.
 3. **Keep our guidance separate from OWASP's text.** Anything we write (interpretation,
    implementation advice, test ideas) must be clearly labelled as toolkit guidance.
 4. **Always use versioned identifiers** such as `v1.01-C9.1.1` in documentation and data.

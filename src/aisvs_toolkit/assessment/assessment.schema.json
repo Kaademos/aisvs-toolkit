@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Kaademos/aisvs-toolkit/blob/main/src/aisvs_toolkit/assessment/assessment.schema.json",
+  "title": "AISVS Toolkit assessment",
+  "description": "One application's self-assessment against a released version of OWASP AISVS.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "standard", "application", "target_level", "capabilities"],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "standard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "const": "OWASP-AISVS" },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+$" }
+      }
+    },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "repository": { "type": "string" },
+        "owner": { "description": "Business or system owner.", "type": "string" },
+        "team": { "type": "string" },
+        "environment": { "enum": ["Development", "Staging", "Production"] },
+        "architecture": { "description": "Short summary of the AI architecture.", "type": "string" },
+        "assessment_lead": { "type": "string" },
+        "assessment_date": { "$ref": "#/$defs/date" },
+        "appsec_reviewer": { "type": "string" },
+        "next_review_date": { "$ref": "#/$defs/date" }
+      }
+    },
+    "target_level": { "enum": [1, 2, 3] },
+    "capabilities": {
+      "description": "Answers to the applicability questionnaire (profiles/applicability.yaml).",
+      "type": "object",
+      "additionalProperties": { "type": "boolean" }
+    },
+    "scope": {
+      "description": "Chapters the team has excluded. A chapter stays in scope unless it is listed here with in_scope false and a justification.",
+      "type": "object",
+      "propertyNames": { "pattern": "^(C\\d+|A[A-Z])$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["in_scope"],
+        "properties": {
+          "in_scope": { "type": "boolean" },
+          "justification": { "type": "string" }
+        }
+      }
+    },
+    "results": {
+      "description": "Assessment result per requirement ID, for example C9.1.1. Requirements not listed are 'not_assessed'.",
+      "type": "object",
+      "propertyNames": { "pattern": "^(C\\d+|A[A-Z])\\.\\d+\\.\\d+$" },
+      "additionalProperties": { "$ref": "#/$defs/result" }
+    },
+    "remediation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["requirement", "action"],
+        "properties": {
+          "requirement": { "type": "string" },
+          "gap": { "type": "string" },
+          "action": { "type": "string" },
+          "owner": { "type": "string" },
+          "ticket": { "type": "string" },
+          "priority": { "enum": ["High", "Medium", "Low"] },
+          "due_date": { "$ref": "#/$defs/date" },
+          "state": { "enum": ["Open", "In progress", "Done"] }
+        }
+      }
+    },
+    "exceptions": {
+      "description": "Accepted risks. An exception never turns a failed requirement into a pass.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "requirement", "risk", "approved_by", "expires_on"],
+        "properties": {
+          "id": { "type": "string" },
+          "requirement": { "type": "string" },
+          "risk": { "type": "string" },
+          "compensating_controls": { "type": "string" },
+          "approved_by": { "type": "string" },
+          "approved_on": { "$ref": "#/$defs/date" },
+          "expires_on": { "$ref": "#/$defs/date" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "date": {
+      "description": "ISO 8601 date, for example 2026-12-31.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "enum": ["verified", "partial", "failed", "not_assessed", "not_applicable"]
+        },
+        "method": {
+          "enum": ["Automated test", "Manual review", "Automated and manual", "Vendor assurance"]
+        },
+        "evidence": {
+          "description": "Link or reference to the evidence. Required for 'verified' to count.",
+          "type": "string"
+        },
+        "owner": { "type": "string" },
+        "ticket": { "type": "string" },
+        "review_date": { "$ref": "#/$defs/date" },
+        "notes": {
+          "description": "Notes. Required as the justification for 'not_applicable' to count.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}
