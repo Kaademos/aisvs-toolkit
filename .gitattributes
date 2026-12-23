@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+* text=auto eol=lf
+
+# Vendored upstream files are checksummed: never normalise them.
+catalog/sources/** -text linguist-vendored
+catalog/json/** linguist-generated
+catalog/yaml/** linguist-generated
+catalog/csv/** linguist-generated
+uv.lock linguist-generated

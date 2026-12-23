@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# Licensing information for files that cannot carry their own SPDX header.
+# Checked by `uv run reuse lint`. See LICENSING.md for the policy in plain language.
+#
+# Rule of thumb when adding a path here:
+#   - software we wrote                      -> Apache-2.0
+#   - documentation and content we wrote     -> CC-BY-SA-4.0
+#   - anything containing AISVS text         -> CC-BY-SA-4.0, crediting The AISVS Project
+
+version = 1
+
+# Exact copies of OWASP AISVS v1.01. Not modified by this project.
+[[annotations]]
+path = "catalog/sources/v1.01/*.md"
+precedence = "override"
+SPDX-FileCopyrightText = "2025-2026 The AISVS Project"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Catalogue generated from AISVS v1.01: an adaptation of the upstream text.
+[[annotations]]
+path = [
+    "catalog/json/**",
+    "catalog/yaml/**",
+    "catalog/csv/**",
+    "catalog/sources/v1.01/SOURCE.json",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "2025-2026 The AISVS Project",
+    "2026 AISVS Toolkit contributors",
+]
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Original software and configuration that cannot hold a comment header.
+[[annotations]]
+path = [
+    "catalog/schema/**",
+    "uv.lock",
+    "NOTICE",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 AISVS Toolkit contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# GitHub shows the pull request template to authors verbatim, so it has no header.
+[[annotations]]
+path = ".github/pull_request_template.md"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 AISVS Toolkit contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Contributor Covenant 2.1, used unmodified apart from the contact method.
+[[annotations]]
+path = "CODE_OF_CONDUCT.md"
+precedence = "override"
+SPDX-FileCopyrightText = "2014-2021 Contributor Covenant contributors"
+SPDX-License-Identifier = "CC-BY-4.0"

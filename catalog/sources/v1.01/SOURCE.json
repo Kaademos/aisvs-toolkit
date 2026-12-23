@@ -1,0 +1,23 @@
+{
+  "repository": "https://github.com/OWASP/AISVS",
+  "tag": "v1.01",
+  "commit": "3ae3af45c363467b8ad823ef79219236e67ca22f",
+  "path": "1.01/en",
+  "license": "CC-BY-SA-4.0",
+  "copyright": "2025-2026 The AISVS Project",
+  "files": {
+    "0x10-C01-Training-Data-Integrity-and-Traceability.md": "e64d06d2e7c8369abf81398c3328d807f2783323742ec8e1f14b0c113ad45c31",
+    "0x10-C02-Input-Validation.md": "052da432dfac079753c21d0ac4759c8c726895d4d7d1dbfd32a422233d820267",
+    "0x10-C03-Model-Lifecycle-Management.md": "42c1c85db8647916aefe1e0dbd7519f521afc6560fe36f04f33e9c571e04d245",
+    "0x10-C04-Infrastructure.md": "7392bc02a5562bdb80be84300150338ccb0fa1322d578d40ec555ff92e9fef39",
+    "0x10-C05-Access-Control-and-Identity.md": "db9d91763d3334434c0d3311b4ac850f6d14b7d445bb7c93106b9d72740c892c",
+    "0x10-C06-Supply-Chain.md": "0be1968583b0fbce23718358a0e4a3ba305e80f875e380dd5cad00e63c6123cd",
+    "0x10-C07-Model-Behavior.md": "53f85b0a8a5b8f80c768a89f8534b340ed87f1ddc2149d1b7e31a79ee08eb4cd",
+    "0x10-C08-Memory-Embeddings-and-Vector-Database.md": "c96b723e9f97906285634fe1934d29985c06013eaa23a7245bf7534a76b1e22d",
+    "0x10-C09-Orchestration-and-Agentic-Action.md": "3fb06db96906119bbb6a49a5374859c996ac92ede411696a1331d062f04b5dbe",
+    "0x10-C10-MCP-Security.md": "7f272d79c7944515196b6f4059fb0851cc645b8ca2f4e959ee972214df351f62",
+    "0x10-C11-Adversarial-Robustness.md": "19440eb4595e63e6104fe645e1ace583088417f79406ff059f8d5fbacbe0273c",
+    "0x10-C12-Monitoring-and-Logging.md": "34af7c7decb16a20a45f6613907670d4a5f21cd6f3f64756c4900134c8dcb143",
+    "0x92-Appendix-C_AI_for_Code_Generation.md": "4ac26aee7c578f38d00562be683e107dd87a4845d11543f4eb9368d57be6dff0"
+  }
+}

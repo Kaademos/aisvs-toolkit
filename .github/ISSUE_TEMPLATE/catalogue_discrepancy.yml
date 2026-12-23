@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+name: Catalogue differs from AISVS
+description: A requirement in the catalogue does not match the official AISVS release.
+labels: [catalog, accuracy]
+body:
+  - type: input
+    id: requirement
+    attributes:
+      label: Requirement ID
+      placeholder: v1.01-C9.1.1
+    validations:
+      required: true
+  - type: dropdown
+    id: field
+    attributes:
+      label: What differs?
+      options:
+        - Requirement text
+        - Level
+        - Chapter or section
+        - Requirement is missing
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Show what the catalogue says and what the official standard says, with a link to the official text.
+    validations:
+      required: true

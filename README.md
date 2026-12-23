@@ -1,42 +1,134 @@
+<!--
+SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+
+SPDX-License-Identifier: CC-BY-SA-4.0
+-->
+
 # AISVS Toolkit
 
-**Democratizing AI application security, one requirement at a time.**
+[![CircleCI](https://dl.circleci.com/status-badge/img/gh/Kaademos/aisvs-toolkit/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/Kaademos/aisvs-toolkit/tree/main)
+[![AISVS version](https://img.shields.io/badge/OWASP%20AISVS-v1.01-blue)](https://github.com/OWASP/AISVS/tree/v1.01/1.01/en)
+[![Status](https://img.shields.io/badge/status-pre--alpha%20(v0.1.0)-orange)](ROADMAP.md)
+[![Code licence](https://img.shields.io/badge/code%20licence-Apache%202.0-blue)](LICENSES/Apache-2.0.txt)
+[![Content licence](https://img.shields.io/badge/content%20licence-CC%20BY--SA%204.0-green)](LICENSES/CC-BY-SA-4.0.txt)
+[![REUSE 3.3](https://img.shields.io/badge/REUSE-3.3%20checked%20in%20CI-brightgreen)](LICENSING.md#how-licences-are-recorded)
 
-AISVS Toolkit is an open-source, community-driven initiative designed to simplify the adoption and operationalization of the OWASP Artificial Intelligence Security Verification Standard (AISVS).
+**Practical tools that help development teams adopt the
+[OWASP AI Security Verification Standard (AISVS)](https://github.com/OWASP/AISVS).**
 
-Inspired by the OWASP SAMM Assessment Toolbox, the project aims to bridge the gap between security standards and practical software engineering by providing accessible, actionable, and automatable security verification capabilities.
+AISVS is a list of testable security requirements for applications that use AI. It is
+thorough, but it ships as a PDF and Markdown. AISVS Toolkit turns it into things a team
+can use directly: data files, assessment workbooks and, later, automation for GitHub.
 
-## Our mission
+> [!NOTE]
+> This is an independent community project. It is **not** an official OWASP project and
+> is not endorsed by OWASP. It complements the official standard and does not replace it.
 
-Empower software development teams, security champions, AppSec engineers, and DevSecOps practitioners to independently implement, assess, and continuously verify AI security requirements throughout the software development lifecycle.
+## What is available today
 
-## Our vision
+The project is built in stages. Only the items marked **Available** exist right now.
 
-Make AI application security verification accessible to every development team, regardless of its size, resources, technical expertise, or security maturity.
+| Module | What it gives you | Status |
+| --- | --- | --- |
+| [Requirements catalogue](catalog/README.md) | Every AISVS v1.01 requirement as JSON, YAML and CSV | **Available** |
+| Assessment toolbox | Excel and Google Sheets workbook with scorecard and applicability questionnaire | Planned for v0.2.0 |
+| Developer playbook | Plain-English guidance and test ideas for each requirement | Planned for v0.3.0 |
+| Starter kit for your repository | Application profile, issue templates and reusable CI configuration | Planned for v0.4.0 |
+| CLI | Assessments and checks from the command line and CI | Planned for v0.5.0 |
+| Self-service portal | Browser-based assessment and portfolio view | Planned for v0.6.0 |
 
-## Project objectives
+See the [roadmap](ROADMAP.md) for details.
 
-- Simplify AISVS adoption through Excel and Google Sheets assessment toolboxes.
-- Provide machine-readable security requirements in JSON, YAML, and CSV formats.
-- Deliver developer-friendly implementation and verification guidance.
-- Enable risk-based applicability assessments.
-- Integrate security verification into GitHub and CI/CD workflows.
-- Support security verification as code.
-- Enable evidence-driven security assessments and remediation tracking.
-- Encourage open-source collaboration and community contributions.
+## Quick start: use the requirements catalogue
 
-## Guiding principles
+You do not need to install anything. Download the file that suits your tooling:
 
-- Developer-first
-- Secure by design
-- Evidence-driven verification
-- Automation where possible
-- Technology agnostic
-- Open and extensible
-- Community driven
+| Format | File | Good for |
+| --- | --- | --- |
+| CSV | [`catalog/csv/aisvs-v1.01.csv`](catalog/csv/aisvs-v1.01.csv) | Spreadsheets, quick filtering |
+| JSON | [`catalog/json/aisvs-v1.01.json`](catalog/json/aisvs-v1.01.json) | Scripts and integrations |
+| YAML | [`catalog/yaml/aisvs-v1.01.yaml`](catalog/yaml/aisvs-v1.01.yaml) | Configuration-style tooling |
 
-## Disclaimer
+The catalogue contains 282 active requirements: 213 in the 12 core chapters and 69 in
+Appendix C (AI-assisted secure coding).
 
-AISVS Toolkit is an independent, community-driven initiative inspired by OWASP AISVS. It is not currently an official OWASP project and does not imply OWASP endorsement.
+For example, list every Level 1 requirement for agents (chapter C9) with
+[`jq`](https://jqlang.org/):
 
-The toolkit complements the official standard and does not replace it.
+```bash
+jq -r '.chapters[] | select(.id == "C9") | .sections[].requirements[]
+       | select(.level == 1) | "\(.versioned_id)  \(.description)"' \
+  catalog/json/aisvs-v1.01.json
+```
+
+```text
+v1.01-C9.1.1  Verify that per-tool quotas and timeouts (e.g., CPU, memory, disk, egress, and execution time) are enforced by the runtime.
+v1.01-C9.1.2  Verify that per-execution budgets (e.g., max recursion depth, token use, and monetary spend) are enforced by the runtime.
+...
+```
+
+More examples are in the [getting started guide](docs/getting-started.md).
+
+## Which requirements apply to my team?
+
+AISVS has three verification levels. Each level includes the one below it.
+
+| Level | Meant for | Active requirements at this level (core chapters + Appendix C) |
+| :---: | --- | :---: |
+| 1 | Every AI application, including internal and low-risk tools | 79 |
+| 2 | Production systems, sensitive data, consequential decisions | 141 more |
+| 3 | High-assurance and safety-critical systems | 62 more |
+
+Two points that often cause confusion:
+
+- **AISVS sits on top of ASVS.** It covers the AI-specific parts of your application.
+  Verify the rest of the application against
+  [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)
+  at the same level.
+- **Using an AI coding assistant does not make your application an "AI application".**
+  If your developers use AI tools but the product has no AI features, look at
+  Appendix C (`AC.*` requirements) rather than the core chapters.
+
+## Documentation
+
+| I want to... | Read |
+| --- | --- |
+| Start using the catalogue in my team | [Getting started](docs/getting-started.md) |
+| Understand every field in the data files | [Catalogue format](docs/catalogue-format.md) |
+| Know what I may do with the files | [Licensing](LICENSING.md) |
+| Update the catalogue to a new AISVS release | [Maintaining the catalogue](docs/maintaining-the-catalogue.md) |
+| See what is coming next | [Roadmap](ROADMAP.md) |
+| Contribute | [Contributing guide](CONTRIBUTING.md) |
+| Report a vulnerability | [Security policy](SECURITY.md) |
+
+## Principles
+
+- **Developer-first.** Guidance is written for the people who build the system.
+- **Evidence over opinion.** A requirement counts as verified only when there is evidence.
+- **Faithful to the standard.** Requirement wording is never changed. Our own guidance is
+  always kept separate and labelled as ours.
+- **Pinned versions.** Everything refers to an exact AISVS release, such as `v1.01-C9.1.1`.
+- **Automate where it is honest to do so.** Some requirements need human review, and the
+  toolkit says so instead of claiming a pass.
+
+## Contributing
+
+Contributions are welcome. Please read the [contributing guide](CONTRIBUTING.md) and the
+[code of conduct](CODE_OF_CONDUCT.md) first. Changes are recorded in the
+[changelog](CHANGELOG.md).
+
+## Licence
+
+Licensing is by component. Each file has one licence:
+
+| Material | Licence |
+| --- | --- |
+| Software: code, tests, CI configuration, schemas | [Apache License 2.0](LICENSES/Apache-2.0.txt) |
+| Content: the requirements catalogue, documentation, and anything containing AISVS text | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) |
+
+AISVS requirement text is © The AISVS Project and is used under CC BY-SA 4.0, the licence
+of the standard itself. Using the toolkit inside your organisation does not require you
+to publish your assessments.
+
+GitHub's sidebar shows only the software licence. [LICENSING.md](LICENSING.md) explains the
+full picture, and [NOTICE](NOTICE) carries the attribution.

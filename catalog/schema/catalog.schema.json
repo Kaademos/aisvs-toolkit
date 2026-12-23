@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Kaademos/aisvs-toolkit/blob/main/catalog/schema/catalog.schema.json",
+  "title": "AISVS Toolkit requirements catalogue",
+  "description": "Machine-readable form of one released version of the OWASP AISVS.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "standard", "source", "license", "summary", "chapters"],
+  "properties": {
+    "schema_version": {
+      "description": "Version of this file format (semantic versioning). Not the AISVS version.",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "standard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "version"],
+      "properties": {
+        "id": { "const": "OWASP-AISVS" },
+        "name": { "type": "string" },
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+$" }
+      }
+    },
+    "source": {
+      "description": "Exact upstream location the catalogue was generated from.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "tag", "commit", "path"],
+      "properties": {
+        "repository": { "type": "string", "format": "uri" },
+        "tag": { "type": "string", "pattern": "^v\\d+\\.\\d+$" },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "path": { "type": "string" }
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spdx", "url", "copyright", "attribution", "changes"],
+      "properties": {
+        "spdx": { "const": "CC-BY-SA-4.0" },
+        "url": { "type": "string", "format": "uri" },
+        "copyright": {
+          "description": "Copyright notice of the upstream release the text was taken from.",
+          "type": "string"
+        },
+        "attribution": {
+          "description": "Credit line to keep when sharing the data.",
+          "type": "string"
+        },
+        "changes": {
+          "description": "What was changed compared with the upstream text.",
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chapters", "appendices", "sections", "requirements"],
+      "properties": {
+        "chapters": { "type": "integer", "minimum": 0 },
+        "appendices": { "type": "integer", "minimum": 0 },
+        "sections": { "type": "integer", "minimum": 0 },
+        "requirements": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["total", "active", "removed", "by_level", "by_kind"],
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "active": { "type": "integer", "minimum": 0 },
+            "removed": { "type": "integer", "minimum": 0 },
+            "by_level": {
+              "description": "Active requirements per verification level.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["1", "2", "3"],
+              "properties": {
+                "1": { "type": "integer", "minimum": 0 },
+                "2": { "type": "integer", "minimum": 0 },
+                "3": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "by_kind": {
+              "description": "Active requirements in core chapters and in appendices.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["chapter", "appendix"],
+              "properties": {
+                "chapter": { "type": "integer", "minimum": 0 },
+                "appendix": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "chapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/chapter" }
+    }
+  },
+  "$defs": {
+    "chapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "title", "objective", "source_file", "sections"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^(C\\d+|A[A-Z])$" },
+        "kind": {
+          "description": "'chapter' for the core standard, 'appendix' for Appendix C (AI-assisted coding).",
+          "enum": ["chapter", "appendix"]
+        },
+        "title": { "type": "string", "minLength": 1 },
+        "objective": { "type": "string", "minLength": 1 },
+        "source_file": { "type": "string", "minLength": 1 },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/section" }
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "description", "requirements"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^(C\\d+|A[A-Z])\\.\\d+$" },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "requirements": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/requirement" }
+        }
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "versioned_id", "level", "status", "description"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^(C\\d+|A[A-Z])\\.\\d+\\.\\d+$" },
+        "versioned_id": {
+          "description": "Stable reference recommended by AISVS, for example v1.01-C9.1.1.",
+          "type": "string",
+          "pattern": "^v\\d+\\.\\d+-(C\\d+|A[A-Z])\\.\\d+\\.\\d+$"
+        },
+        "level": {
+          "description": "Verification level 1, 2 or 3. Null when the requirement was removed.",
+          "enum": [1, 2, 3, null]
+        },
+        "status": {
+          "description": "'removed' marks an identifier upstream retired; it is never reused.",
+          "enum": ["active", "removed"]
+        },
+        "description": { "type": "string", "minLength": 1 }
+      },
+      "if": { "properties": { "status": { "const": "removed" } } },
+      "then": { "properties": { "level": { "const": null } } },
+      "else": { "properties": { "level": { "enum": [1, 2, 3] } } }
+    }
+  }
+}

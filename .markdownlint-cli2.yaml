@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Markdown lint settings. Run with: npx --yes markdownlint-cli2
+globs:
+  - "**/*.md"
+ignores:
+  - ".venv/**"
+  - "node_modules/**"
+  # Exact copies of upstream or third-party text: never reformat these.
+  - "catalog/sources/**"
+  - "CODE_OF_CONDUCT.md"
+  # GitHub templates start with a second-level heading by convention.
+  - ".github/pull_request_template.md"
+config:
+  default: true
+  MD013:
+    line_length: 100
+    tables: false
+    code_blocks: false
+  MD033:
+    allowed_elements: ["br"]

@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aisvs-toolkit"
+version = "0.1.0"
+description = "Tools that help development teams adopt the OWASP AI Security Verification Standard (AISVS)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSES/Apache-2.0.txt", "NOTICE"]
+keywords = ["aisvs", "owasp", "ai-security", "appsec", "verification"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+]
+dependencies = ["PyYAML>=6.0"]
+
+[project.urls]
+Repository = "https://github.com/Kaademos/aisvs-toolkit"
+Changelog = "https://github.com/Kaademos/aisvs-toolkit/blob/main/CHANGELOG.md"
+
+[project.scripts]
+aisvs-catalog = "aisvs_toolkit.catalog.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "jsonschema>=4.21", "ruff>=0.8", "reuse[charset-normalizer]>=6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aisvs_toolkit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "PTH", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]

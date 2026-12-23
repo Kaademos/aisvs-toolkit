@@ -1,0 +1,152 @@
+<!--
+SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+
+SPDX-License-Identifier: CC-BY-SA-4.0
+-->
+
+# Contributing to AISVS Toolkit
+
+Thank you for helping. This guide explains how to set up the project, what we expect in
+a change, and how changes are reviewed.
+
+By taking part you agree to follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Ways to contribute
+
+- Report a problem or suggest an idea through
+  [GitHub Issues](https://github.com/Kaademos/aisvs-toolkit/issues/new/choose).
+- Improve the documentation.
+- Work on an item from the [roadmap](ROADMAP.md).
+
+If you find a mistake in the wording of a requirement, the fix belongs in the
+[OWASP AISVS project](https://github.com/OWASP/AISVS). This toolkit copies requirement
+text exactly and never edits it.
+
+For security problems, follow the [security policy](SECURITY.md) instead of opening an
+issue.
+
+## Set up your environment
+
+You need [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/). uv installs
+the right Python version and all dependencies for you.
+
+```bash
+git clone https://github.com/Kaademos/aisvs-toolkit.git
+cd aisvs-toolkit
+uv sync
+```
+
+## Check your change
+
+Run these before you open a pull request. CI runs the same checks on
+[CircleCI](https://circleci.com/); the configuration is in
+[`.circleci/config.yml`](.circleci/config.yml).
+
+```bash
+uv run ruff format .          # format the code
+uv run ruff check .           # lint
+uv run pytest                 # run the tests
+uv run aisvs-catalog check    # confirm the catalogue files are up to date
+uv run reuse lint             # confirm every file states its licence
+npx --yes markdownlint-cli2   # lint the Markdown (needs Node.js)
+```
+
+## Branches
+
+| Branch | Purpose |
+| --- | --- |
+| `main` | Released, stable state |
+| `develop` | Integration branch for the next release |
+| `feat/...`, `fix/...`, `docs/...` | Short-lived branches for one change, opened against `develop` |
+
+## Commit messages
+
+We use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+
+```text
+<type>(<optional scope>): <short summary in the imperative>
+
+<optional body explaining what and why>
+```
+
+Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `build`, `ci`, `chore`.
+Common scopes: `catalog`, `toolbox`, `docs`, `ci`.
+
+Examples:
+
+```text
+feat(catalog): add AISVS v1.02 requirements catalogue
+fix(catalog): reject requirement rows without a level
+docs: explain how to filter the CSV by level
+```
+
+## Pull requests
+
+- Keep each pull request to one topic.
+- Add or update tests for code changes.
+- Update the documentation and the `Unreleased` section of the
+  [changelog](CHANGELOG.md) when behaviour or content changes.
+- Fill in the pull request template.
+
+## Rules for AISVS content
+
+These rules protect the accuracy of the catalogue and keep us within the AISVS licence.
+
+1. **Never edit files in `catalog/sources/`.** They are exact copies of the upstream
+   standard and are checked against recorded checksums.
+2. **Never edit generated files by hand** (`catalog/json`, `catalog/yaml`,
+   `catalog/csv`). Change the generator and run `uv run aisvs-catalog build`.
+3. **Keep our guidance separate from OWASP's text.** Anything we write (interpretation,
+   implementation advice, test ideas) must be clearly labelled as toolkit guidance.
+4. **Always use versioned identifiers** such as `v1.01-C9.1.1` in documentation and data.
+
+See [maintaining the catalogue](docs/maintaining-the-catalogue.md) for the full process.
+
+## Licensing of contributions
+
+Your contribution is licensed under the licence that applies to the files you change:
+
+- **Software** (code, tests, CI configuration):
+  [Apache License 2.0](LICENSES/Apache-2.0.txt).
+- **Content** (documentation, guidance, catalogue data, workbooks):
+  [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt).
+
+Every file must state its licence. For a new file, add the matching header at the top.
+
+<!-- REUSE-IgnoreStart -->
+
+Software, using the comment style of the language:
+
+```python
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+```
+
+Markdown documentation:
+
+```markdown
+<!--
+SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+
+SPDX-License-Identifier: CC-BY-SA-4.0
+-->
+```
+
+You can let the tool write the header for you:
+
+```bash
+uv run reuse annotate --copyright "AISVS Toolkit contributors" --year 2026 \
+  --license Apache-2.0 path/to/new_file.py
+```
+
+Files that cannot hold a comment (JSON, CSV, spreadsheets) are declared in
+[`REUSE.toml`](REUSE.toml) instead. Content that includes AISVS text must also credit
+The AISVS Project there.
+
+If you bring in material from somewhere else, say so in the pull request and include its
+licence. We can only accept material whose licence allows it.
+
+<!-- REUSE-IgnoreEnd -->
+
+[LICENSING.md](LICENSING.md) explains the licensing model in full.
