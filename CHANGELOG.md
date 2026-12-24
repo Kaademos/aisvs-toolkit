@@ -16,6 +16,33 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 No version has been tagged yet. The first tagged release will be v1.0.0. The headings
 below mark completed stages of the [roadmap](ROADMAP.md).
 
+### Stage v0.4.0: Repository integration
+
+#### Added
+
+- Application profile file format (`security/aisvs-profile.yml`) with a JSON Schema.
+- `aisvs` command with two subcommands:
+  - `aisvs validate` checks the profile and assessment: schema, agreement between the
+    two files, evidence for every "verified", a justification for every exclusion,
+    expired or expiring accepted risks, gaps without a plan and overdue dates. It
+    supports `--strict` and GitHub Actions annotations.
+  - `aisvs issues` drafts one issue per failed or partial requirement, with the
+    requirement text, the gap, suggested implementation and acceptance criteria.
+- Starter kit (`starter-kit/`) to copy into an application repository: profile,
+  assessment file, CircleCI job, GitHub Actions workflow, issue form and pull request
+  template.
+- The catalogue, questionnaire, guidance and profiles are now included in the Python
+  package, so `aisvs` works when installed from GitHub without a clone.
+- Starter kit templates are dedicated to the public domain under CC0 1.0, so adopters
+  can copy them with no attribution. Licence text added to `LICENSES/`.
+- Profile file for the worked example.
+- Documentation: repository integration guide and starter kit page.
+
+#### Changed
+
+- Worked example: the retrieval permission gap is now recorded against `C5.2.2`, the
+  requirement it describes, instead of `C5.2.3`. Totals are unchanged.
+
 ### Stage v0.3.0: Developer enablement
 
 #### Added

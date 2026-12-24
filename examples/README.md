@@ -15,7 +15,7 @@ requirements.
 
 | Example | Architecture | Target level | Files |
 | --- | --- | :---: | --- |
-| Customer support assistant | Hosted LLM with retrieval (RAG). No agents, no MCP, no fine-tuning | 2 | [Assessment file](customer-support-assistant/aisvs-assessment.yml), [workbook](customer-support-assistant/customer-support-assistant-assessment.xlsx) |
+| Customer support assistant | Hosted LLM with retrieval (RAG). No agents, no MCP, no fine-tuning | 2 | [Profile](customer-support-assistant/aisvs-profile.yml), [assessment file](customer-support-assistant/aisvs-assessment.yml), [workbook](customer-support-assistant/customer-support-assistant-assessment.xlsx) |
 
 | Example | What it is |
 | --- | --- |
@@ -31,6 +31,16 @@ requirements.
 - One accepted risk with an expiry date. The related requirement still counts as failed.
 
 Open the workbook and look at the **Scorecard** sheet first.
+
+## Check the example the way CI would
+
+```bash
+cd examples/customer-support-assistant
+uv run aisvs validate --profile aisvs-profile.yml
+```
+
+It passes with one warning: five gaps have no ticket yet. See
+[repository integration](../docs/repository-integration.md).
 
 ## Rebuild the example workbook
 

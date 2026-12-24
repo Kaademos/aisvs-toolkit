@@ -19,6 +19,8 @@ Start here to find the right guide.
 | [Guidance by chapter](../guidance/v1.01/README.md) | The guidance pages for AISVS v1.01 |
 | [Architecture profiles](../profiles/architectures/README.md) | Where to start for an LLM application, RAG, agents or MCP |
 | [Verification examples](../examples/verification/README.md) | Automated tests linked to requirements, to copy and adapt |
+| [Repository integration](repository-integration.md) | Keeping the profile and assessment in your repository, checking them in CI and turning gaps into issues |
+| [Starter kit](../starter-kit/README.md) | The files to copy into your repository |
 | [Assessment file format](assessment-file.md) | Keeping an assessment as a YAML file and turning it into a workbook |
 | [Getting started with the catalogue](getting-started.md) | Using the requirements as data in a spreadsheet, on the command line and in code |
 | [Catalogue format](catalogue-format.md) | Every field in the JSON, YAML and CSV files |
@@ -37,5 +39,5 @@ Start here to find the right guide.
 
 ## Coming later
 
-Guides for the repository starter kit and the command line tool will be added here as
-those modules are released. See the [roadmap](../ROADMAP.md).
+Guides for further command line features and the portal will be added here as those
+modules are released. See the [roadmap](../ROADMAP.md).

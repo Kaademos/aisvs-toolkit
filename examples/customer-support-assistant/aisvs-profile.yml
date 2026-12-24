@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+# Worked example. The application and the people are invented.
+# In a real repository this file is security/aisvs-profile.yml.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+
+application:
+  name: customer-support-assistant
+  owner: Head of Customer Platform
+  team: customer-platform-team
+  repository: https://github.com/example-org/customer-support-assistant
+  environment: Production
+  description: Chat assistant for support agents, using a hosted LLM and retrieval (RAG).
+
+target_level: 2
+
+capabilities:
+  llm: true
+  rag: true
+  agentic: false
+  mcp: false
+  model_training: false
+  self_hosted_models: false
+  sensitive_data: true
+  ai_assisted_coding: true
+
+architectures: [rag]
+
+assessment: aisvs-assessment.yml
+
+review:
+  appsec_reviewer: AppSec team
+  next_review_date: "2027-06-01"

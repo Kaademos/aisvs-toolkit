@@ -29,6 +29,10 @@ This project also incorporates and adapts material from:
 That material, and the project's own documentation and content, is licensed
 under CC BY-SA 4.0. It is not licensed under the Apache License.
 
+The templates under starter-kit/ (other than its README) are dedicated to the
+public domain under CC0 1.0 Universal (LICENSES/CC0-1.0.txt). They may be
+copied and changed without attribution.
+
 CODE_OF_CONDUCT.md is the Contributor Covenant, version 2.1
 (https://www.contributor-covenant.org/), licensed under CC BY 4.0
 (LICENSES/CC-BY-4.0.txt).

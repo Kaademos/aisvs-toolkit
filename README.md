@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 [![CircleCI](https://dl.circleci.com/status-badge/img/gh/Kaademos/aisvs-toolkit/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/Kaademos/aisvs-toolkit/tree/main)
 [![AISVS version](https://img.shields.io/badge/OWASP%20AISVS-v1.01-blue)](https://github.com/OWASP/AISVS/tree/v1.01/1.01/en)
-[![Status](https://img.shields.io/badge/status-early%20development%20(v0.3.0)-orange)](ROADMAP.md)
+[![Status](https://img.shields.io/badge/status-early%20development%20(v0.4.0)-orange)](ROADMAP.md)
 [![Code licence](https://img.shields.io/badge/code%20licence-Apache%202.0-blue)](LICENSES/Apache-2.0.txt)
 [![Content licence](https://img.shields.io/badge/content%20licence-CC%20BY--SA%204.0-green)](LICENSES/CC-BY-SA-4.0.txt)
 [![REUSE 3.3](https://img.shields.io/badge/REUSE-3.3%20checked%20in%20CI-brightgreen)](LICENSING.md#how-licences-are-recorded)
@@ -19,7 +19,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 AISVS is a list of testable security requirements for applications that use AI. It is
 thorough, but it ships as a PDF and Markdown. AISVS Toolkit turns it into things a team
 can use directly: an assessment workbook, plain-English guidance for developers, data
-files and, later, automation for your repository.
+files and checks that run in your own repository.
 
 > [!NOTE]
 > This is an independent community project. It is **not** an official OWASP project and
@@ -34,8 +34,8 @@ The project is built in stages. Only the items marked **Available** exist right 
 | [Assessment toolbox](docs/assessment-toolbox.md) | Workbook for Excel and Google Sheets with applicability questionnaire, evidence tracking and scorecard | **Available** |
 | [Requirements catalogue](catalog/README.md) | Every AISVS v1.01 requirement as JSON, YAML and CSV | **Available** |
 | [Developer guidance](docs/developer-guidance.md) | For each requirement: what to build, why, how to test it and what evidence to keep. Plus architecture profiles and verification examples | **Available** |
-| Starter kit for your repository | Application profile, issue templates and reusable CI configuration | Planned for v0.4.0 |
-| CLI | Assessments and checks from the command line and CI | Planned for v0.5.0 |
+| [Starter kit for your repository](docs/repository-integration.md) | Application profile, a CI check for CircleCI and GitHub Actions, issue drafts for gaps, and a pull request checklist | **Available** |
+| CLI | More `aisvs` commands: create, scope, report on and compare assessments | Planned for v0.5.0 |
 | Self-service portal | Browser-based assessment and portfolio view | Planned for v0.6.0 |
 
 See the [roadmap](ROADMAP.md) for details.
@@ -77,6 +77,21 @@ evidence to keep.
 
 The guidance is written by this project. It is not part of OWASP AISVS and does not
 replace the requirement text.
+
+## Add AISVS to your repository
+
+Once the first assessment is done, keep it next to the code so it stays current.
+
+1. Copy the [starter kit](starter-kit/README.md) into your repository: a short profile
+   of the application, an assessment file and a CI job.
+2. CI runs `aisvs validate` on every change. It fails when a requirement is marked
+   verified without evidence, an exclusion has no reason, the two files disagree or an
+   accepted risk has expired.
+3. `aisvs issues` drafts an issue for every failed or partial requirement, with the
+   requirement text and acceptance criteria.
+
+The [repository integration guide](docs/repository-integration.md) walks through each
+step. The check looks at the integrity of your records. It does not set a pass mark.
 
 ## Use the requirements catalogue
 
@@ -138,7 +153,9 @@ Two points that often cause confusion:
 | Understand what a requirement means and how to test it | [Developer guidance](docs/developer-guidance.md) |
 | Find where to start for my kind of application | [Architecture profiles](profiles/architectures/README.md) |
 | Write an automated test for a requirement | [Verification examples](examples/verification/README.md) |
-| Keep an assessment as a file next to my code | [Assessment file format](docs/assessment-file.md) |
+| Keep an assessment in my repository and check it in CI | [Repository integration](docs/repository-integration.md) |
+| Copy the profile, CI and issue templates | [Starter kit](starter-kit/README.md) |
+| Know every field of the assessment file | [Assessment file format](docs/assessment-file.md) |
 | Use the requirements as data | [Getting started with the catalogue](docs/getting-started.md) |
 | Understand every field in the data files | [Catalogue format](docs/catalogue-format.md) |
 | Know what I may do with the files | [Licensing](LICENSING.md) |
@@ -170,6 +187,7 @@ Licensing is by component. Each file has one licence:
 | Material | Licence |
 | --- | --- |
 | Software: code, tests, CI configuration, schemas | [Apache License 2.0](LICENSES/Apache-2.0.txt) |
+| Starter kit templates you copy into your own repository | [CC0 1.0](LICENSES/CC0-1.0.txt): no attribution needed |
 | Content: the workbook, the requirements catalogue, developer guidance, profiles, documentation, and anything containing AISVS text | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) |
 
 AISVS requirement text is © The AISVS Project and is used under CC BY-SA 4.0, the licence

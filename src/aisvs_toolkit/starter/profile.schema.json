@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Kaademos/aisvs-toolkit/blob/main/src/aisvs_toolkit/starter/profile.schema.json",
+  "title": "AISVS application profile",
+  "description": "Describes one application for OWASP AISVS: which version and level it targets and what AI capabilities it has. Usually stored as security/aisvs-profile.yml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "standard", "application", "target_level", "capabilities"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "standard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "const": "OWASP-AISVS" },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" }
+      }
+    },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "owner"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "owner": {
+          "description": "The person or team accountable for the application.",
+          "type": "string", "minLength": 1
+        },
+        "team": { "type": "string" },
+        "repository": { "type": "string" },
+        "environment": { "enum": ["Development", "Staging", "Production"] },
+        "description": { "type": "string" }
+      }
+    },
+    "target_level": { "enum": [1, 2, 3] },
+    "capabilities": {
+      "description": "Answers to the applicability questionnaire.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "boolean" }
+    },
+    "architectures": {
+      "description": "Architecture profiles that match the application, for example rag.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+    },
+    "assessment": {
+      "description": "Path of the assessment file, relative to the repository root.",
+      "type": "string", "minLength": 1
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "appsec_reviewer": { "type": "string" },
+        "next_review_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
+    }
+  }
+}

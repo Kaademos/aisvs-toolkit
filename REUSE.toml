@@ -8,6 +8,7 @@
 #   - software we wrote                      -> Apache-2.0
 #   - documentation and content we wrote     -> CC-BY-SA-4.0
 #   - anything containing AISVS text         -> CC-BY-SA-4.0, crediting The AISVS Project
+#   - templates adopters copy (starter kit)  -> CC0-1.0, no attribution needed
 
 version = 1
 
@@ -49,12 +50,26 @@ path = [
     "catalog/schema/**",
     "src/aisvs_toolkit/assessment/assessment.schema.json",
     "src/aisvs_toolkit/guidance/*.schema.json",
+    "src/aisvs_toolkit/starter/profile.schema.json",
     "uv.lock",
     "NOTICE",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 AISVS Toolkit contributors"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Starter kit templates are dedicated to the public domain, so adopters can copy them
+# with no attribution duty. They carry no header, so there is nothing to keep or remove.
+# The starter kit README is documentation and has its own header.
+[[annotations]]
+path = [
+    "starter-kit/security/**",
+    "starter-kit/.circleci/**",
+    "starter-kit/.github/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 AISVS Toolkit contributors"
+SPDX-License-Identifier = "CC0-1.0"
 
 # GitHub shows the pull request template to authors verbatim, so it has no header.
 [[annotations]]

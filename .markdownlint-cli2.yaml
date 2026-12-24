@@ -13,6 +13,7 @@ ignores:
   - "CODE_OF_CONDUCT.md"
   # GitHub templates start with a second-level heading by convention.
   - ".github/pull_request_template.md"
+  - "starter-kit/.github/pull_request_template.md"
 config:
   default: true
   MD013:

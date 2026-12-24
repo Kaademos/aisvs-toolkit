@@ -6,9 +6,11 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 # Licensing
 
-AISVS Toolkit contains two kinds of material, and each kind has its own licence:
+AISVS Toolkit contains three kinds of material, and each kind has its own licence:
 
 - **Software we wrote** is under the [Apache License 2.0](LICENSES/Apache-2.0.txt).
+- **Starter kit templates**, the files you copy into your own repository, are dedicated
+  to the public domain under [CC0 1.0](LICENSES/CC0-1.0.txt). You owe no attribution.
 - **Content**, including everything that contains text from OWASP AISVS, is under
   [Creative Commons Attribution-ShareAlike 4.0 International](LICENSES/CC-BY-SA-4.0.txt)
   (CC BY-SA 4.0).
@@ -45,6 +47,7 @@ its licences for software.
 | `guidance/**/*.yaml`, `guidance/**/guidance.json` | Developer guidance we wrote. Contains no AISVS text | CC-BY-SA-4.0 |
 | `guidance/**/*.md`, `profiles/architectures/*.md` | Generated pages that quote AISVS v1.01 text next to our guidance | CC-BY-SA-4.0, © The AISVS Project and AISVS Toolkit contributors |
 | `examples/verification/*.py` | Example test code | Apache-2.0 |
+| `starter-kit/` | Templates to copy into your own repository: profile, assessment file, CI configuration, issue form, pull request template | [CC0-1.0](LICENSES/CC0-1.0.txt): no conditions, no attribution (the starter kit README is CC-BY-SA-4.0) |
 | `README.md`, `docs/`, other Markdown documentation | Documentation we wrote | CC-BY-SA-4.0 |
 | `CODE_OF_CONDUCT.md` | [Contributor Covenant 2.1](https://www.contributor-covenant.org/) | [CC-BY-4.0](LICENSES/CC-BY-4.0.txt) |
 
@@ -54,7 +57,7 @@ These follow the same rule as they are added. See the [roadmap](ROADMAP.md).
 
 | Module | Licence |
 | --- | --- |
-| CLI, CI integrations, portal code | Apache-2.0 |
+| Further CLI commands, portal code | Apache-2.0 |
 | Control mappings | CC-BY-SA-4.0 |
 
 Every workbook includes an "About & License" sheet so that the licence and attribution
@@ -78,6 +81,17 @@ You may copy, share and adapt this material, including commercially, if you:
 organisation does not require you to publish your assessment results, your evidence or
 your application's source code. The ShareAlike condition applies only if you choose to
 distribute an adaptation of the content to others.
+
+## Using the starter kit templates (CC0 1.0)
+
+The files under [`starter-kit/`](starter-kit/README.md), apart from its README, are
+meant to be copied into your repository and changed. We have waived our rights in them
+under CC0 1.0: copy, change and use them for any purpose, with no attribution, no
+licence notice and no obligation to share your changes. The files carry no licence
+header, so there is nothing to keep or remove.
+
+The templates contain no AISVS text. Issue drafts written by `aisvs issues` do quote
+AISVS requirement text; those follow the CC BY-SA 4.0 section above.
 
 ## Using the software (Apache 2.0)
 
@@ -108,7 +122,8 @@ licensing can be read by people and by tools:
 - Source and documentation files start with
   [SPDX](https://spdx.dev/learn/handling-license-info/) tags that name the copyright
   holder and the licence, such as `Apache-2.0` or `CC-BY-SA-4.0`.
-- Files that cannot hold a comment, such as JSON and CSV data, are listed in
+- Files that cannot hold a comment, such as JSON and CSV data, and the starter kit
+  templates, which are kept free of headers on purpose, are listed in
   [`REUSE.toml`](REUSE.toml).
 - Full licence texts are in [`LICENSES/`](LICENSES/).
 - CI ([CircleCI](.circleci/config.yml)) runs `reuse lint` on every change.

@@ -21,8 +21,8 @@ release will be v1.0.0; until then, the version numbers below mark stages of wor
 | v0.1.0 | Project foundation | Complete |
 | v0.2.0 | Assessment toolbox | Complete |
 | v0.3.0 | Developer enablement | Complete |
-| v0.4.0 | Repository integration | Next |
-| v0.5.0 | Security as code | Planned |
+| v0.4.0 | Repository integration | Complete |
+| v0.5.0 | Security as code | Next |
 | v0.6.0 | Self-service portal | Planned |
 | v1.0.0 | First stable release | Planned |
 
@@ -73,16 +73,26 @@ by the AISVS community is welcome and will continue in later stages.
 
 ### v0.4.0: Repository integration
 
-- [ ] Application profile file (`security/aisvs-profile.yml`) and its schema
-- [ ] Issue templates for failed or partial requirements
-- [ ] Reusable CI configuration for adopting teams: CircleCI first, then GitHub Actions.
-      This repository itself runs no GitHub Actions
-- [ ] Pull request template
+A [starter kit](starter-kit/README.md) that a team copies into its own repository.
+
+- [x] Application profile file (`security/aisvs-profile.yml`) and its schema
+- [x] `aisvs validate`: checks the profile and assessment for integrity problems, for
+      use in CI
+- [x] CI templates for adopting teams: CircleCI and GitHub Actions. This repository
+      itself runs no GitHub Actions, so the GitHub template is checked for syntax only
+- [x] `aisvs issues`: drafts an issue for each failed or partial requirement, plus an
+      issue form for writing one by hand
+- [x] Pull request template with an AI security checklist
+- [x] The toolkit's data ships inside the Python package, so the command works without
+      a clone
+
+Not included: a CircleCI orb and a reusable GitHub workflow. Both need publishing under
+an account and are candidates for v1.0.0, when release tags exist to pin to.
 
 ### v0.5.0: Security as code
 
-- [ ] `aisvs` command line tool (`init`, `scope`, `assess`, `validate`, `report`,
-      `export`, `diff`)
+- [ ] More `aisvs` commands: `init`, `scope`, `assess`, `report`, `export`, `diff`
+      (`validate` and `issues` arrived in v0.4.0)
 - [ ] Clear separation of automated evidence and manually reviewed evidence
 - [ ] Mapping of example tests to exact requirements
 

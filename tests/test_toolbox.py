@@ -132,9 +132,9 @@ def test_example_is_filled_in(catalog, questionnaire):
     assert wb["Application Profile"]["B5"].value == "customer-support-assistant"
     assert wb["Application Profile"]["B11"].value == 2
     rows = {r[0]: r for r in wb["Self-Assessment"].iter_rows(min_row=2, values_only=True)}
-    assert rows["v1.01-C5.2.3"][6] == "Failed"
+    assert rows["v1.01-C5.2.2"][6] == "Failed"
     assert wb["Risk Exceptions"]["B5"].value == "v1.01-C12.1.2"
-    assert wb["Remediation Roadmap"]["A5"].value == "v1.01-C5.2.3"
+    assert wb["Remediation Roadmap"]["A5"].value == "v1.01-C5.2.2"
 
 
 def test_committed_workbooks_are_current(capsys):

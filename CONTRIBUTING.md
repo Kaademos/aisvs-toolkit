@@ -72,7 +72,8 @@ We use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
 ```
 
 Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `build`, `ci`, `chore`.
-Common scopes: `catalog`, `toolbox`, `assessment`, `guidance`, `profiles`, `docs`, `ci`.
+Common scopes: `catalog`, `toolbox`, `assessment`, `guidance`, `profiles`, `starter`,
+`cli`, `docs`, `ci`.
 
 Examples:
 
@@ -142,6 +143,10 @@ Your contribution is licensed under the licence that applies to the files you ch
   [Apache License 2.0](LICENSES/Apache-2.0.txt).
 - **Content** (documentation, guidance, catalogue data, workbooks):
   [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt).
+- **Starter kit templates** (`starter-kit/`, apart from its README):
+  [CC0 1.0](LICENSES/CC0-1.0.txt). By contributing to them you waive your rights in
+  that contribution, so adopters can copy the templates with no attribution. Do not add
+  a licence header to these files; they are declared in `REUSE.toml`.
 
 Every file must state its licence. For a new file, add the matching header at the top.
 

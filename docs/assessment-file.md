@@ -98,7 +98,7 @@ results:
     method: Automated test
     evidence: tests/ai-security/test_prompt_injection.py
     review_date: "2026-12-01"
-  C5.2.3:
+  C5.2.2:
     status: failed
     owner: platform-team
     ticket: CSA-412
@@ -123,6 +123,12 @@ Work planned to close gaps. `requirement` and `action` are required; `gap`, `own
 
 Formally accepted risks. `id`, `requirement`, `risk`, `approved_by` and `expires_on` are
 required. An exception never changes a result: a failed requirement stays failed.
+
+## Keep it in your repository
+
+Store the file as `security/aisvs-assessment.yml` next to a short application profile,
+and let CI check both with `aisvs validate`. See
+[repository integration](repository-integration.md).
 
 ## Turn a file into a workbook
 

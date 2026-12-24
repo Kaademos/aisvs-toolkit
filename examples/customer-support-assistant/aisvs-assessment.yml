@@ -137,15 +137,15 @@ results:
     evidence: tests/ai-security/test_authorization.py
     review_date: "2026-12-01"
   C5.2.2:
-    status: verified
-    method: Automated test
-    evidence: tests/ai-security/test_authorization.py
-    review_date: "2026-12-01"
-  C5.2.3:
     status: failed
     method: Automated test
     owner: customer-platform-team
     notes: "Retrieval does not yet filter documents by the caller's permissions."
+  C5.2.3:
+    status: verified
+    method: Manual review
+    evidence: docs/architecture/data-flows.md
+    review_date: "2026-12-01"
   C5.2.4:
     status: verified
     method: Automated test
@@ -431,7 +431,7 @@ results:
     review_date: "2026-12-01"
 
 remediation:
-  - requirement: C5.2.3
+  - requirement: C5.2.2
     gap: Retrieval returns documents the caller is not allowed to read.
     action: Apply the caller's document permissions as a filter on every vector query.
     owner: customer-platform-team
