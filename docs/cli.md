@@ -23,18 +23,17 @@ results kept as files in the application's own repository.
 
 ## Install
 
-Install from [PyPI](https://pypi.org/project/aisvs-toolkit/) with
-[pipx](https://pipx.pypa.io/) or [uv](https://docs.astral.sh/uv/). Both keep the tool
-apart from your project's own packages:
+Install from [PyPI](https://pypi.org/project/aisvs-toolkit/):
 
 ```bash
-pipx install aisvs-toolkit
-# or
-uv tool install aisvs-toolkit
+pip install aisvs-toolkit
 ```
 
-To upgrade later: `pipx upgrade aisvs-toolkit` or `uv tool upgrade aisvs-toolkit`. To
-run it once without installing: `pipx run --spec aisvs-toolkit aisvs --version`.
+To upgrade later: `pip install --upgrade aisvs-toolkit`.
+
+If you prefer to keep command line tools apart from your project's own packages,
+[pipx](https://pipx.pypa.io/) and [uv](https://docs.astral.sh/uv/) do that:
+`pipx install aisvs-toolkit` or `uv tool install aisvs-toolkit`.
 
 You need Python 3.11 or newer. `aisvs --version` shows what is installed. The
 [compatibility policy](compatibility.md) says what stays the same between releases.

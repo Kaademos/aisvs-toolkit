@@ -21,7 +21,7 @@ next to the code and is checked on every change.
 ## Set it up with one command
 
 ```bash
-pipx install aisvs-toolkit
+pip install aisvs-toolkit
 aisvs init --ci circleci --github-templates
 ```
 

@@ -129,7 +129,7 @@ place to share and review an assessment.
 
 ### v1.1.0: Easier to adopt
 
-- [x] Package on PyPI: `pipx install aisvs-toolkit`
+- [x] Package on PyPI: `pip install aisvs-toolkit`
 - [x] `aisvs init --ci circleci|github` sets up the profile, the assessment and the CI
       check in one command, and `--github-templates` adds the checklist and issue form
 - [x] README rebuilt around three ways to start: browser, spreadsheet, repository

@@ -220,8 +220,10 @@ uv run aisvs-portal check    # fail if that file is out of date
 uv run pytest tests/test_portal.py
 ```
 
-The screenshots in `docs/images/` are taken by `tests/portal/screenshots.js`, run the
-same way as the browser test below. Retake them when the portal's appearance changes.
+The portal screenshots in `docs/images/` are taken by `tests/portal/screenshots.js`,
+run the same way as the browser test below. Retake them when the portal's appearance
+changes. The terminal picture is drawn by `tests/portal/terminal_screenshot.js` from the
+recorded session in `docs/images/terminal-quickstart.txt`.
 
 The browser test needs Chromium. The simplest way is the Playwright container:
 
