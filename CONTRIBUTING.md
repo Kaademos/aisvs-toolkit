@@ -53,6 +53,7 @@ uv run pytest                 # run the tests
 uv run aisvs-catalog check    # confirm the catalogue files are up to date
 uv run aisvs-guidance check   # confirm guidance is complete and its pages are up to date
 uv run aisvs-toolbox check    # confirm the workbooks are up to date
+uv run aisvs-portal check     # confirm the portal file is up to date
 uv run reuse lint             # confirm every file states its licence
 npx --yes markdownlint-cli2   # lint the Markdown (needs Node.js)
 ```
@@ -106,7 +107,10 @@ These rules protect the accuracy of the catalogue and keep us within the AISVS l
    `.xlsx` workbooks, change `src/aisvs_toolkit/toolbox/` (or the example assessment
    file) and run `uv run aisvs-toolbox build`. For the `.md` pages and `guidance.json`
    under `guidance/`, and the `.md` pages under `profiles/architectures/`, change the
-   `.yaml` file and run `uv run aisvs-guidance build`.
+   `.yaml` file and run `uv run aisvs-guidance build`. For `portal/*.html`, change the
+   files in `src/aisvs_toolkit/portal/assets/` and run `uv run aisvs-portal build`.
+   The portal also embeds the catalogue, guidance and questionnaire, so rebuild it
+   after changing any of those.
 3. **Keep our guidance separate from OWASP's text.** Anything we write (interpretation,
    implementation advice, test ideas) must be clearly labelled as toolkit guidance.
 4. **Always use versioned identifiers** such as `v1.01-C9.1.1` in documentation and data.

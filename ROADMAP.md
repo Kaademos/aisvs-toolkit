@@ -23,8 +23,8 @@ release will be v1.0.0; until then, the version numbers below mark stages of wor
 | v0.3.0 | Developer enablement | Complete |
 | v0.4.0 | Repository integration | Complete |
 | v0.5.0 | Security as code | Complete |
-| v0.6.0 | Self-service portal | Next |
-| v1.0.0 | First stable release | Planned |
+| v0.6.0 | Self-service portal | Complete |
+| v1.0.0 | First stable release | Next |
 
 ## Releases in detail
 
@@ -106,8 +106,12 @@ either.
 
 ### v0.6.0: Self-service portal
 
-- [ ] Local-first, browser-based assessment (no backend required)
-- [ ] Portfolio view across applications
+- [x] Local-first, browser-based assessment (no backend required)
+- [x] Portfolio view across applications
+
+The portal is a single HTML file with no server. Shared editing, accounts and a hosted
+service are deliberately left out: they would need a backend, and the repository is the
+place to share and review an assessment.
 
 ### v1.0.0: First stable release
 

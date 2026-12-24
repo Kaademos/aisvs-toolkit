@@ -44,6 +44,7 @@ from aisvs_toolkit.evidence import Evidence, EvidenceError, load_evidence
 from aisvs_toolkit.guidance.model import GuidanceError
 from aisvs_toolkit.guidance.profiles import load_profile as load_architecture
 from aisvs_toolkit.guidance.render import requirement_text
+from aisvs_toolkit.portal.build import PortalError, build_portal
 from aisvs_toolkit.report import markdown_report, rows_csv, rows_json
 from aisvs_toolkit.rows import PRIORITIES, Row, build_rows, by_priority
 from aisvs_toolkit.scaffold import assessment_text, profile_text
@@ -439,6 +440,13 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_portal(args: argparse.Namespace) -> int:
+    """Write the self-service portal: one HTML file to open in a browser."""
+    args.output.write_text(build_portal(args.aisvs_version), encoding="utf-8")
+    print(f"Wrote {args.output}. Open it in a browser. It works offline and sends nothing.")
+    return 0
+
+
 def cmd_export(args: argparse.Namespace) -> int:
     context = _context(args, need_assessment=True)
     if args.format == "xlsx":
@@ -679,6 +687,15 @@ def build_parser() -> argparse.ArgumentParser:
     output(export)
     export.set_defaults(func=cmd_export)
 
+    portal = sub.add_parser("portal", help="write the browser portal as one HTML file")
+    portal.add_argument(
+        "--aisvs-version", default=data.DEFAULT_VERSION, help="default: %(default)s"
+    )
+    portal.add_argument(
+        "--output", type=Path, default=Path("aisvs-portal.html"), help="default: %(default)s"
+    )
+    portal.set_defaults(func=cmd_portal)
+
     issues = sub.add_parser("issues", help="draft an issue for each failed or partial requirement")
     files(issues)
     issues.add_argument(
@@ -707,6 +724,7 @@ def main(argv: list[str] | None = None) -> int:
         return args.func(args)
     except (
         UsageError,
+        PortalError,
         AssessmentError,
         ProfileError,
         GuidanceError,

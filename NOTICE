@@ -33,6 +33,11 @@ The templates under starter-kit/ (other than its README) are dedicated to the
 public domain under CC0 1.0 Universal (LICENSES/CC0-1.0.txt). They may be
 copied and changed without attribution.
 
+The portal (portal/*.html) includes js-yaml 4.3.3
+(https://github.com/nodeca/js-yaml), Copyright (C) 2011-2015 by Vitaly Puzrin,
+licensed under the MIT License (LICENSES/MIT.txt). The unmodified file is in
+src/aisvs_toolkit/portal/assets/vendor/.
+
 CODE_OF_CONDUCT.md is the Contributor Covenant, version 2.1
 (https://www.contributor-covenant.org/), licensed under CC BY 4.0
 (LICENSES/CC-BY-4.0.txt).

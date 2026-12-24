@@ -13,6 +13,9 @@ parameters:
   markdownlint-version:
     type: string
     default: "0.25.0"
+  playwright-version:
+    type: string
+    default: "1.66.1"
 
 commands:
   install-dependencies:
@@ -67,6 +70,42 @@ jobs:
       - run:
           name: Check the workbooks match the catalogue, guidance and examples
           command: uv run aisvs-toolbox check
+      - run:
+          name: Check the portal file is up to date
+          command: uv run aisvs-portal check
+
+  portal:
+    description: Compare the portal's JavaScript logic with the Python implementation
+    docker:
+      - image: cimg/python:3.13-node
+    resource_class: small
+    steps:
+      - checkout
+      - install-dependencies
+      - run:
+          name: Run the portal tests with Node.js
+          # Without Node.js these tests are skipped. Here they must run.
+          command: AISVS_REQUIRE_NODE=1 uv run pytest tests/test_portal.py
+
+  portal-browser:
+    description: Drive the portal in a real browser
+    docker:
+      # Official Playwright image: Chromium and its system libraries are preinstalled.
+      - image: mcr.microsoft.com/playwright:v<< pipeline.parameters.playwright-version >>-noble
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: Install the Playwright library
+          # The browser is already in the image, so no install scripts are needed.
+          command: >-
+            npm install --no-save --ignore-scripts
+            "playwright@<< pipeline.parameters.playwright-version >>"
+      - run:
+          name: Run the end-to-end test
+          command: PORTAL_OUT=portal-test-output node tests/portal/e2e.js
+      - store_artifacts:
+          path: portal-test-output
 
   licensing:
     description: Check that every file states its licence (REUSE)
@@ -100,5 +139,7 @@ workflows:
           matrix:
             parameters:
               python-version: ["3.11", "3.13"]
+      - portal
+      - portal-browser
       - licensing
       - docs

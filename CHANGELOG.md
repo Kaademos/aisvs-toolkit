@@ -16,6 +16,28 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 No version has been tagged yet. The first tagged release will be v1.0.0. The headings
 below mark completed stages of the [roadmap](ROADMAP.md).
 
+### Stage v0.6.0: Self-service portal
+
+#### Added
+
+- Portal (`portal/aisvs-portal-v1.01.html`): one HTML file that runs an assessment in
+  the browser. Profile, scope, requirement-by-requirement assessment with the guidance,
+  remediation plan, accepted risks, scorecard and checks
+- Portfolio view: every application in one sortable table, with CSV export
+- Import of `aisvs-assessment.yml` files and export in the same format, plus CSV, JSON
+  and a backup of all applications
+- No backend and no network access: the page's Content-Security-Policy blocks every
+  request and allows only the code built into the file
+- `aisvs portal` writes the file; `aisvs-portal build` and `check` maintain the copy in
+  the repository
+- CircleCI jobs that compare the portal's logic with the Python implementation and
+  drive it in a real browser
+
+#### Changed
+
+- Third-party code for the first time: js-yaml 4.3.3 (MIT) is built into the portal to
+  read YAML files. Licence text added under `LICENSES/MIT.txt`
+
 ### Review of stages v0.1.0 to v0.5.0
 
 #### Changed

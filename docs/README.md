@@ -12,6 +12,7 @@ Start here to find the right guide.
 
 | Guide | What it covers |
 | --- | --- |
+| [Portal](portal.md) | Assessing in the browser with no installation, and seeing all applications side by side |
 | [Assessment toolbox](assessment-toolbox.md) | Running a self-assessment with the workbook, step by step |
 | [Google Sheets instructions](../toolbox/google-sheets/README.md) | Importing the workbook into Google Sheets |
 | [Examples](../examples/README.md) | A finished assessment to learn from |

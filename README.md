@@ -10,7 +10,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 [![CircleCI](https://dl.circleci.com/status-badge/img/gh/Kaademos/aisvs-toolkit/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/Kaademos/aisvs-toolkit/tree/main)
 [![AISVS version](https://img.shields.io/badge/OWASP%20AISVS-v1.01-blue)](https://github.com/OWASP/AISVS/tree/v1.01/1.01/en)
-[![Status](https://img.shields.io/badge/status-early%20development%20(v0.5.0)-orange)](ROADMAP.md)
+[![Status](https://img.shields.io/badge/status-early%20development%20(v0.6.0)-orange)](ROADMAP.md)
 [![Code licence](https://img.shields.io/badge/code%20licence-Apache%202.0-blue)](LICENSES/Apache-2.0.txt)
 [![Content licence](https://img.shields.io/badge/content%20licence-CC%20BY--SA%204.0-green)](LICENSES/CC-BY-SA-4.0.txt)
 [![REUSE 3.3](https://img.shields.io/badge/REUSE-3.3%20checked%20in%20CI-brightgreen)](LICENSING.md#how-licences-are-recorded)
@@ -101,6 +101,14 @@ Once the first assessment is done, keep it next to the code so it stays current.
 The [repository integration guide](docs/repository-integration.md) walks through each
 step. The check looks at the integrity of your records. It does not set a pass mark.
 
+## Assess in the browser
+
+Download [`portal/aisvs-portal-v1.01.html`](portal/aisvs-portal-v1.01.html) and open
+it. It is one file with no server. It walks you through the profile, scope, each
+requirement and the scorecard, and lists all your applications side by side. Nothing is
+uploaded: your answers stay in your browser until you download them. See the
+[portal guide](docs/portal.md).
+
 ## Work from the command line
 
 ```bash
@@ -172,6 +180,7 @@ Two points that often cause confusion:
 
 | I want to... | Read |
 | --- | --- |
+| Assess an application in the browser | [Portal](docs/portal.md) |
 | Assess an application with the workbook | [Assessment toolbox](docs/assessment-toolbox.md) |
 | Use the workbook in Google Sheets | [Google Sheets instructions](toolbox/google-sheets/README.md) |
 | See a finished assessment | [Examples](examples/README.md) |

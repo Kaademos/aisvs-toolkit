@@ -265,6 +265,15 @@ aisvs export --format xlsx --output aisvs-assessment.local.xlsx
 Exports contain AISVS requirement text, which is licensed under CC BY-SA 4.0. See
 [licensing](../LICENSING.md).
 
+## aisvs portal
+
+Writes the [portal](portal.md) as one HTML file. Open it in a browser to assess
+applications without the command line. It works offline and sends nothing.
+
+```bash
+aisvs portal --output aisvs-portal.html
+```
+
 ## aisvs issues
 
 Drafts one issue per failed or partial requirement. See

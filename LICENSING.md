@@ -47,6 +47,8 @@ its licences for software.
 | `guidance/**/*.yaml`, `guidance/**/guidance.json` | Developer guidance we wrote. Contains no AISVS text | CC-BY-SA-4.0 |
 | `guidance/**/*.md`, `profiles/architectures/*.md` | Generated pages that quote AISVS v1.01 text next to our guidance | CC-BY-SA-4.0, © The AISVS Project and AISVS Toolkit contributors |
 | `examples/verification/*.py` | Example test code | Apache-2.0 |
+| `src/aisvs_toolkit/portal/assets/vendor/` | [js-yaml](https://github.com/nodeca/js-yaml) 4.3.3, unmodified, used by the portal to read YAML | [MIT](LICENSES/MIT.txt), © 2011-2015 Vitaly Puzrin |
+| `portal/*.html` | The portal: one generated file holding portal code, js-yaml, AISVS v1.01 text and our guidance | Apache-2.0 (code), MIT (js-yaml), CC-BY-SA-4.0 (text), © The AISVS Project and AISVS Toolkit contributors |
 | `starter-kit/` | Templates to copy into your own repository: profile, assessment file, CI configuration, issue form, pull request template | [CC0-1.0](LICENSES/CC0-1.0.txt): no conditions, no attribution (the starter kit README is CC-BY-SA-4.0) |
 | `README.md`, `docs/`, other Markdown documentation | Documentation we wrote | CC-BY-SA-4.0 |
 | `CODE_OF_CONDUCT.md` | [Contributor Covenant 2.1](https://www.contributor-covenant.org/) | [CC-BY-4.0](LICENSES/CC-BY-4.0.txt) |
@@ -57,7 +59,7 @@ These follow the same rule as they are added. See the [roadmap](ROADMAP.md).
 
 | Module | Licence |
 | --- | --- |
-| Further CLI commands, portal code | Apache-2.0 |
+| Further CLI commands | Apache-2.0 |
 | Control mappings | CC-BY-SA-4.0 |
 
 Every workbook includes an "About & License" sheet so that the licence and attribution

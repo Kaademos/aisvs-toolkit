@@ -47,6 +47,11 @@ aisvs-issues/
 
 # --- Node.js (used only for Markdown linting, and later the portal) ---
 node_modules/
+package-lock.json
+# Screenshots and downloads from the portal browser test
+portal-test-output/
+# Default output of `aisvs portal` when run in the repository
+/aisvs-portal.html
 npm-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
