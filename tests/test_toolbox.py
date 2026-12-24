@@ -22,6 +22,7 @@ SHEETS = [
     "Application Profile",
     "Applicability",
     "Self-Assessment",
+    "Developer Guidance",
     "Scorecard",
     "Evidence Register",
     "Remediation Roadmap",
@@ -32,18 +33,34 @@ SHEETS = [
 ]
 
 
-def _reload(catalog, questionnaire, assessment=None):
-    data = workbook_bytes(build_workbook(catalog, questionnaire, assessment))
+def _reload(catalog, questionnaire, assessment=None, guidance=None):
+    data = workbook_bytes(build_workbook(catalog, questionnaire, assessment, guidance=guidance))
     return load_workbook(io.BytesIO(data))
 
 
 @pytest.fixture(scope="module")
-def blank(catalog, questionnaire):
-    return _reload(catalog, questionnaire)
+def blank(catalog, questionnaire, guidance):
+    return _reload(catalog, questionnaire, guidance=guidance)
 
 
 def test_sheets(blank):
     assert blank.sheetnames == SHEETS
+
+
+def test_guidance_sheet_is_optional(catalog, questionnaire):
+    assert "Developer Guidance" not in _reload(catalog, questionnaire).sheetnames
+
+
+def test_guidance_sheet_covers_every_active_requirement(blank, catalog, guidance):
+    rows = list(blank["Developer Guidance"].iter_rows(min_row=3, values_only=True))
+    assert [row[0] for row in rows] == list(guidance)
+    assert len(rows) == catalog["summary"]["requirements"]["active"]
+    first = rows[0]
+    assert first[4] == guidance["C1.1.1"].build
+    assert first[8].startswith("- ") and first[8].count("\n") == 2
+    assert all(all(row) for row in rows)
+    note = blank["Developer Guidance"]["A1"].value
+    assert "not part of OWASP AISVS" in note
 
 
 def test_self_assessment_lists_every_active_requirement(blank, catalog):

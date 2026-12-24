@@ -35,7 +35,7 @@ commands:
 
 jobs:
   test:
-    description: Lint, format check, tests and catalogue freshness check
+    description: Lint, format check, tests and freshness checks for generated files
     parameters:
       python-version:
         type: string
@@ -62,7 +62,10 @@ jobs:
           name: Check the catalogue matches the vendored AISVS sources
           command: uv run aisvs-catalog check
       - run:
-          name: Check the workbooks match the catalogue and examples
+          name: Check the guidance is complete and its pages are up to date
+          command: uv run aisvs-guidance check
+      - run:
+          name: Check the workbooks match the catalogue, guidance and examples
           command: uv run aisvs-toolbox check
 
   licensing:

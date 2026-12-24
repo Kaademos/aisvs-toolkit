@@ -15,6 +15,10 @@ Start here to find the right guide.
 | [Assessment toolbox](assessment-toolbox.md) | Running a self-assessment with the workbook, step by step |
 | [Google Sheets instructions](../toolbox/google-sheets/README.md) | Importing the workbook into Google Sheets |
 | [Examples](../examples/README.md) | A finished assessment to learn from |
+| [Developer guidance](developer-guidance.md) | What each requirement means in practice: what to build, how to test it, what evidence to keep |
+| [Guidance by chapter](../guidance/v1.01/README.md) | The guidance pages for AISVS v1.01 |
+| [Architecture profiles](../profiles/architectures/README.md) | Where to start for an LLM application, RAG, agents or MCP |
+| [Verification examples](../examples/verification/README.md) | Automated tests linked to requirements, to copy and adapt |
 | [Assessment file format](assessment-file.md) | Keeping an assessment as a YAML file and turning it into a workbook |
 | [Getting started with the catalogue](getting-started.md) | Using the requirements as data in a spreadsheet, on the command line and in code |
 | [Catalogue format](catalogue-format.md) | Every field in the JSON, YAML and CSV files |
@@ -26,11 +30,12 @@ Start here to find the right guide.
 | --- | --- |
 | [Maintaining the catalogue](maintaining-the-catalogue.md) | How the catalogue is built and how to add a new AISVS release |
 | [Profiles](../profiles/README.md) | How the applicability questionnaire maps answers to chapters |
+| [Guidance folder](../guidance/README.md) | How the guidance files are organised and how to change them |
 | [Contributing](../CONTRIBUTING.md) | Environment setup, checks, commit and pull request rules |
 | [Roadmap](../ROADMAP.md) | Planned releases |
 | [Changelog](../CHANGELOG.md) | What has changed |
 
 ## Coming later
 
-Guides for developer guidance, the repository starter kit and the command line tool
-will be added here as those modules are released. See the [roadmap](../ROADMAP.md).
+Guides for the repository starter kit and the command line tool will be added here as
+those modules are released. See the [roadmap](../ROADMAP.md).

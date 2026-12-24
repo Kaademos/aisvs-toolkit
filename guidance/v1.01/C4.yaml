@@ -1,0 +1,286 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+# Developer guidance for OWASP AISVS 1.01, chapter C4.
+# AISVS Toolkit guidance, not part of the standard. The requirement text is in the
+# catalogue; this file only adds help for meeting it.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+chapter: C4
+
+requirements:
+  C4.1.1:
+    build: >-
+      Run each model in a restricted environment such as a container, virtual
+      machine or other sandbox. Give it only the file, network and system access it
+      needs. Use a non-root user, a read-only file system where possible, and block
+      outbound network access by default.
+    why: >-
+      Model files and the code that runs them can be malicious or flawed. A sandbox
+      limits what a compromised model process can reach.
+    applies_when: >-
+      You run models on infrastructure you control. Not relevant if you only call a
+      hosted model API.
+    test: >-
+      From inside the model's runtime, try to read host files, reach an internal
+      service and open an outbound connection. All of these should fail unless
+      explicitly allowed.
+    evidence:
+      - Sandbox or container security configuration
+      - Network policy for the model workload
+      - Results of the escape and network tests
+
+  C4.1.2:
+    build: >-
+      Allow model loading only from file formats that hold data and cannot run code
+      when loaded, such as safetensors or GGUF. Reject formats that can run
+      code during loading, such as Python pickle files. Enforce the list in the
+      loading code.
+    why: >-
+      Some model formats run code as they are read. Loading one from an untrusted
+      source hands control of the server to its author.
+    applies_when: >-
+      You load model files yourself, especially ones downloaded from public
+      repositories.
+    test: >-
+      Try to load a model saved in a format that is not on the list, for example a
+      pickle-based file. The loader should refuse it before reading its contents.
+    evidence:
+      - The allowed format list and where it is enforced
+      - Loader code or configuration
+      - Result of the rejected-format test
+
+  C4.1.3:
+    build: >-
+      Before a model is loaded, have the environment prove its state through remote
+      attestation. This is a signed measurement of the hardware and software that a
+      verifier checks against expected values. Release the model or its decryption
+      key only when the check passes.
+    why: >-
+      A tampered host can steal or alter the model. Attestation gives proof of the
+      environment instead of an assumption.
+    applies_when: >-
+      You run high-value or sensitive models on infrastructure that supports
+      attestation.
+    test: >-
+      Change a measured component in a test environment, such as the boot image.
+      Attestation should fail and the model should not load.
+    evidence:
+      - Attestation policy with expected measurements
+      - Attestation verification log for a model load
+      - Result of the failed-attestation test
+
+  C4.1.4:
+    build: >-
+      Run inference for confidential models inside an isolated execution
+      environment, such as a confidential virtual machine or secure enclave. The
+      weights should stay protected in memory while in use, and host administrators
+      and other workloads should not be able to read them.
+    why: >-
+      Weights sit unencrypted in memory during inference. Anyone with access to the
+      host could otherwise copy them.
+    applies_when: >-
+      Model weights are valuable or sensitive and run on shared or third-party
+      infrastructure.
+    test: >-
+      Confirm from the platform's attestation report that the inference service runs
+      in the isolated environment. With host administrator access in a test setup,
+      try to dump the process memory. The weights should not be readable.
+    evidence:
+      - Deployment configuration showing the isolated environment
+      - Attestation report for the inference service
+      - Result of the memory access test
+
+  C4.2.1:
+    build: >-
+      Keep an approved firmware version for each accelerator model and pin it. Only
+      install firmware signed by the vendor. Check the firmware measurement at boot
+      through the platform's attestation mechanism and keep nodes that fail out of
+      service.
+    why: >-
+      Malicious or outdated firmware sits below the operating system. It can read
+      model data without being seen by normal security tools.
+    applies_when: >-
+      You operate your own GPU or accelerator hardware. With cloud instances, this is
+      mostly the provider's job, so ask for their assurance.
+    test: >-
+      Compare the firmware version reported by each accelerator with the pinned
+      version. Review boot attestation records for a sample of nodes.
+    evidence:
+      - Approved firmware versions per accelerator model
+      - Fleet report of installed firmware versions
+      - Boot attestation records
+
+  C4.2.2:
+    build: >-
+      When you rely on a trusted execution environment, choose one that offers all
+      three protections. These are isolation enforced by hardware, encryption of
+      memory, and protection against changes to code and data. Turn these features
+      on and verify them through attestation.
+    why: >-
+      Not every environment called secure offers all three. Missing one leaves a way
+      to read or alter the workload.
+    applies_when: >-
+      You use confidential computing or secure enclaves for AI workloads.
+    test: >-
+      Review the attestation report and platform configuration. Confirm memory
+      encryption and integrity protection are reported as active for the workload.
+    evidence:
+      - Technical description of the environment's protections
+      - Attestation report showing the active features
+      - Platform configuration for the workload
+
+  C4.2.3:
+    build: >-
+      Before each job starts, request a hardware attestation from the accelerator.
+      Verify it against expected values, such as device identity, firmware and
+      configuration. Schedule the job only on accelerators that pass.
+    why: >-
+      A check at boot does not cover changes made later. Checking before each job
+      keeps the gap short.
+    applies_when: >-
+      You schedule sensitive workloads on accelerators that support hardware
+      attestation.
+    test: >-
+      Present a device with an unexpected firmware measurement in a test setup.
+      Confirm the scheduler refuses to place a workload on it.
+    evidence:
+      - Scheduler or admission configuration requiring attestation
+      - Attestation logs linked to job identifiers
+      - Result of the failed-attestation test
+
+  C4.2.4:
+    build: >-
+      Separate accelerator memory between workloads with a partitioning mechanism
+      the hardware or its driver supports. Wipe accelerator memory when a job ends,
+      before the device is given to another job.
+    why: >-
+      Accelerator memory is not always cleared between jobs. The next job could read
+      leftover prompts, outputs or weights.
+    applies_when: >-
+      Different workloads, teams or tenants share the same accelerators.
+    test: >-
+      Run a job that writes a known pattern into accelerator memory. Then run a
+      second job that reads uninitialised memory. The pattern should not be found.
+    evidence:
+      - Partitioning configuration for shared accelerators
+      - Memory wipe step in the job lifecycle
+      - Result of the leftover-data test
+
+  C4.2.5:
+    build: >-
+      Define which accelerators and nodes may connect to each other over high-speed
+      links. Configure the network or fabric to allow only those connections, and
+      require endpoints to authenticate before they exchange data.
+    why: >-
+      These links carry weights and training data and often skip normal network
+      controls. An unapproved endpoint could read or inject data.
+    applies_when: >-
+      You run multi-GPU or multi-node clusters with direct accelerator links or a
+      dedicated high-speed network.
+    test: >-
+      Try to join an unapproved node to the fabric, or to connect two nodes that
+      should not talk. The connection should be refused.
+    evidence:
+      - Approved topology document
+      - Fabric or network configuration enforcing it
+      - Result of the unapproved-connection test
+
+  C4.3.1:
+    build: >-
+      Give each edge device its own identity, such as a device certificate with the
+      private key stored in secure hardware. Require mutual TLS or an equivalent
+      method when devices connect to central services. Do not use shared or
+      hard-coded passwords.
+    why: >-
+      A fake or cloned device could pull models, send false data or poison updates.
+    applies_when: >-
+      AI runs on edge, IoT or on-premises devices that connect back to central
+      systems.
+    test: >-
+      Connect with no credential, an expired certificate and a revoked device
+      identity. All three should be refused.
+    evidence:
+      - Device identity and enrolment design
+      - Server configuration requiring device authentication
+      - Results of the refused-connection tests
+
+  C4.3.2:
+    build: >-
+      Sign the model in the build pipeline when it is packaged for devices. In the
+      on-device runtime, verify the signature or a checksum from a signed manifest
+      before the model is loaded or used. Refuse to run a model that fails.
+    why: >-
+      Devices are outside your control. Without a check, a replaced model file runs
+      as if it were yours.
+    applies_when: >-
+      You ship models to phones, edge devices or other hardware that users or
+      attackers can access.
+    test: >-
+      Replace or alter the model file on a test device and start the app. The
+      runtime should detect the mismatch and not load the model.
+    evidence:
+      - Packaging pipeline step that signs the model
+      - On-device verification code
+      - Result of the tampered-model test
+
+  C4.3.3:
+    build: >-
+      Run the inference runtime as its own process with its own memory space. Limit
+      it to the files it needs, using the operating system's sandbox features. Stop
+      other apps and processes from reading its memory or files.
+    why: >-
+      On a shared device, a weak boundary lets another app read the model or user
+      data, or lets a flaw in the runtime reach the rest of the device.
+    applies_when: >-
+      Inference runs on devices or hosts that also run other software.
+    test: >-
+      From another process on a test device, try to read the runtime's memory and
+      model files. From the runtime, try to read files outside its allowed paths.
+      All attempts should fail.
+    evidence:
+      - Sandbox or process isolation configuration
+      - File and memory access policy for the runtime
+      - Results of the isolation tests
+
+  C4.3.4:
+    build: >-
+      Encrypt model weights and sensitive parameters stored on the device. Keep the
+      encryption key in a hardware-backed key store or secure enclave so it cannot
+      be exported. Do not store the key in the app or beside the file.
+    why: >-
+      Files on a device can be copied. If the key is in software, the encryption is
+      easy to undo.
+    applies_when: >-
+      Valuable or sensitive models or parameters are stored on end-user or edge
+      devices.
+    test: >-
+      Copy the stored model file from a test device and try to use it elsewhere. It
+      should be unreadable. Confirm the key is marked as hardware-backed and cannot
+      be exported.
+    evidence:
+      - Key management design for on-device models
+      - Key store attributes showing hardware backing
+      - Result of the file extraction test
+
+  C4.3.5:
+    build: >-
+      Encrypt the model inside the app package or firmware image. Decrypt it only
+      inside a trusted runtime or secure enclave, and never write the decrypted
+      model to normal storage.
+    why: >-
+      App packages are easy to download and unpack. An unprotected model can be
+      copied by anyone.
+    applies_when: >-
+      You bundle a proprietary model in a mobile, IoT or embedded application.
+    test: >-
+      Unpack the released app package and search for the model. It should only be
+      present in encrypted form. Inspect the file system of a running test device
+      for decrypted copies. There should be none.
+    evidence:
+      - Build configuration showing model encryption
+      - Design of where and how decryption happens
+      - Result of the package and file system inspection

@@ -20,8 +20,8 @@ release will be v1.0.0; until then, the version numbers below mark stages of wor
 | --- | --- | --- |
 | v0.1.0 | Project foundation | Complete |
 | v0.2.0 | Assessment toolbox | Complete |
-| v0.3.0 | Developer enablement | Next |
-| v0.4.0 | Repository integration | Planned |
+| v0.3.0 | Developer enablement | Complete |
+| v0.4.0 | Repository integration | Next |
 | v0.5.0 | Security as code | Planned |
 | v0.6.0 | Self-service portal | Planned |
 | v1.0.0 | First stable release | Planned |
@@ -56,16 +56,20 @@ A self-assessment workbook in the spirit of the OWASP SAMM toolbox.
 The scorecard reports **coverage** (verified ÷ applicable requirements). It is not a
 maturity score, and a high percentage does not by itself mean a level has been achieved.
 
-Not included yet: a "Developer Guidance" sheet with plain-English help per requirement.
-That content is the subject of v0.3.0 and will be added to the workbook then.
-
 ### v0.3.0: Developer enablement
 
-- [ ] Plain-English guidance per requirement: what to build, why, how to test, what
-      evidence to keep
-- [ ] "Developer Guidance" sheet in the assessment workbook
-- [ ] Architecture profiles (LLM application, RAG, agentic, MCP)
-- [ ] Verification examples
+- [x] Plain-English guidance for all 282 active requirements: what to build, why it
+      matters, when it applies, how to test it and what evidence to keep
+- [x] Guidance published as pages per chapter, as JSON and through
+      `aisvs-guidance show`
+- [x] "Developer Guidance" sheet in the assessment workbook
+- [x] Architecture profiles (LLM application, RAG, agentic, MCP) with a Level 1
+      checklist each
+- [x] Verification examples: six runnable tests linked to requirements, with an
+      evidence summary
+
+The guidance is a first edition written by this project. Review by practitioners and
+by the AISVS community is welcome and will continue in later stages.
 
 ### v0.4.0: Repository integration
 

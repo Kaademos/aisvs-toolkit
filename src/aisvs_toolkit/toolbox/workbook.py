@@ -34,6 +34,7 @@ from aisvs_toolkit.assessment.model import (
     Assessment,
     Questionnaire,
 )
+from aisvs_toolkit.guidance.model import LABELS, Guidance
 
 REPOSITORY_URL = "https://github.com/Kaademos/aisvs-toolkit"
 #: Fixed timestamp so that rebuilding the workbook does not change the file.
@@ -43,6 +44,7 @@ S_START = "Start Here"
 S_PROFILE = "Application Profile"
 S_APPLICABILITY = "Applicability"
 S_ASSESS = "Self-Assessment"
+S_GUIDANCE = "Developer Guidance"
 S_SCORE = "Scorecard"
 S_EVIDENCE = "Evidence Register"
 S_ROADMAP = "Remediation Roadmap"
@@ -163,7 +165,7 @@ def _active_requirements(catalog: dict[str, Any]) -> list[tuple[dict, dict, dict
 # --------------------------------------------------------------------------- sheets
 
 
-def _start_here(ws: Worksheet, catalog: dict[str, Any]) -> None:
+def _start_here(ws: Worksheet, catalog: dict[str, Any], with_guidance: bool) -> None:
     version = catalog["standard"]["version"]
     _title(
         ws,
@@ -191,7 +193,13 @@ def _start_here(ws: Worksheet, catalog: dict[str, Any]) -> None:
         (
             "Step 3",
             f"'{S_ASSESS}': filter 'In scope' to Yes. For each requirement choose a status "
-            "and link the evidence.",
+            "and link the evidence."
+            + (
+                f" '{S_GUIDANCE}' explains each requirement in plain English: what to "
+                "build, how to test it and what evidence to keep."
+                if with_guidance
+                else ""
+            ),
         ),
         (
             "Step 4",
@@ -236,8 +244,9 @@ def _start_here(ws: Worksheet, catalog: dict[str, Any]) -> None:
         ),
         (
             "Guidance",
-            "The applicability suggestions and this workbook's layout are AISVS Toolkit "
-            "guidance. Only the requirement text comes from OWASP AISVS.",
+            "The applicability suggestions, the developer guidance and this workbook's "
+            "layout are AISVS Toolkit guidance. Only the requirement text comes from "
+            "OWASP AISVS.",
         ),
         ("Help", f"{REPOSITORY_URL}/blob/main/docs/assessment-toolbox.md"),
     ]
@@ -840,6 +849,54 @@ def _exceptions(
         ws.cell(row=row, column=8, value=_date(item["expires_on"]))
 
 
+def _guidance(ws: Worksheet, catalog: dict[str, Any], guidance: dict[str, Guidance]) -> None:
+    columns = [
+        ("ID", 11),
+        ("Chapter", 9),
+        ("Level", 7),
+        ("Requirement (OWASP AISVS text)", 50),
+        (LABELS["build"], 55),
+        (LABELS["why"], 45),
+        (LABELS["applies_when"], 40),
+        (LABELS["test"], 55),
+        (LABELS["evidence"], 45),
+    ]
+    note = ws.cell(
+        row=1,
+        column=1,
+        value="Columns E to I are AISVS Toolkit guidance: suggestions to help you meet each "
+        "requirement. They are not part of OWASP AISVS and do not replace the requirement "
+        "text in column D.",
+    )
+    note.alignment = WRAP
+    note.fill = FILL_NOTE
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(columns))
+    ws.row_dimensions[1].height = 32
+    _header(ws, 2, [label for label, _ in columns])
+    _widths(ws, [width for _, width in columns])
+    row = 3
+    for chapter, _section, requirement in _active_requirements(catalog):
+        entry = guidance[requirement["id"]]
+        ws.cell(row=row, column=1, value=requirement["id"]).alignment = WRAP
+        ws.cell(row=row, column=2, value=chapter["id"]).alignment = WRAP
+        ws.cell(row=row, column=3, value=requirement["level"]).alignment = CENTER
+        texts = [
+            requirement["description"],
+            entry.build,
+            entry.why,
+            entry.applies_when,
+            entry.test,
+            "\n".join(f"- {item}" for item in entry.evidence),
+        ]
+        for column, text in enumerate(texts, start=4):
+            cell = ws.cell(row=row, column=column)
+            _text(cell, text)
+            cell.alignment = WRAP
+        row += 1
+    ws.auto_filter.ref = f"A2:I{row - 1}"
+    ws.freeze_panes = "B3"
+
+
 def _requirements(ws: Worksheet, catalog: dict[str, Any]) -> None:
     columns = [
         ("Requirement ID", 16),
@@ -969,9 +1026,16 @@ def _about(ws: Worksheet, catalog: dict[str, Any]) -> None:
 
 
 def build_workbook(
-    catalog: dict[str, Any], questionnaire: Questionnaire, assessment: Assessment | None = None
+    catalog: dict[str, Any],
+    questionnaire: Questionnaire,
+    assessment: Assessment | None = None,
+    *,
+    guidance: dict[str, Guidance] | None = None,
 ) -> Workbook:
-    """Create the workbook. With ``assessment``, the sheets are filled in from it."""
+    """Create the workbook. With ``assessment``, the sheets are filled in from it.
+
+    With ``guidance`` (for every active requirement), a Developer Guidance sheet is added.
+    """
     missing = {c["id"] for c in catalog["chapters"]} - set(questionnaire.chapters)
     if missing:
         raise ValueError(f"questionnaire has no rule for chapters: {sorted(missing)}")
@@ -981,15 +1045,20 @@ def build_workbook(
     wb = Workbook()
     start = wb.active
     start.title = S_START
-    sheets = {name: wb.create_sheet(name) for name in (
-        S_PROFILE, S_APPLICABILITY, S_ASSESS, S_SCORE, S_EVIDENCE, S_ROADMAP,
+    names = [
+        S_PROFILE, S_APPLICABILITY, S_ASSESS, S_GUIDANCE, S_SCORE, S_EVIDENCE, S_ROADMAP,
         S_EXCEPTIONS, S_REQUIREMENTS, S_CHANGELOG, S_ABOUT,
-    )}  # fmt: skip
+    ]  # fmt: skip
+    if guidance is None:
+        names.remove(S_GUIDANCE)
+    sheets = {name: wb.create_sheet(name) for name in names}
 
-    _start_here(start, catalog)
+    _start_here(start, catalog, guidance is not None)
     _profile(sheets[S_PROFILE], catalog, assessment, layout)
     _applicability(sheets[S_APPLICABILITY], catalog, questionnaire, assessment, layout)
     _self_assessment(sheets[S_ASSESS], catalog, assessment, layout)
+    if guidance is not None:
+        _guidance(sheets[S_GUIDANCE], catalog, guidance)
     _scorecard(sheets[S_SCORE], catalog, layout)
     _evidence(sheets[S_EVIDENCE], assessment, layout, version)
     _roadmap(sheets[S_ROADMAP], assessment, layout, version)

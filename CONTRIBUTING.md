@@ -47,6 +47,7 @@ uv run ruff format .          # format the code
 uv run ruff check .           # lint
 uv run pytest                 # run the tests
 uv run aisvs-catalog check    # confirm the catalogue files are up to date
+uv run aisvs-guidance check   # confirm guidance is complete and its pages are up to date
 uv run aisvs-toolbox check    # confirm the workbooks are up to date
 uv run reuse lint             # confirm every file states its licence
 npx --yes markdownlint-cli2   # lint the Markdown (needs Node.js)
@@ -71,7 +72,7 @@ We use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
 ```
 
 Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `build`, `ci`, `chore`.
-Common scopes: `catalog`, `toolbox`, `assessment`, `docs`, `ci`.
+Common scopes: `catalog`, `toolbox`, `assessment`, `guidance`, `profiles`, `docs`, `ci`.
 
 Examples:
 
@@ -98,12 +99,40 @@ These rules protect the accuracy of the catalogue and keep us within the AISVS l
 2. **Never edit generated files by hand.** For `catalog/json`, `catalog/yaml` and
    `catalog/csv`, change the generator and run `uv run aisvs-catalog build`. For the
    `.xlsx` workbooks, change `src/aisvs_toolkit/toolbox/` (or the example assessment
-   file) and run `uv run aisvs-toolbox build`.
+   file) and run `uv run aisvs-toolbox build`. For the `.md` pages and `guidance.json`
+   under `guidance/`, and the `.md` pages under `profiles/architectures/`, change the
+   `.yaml` file and run `uv run aisvs-guidance build`.
 3. **Keep our guidance separate from OWASP's text.** Anything we write (interpretation,
    implementation advice, test ideas) must be clearly labelled as toolkit guidance.
 4. **Always use versioned identifiers** such as `v1.01-C9.1.1` in documentation and data.
 
 See [maintaining the catalogue](docs/maintaining-the-catalogue.md) for the full process.
+
+## Writing guidance
+
+The [developer guidance](docs/developer-guidance.md) lives in `guidance/v1.01/`, one
+YAML file per chapter. Each requirement has five fields: `build`, `why`,
+`applies_when`, `test` and `evidence`.
+
+- **Write for a developer who is not a security specialist.** Short sentences, plain
+  words, direct instructions ("Reject input over the limit").
+- **Do not copy the requirement.** Say how to meet it.
+- **Do not add obligations.** Guidance helps with the requirement as written. It must
+  not ask for more than the requirement does.
+- **Stay vendor-neutral.** Name open standards and formats where they help. Do not name
+  commercial products.
+- **Make `test` something a person can do**, with the result they should expect.
+- **Make `evidence` concrete**: two or three artefacts a reviewer could open.
+- **Be accurate.** If you are not sure what a requirement means, say so in the pull
+  request so a reviewer can check.
+
+Length limits are in the
+[schema](src/aisvs_toolkit/guidance/guidance.schema.json). After editing, run:
+
+```bash
+uv run aisvs-guidance build   # regenerate the pages and guidance.json
+uv run aisvs-toolbox build    # regenerate the workbooks
+```
 
 ## Licensing of contributions
 

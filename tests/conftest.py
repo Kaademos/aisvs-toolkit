@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from aisvs_toolkit.assessment import load_questionnaire
+from aisvs_toolkit.guidance import load_guidance
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / "examples" / "customer-support-assistant" / "aisvs-assessment.yml"
@@ -21,6 +22,11 @@ def catalog():
 @pytest.fixture(scope="session")
 def questionnaire():
     return load_questionnaire(ROOT / "profiles" / "applicability.yaml")
+
+
+@pytest.fixture(scope="session")
+def guidance(catalog):
+    return load_guidance(ROOT / "guidance" / "v1.01", catalog)
 
 
 def minimal_assessment(**overrides):

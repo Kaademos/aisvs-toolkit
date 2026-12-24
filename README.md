@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 [![CircleCI](https://dl.circleci.com/status-badge/img/gh/Kaademos/aisvs-toolkit/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/Kaademos/aisvs-toolkit/tree/main)
 [![AISVS version](https://img.shields.io/badge/OWASP%20AISVS-v1.01-blue)](https://github.com/OWASP/AISVS/tree/v1.01/1.01/en)
-[![Status](https://img.shields.io/badge/status-early%20development%20(v0.2.0)-orange)](ROADMAP.md)
+[![Status](https://img.shields.io/badge/status-early%20development%20(v0.3.0)-orange)](ROADMAP.md)
 [![Code licence](https://img.shields.io/badge/code%20licence-Apache%202.0-blue)](LICENSES/Apache-2.0.txt)
 [![Content licence](https://img.shields.io/badge/content%20licence-CC%20BY--SA%204.0-green)](LICENSES/CC-BY-SA-4.0.txt)
 [![REUSE 3.3](https://img.shields.io/badge/REUSE-3.3%20checked%20in%20CI-brightgreen)](LICENSING.md#how-licences-are-recorded)
@@ -18,8 +18,8 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 AISVS is a list of testable security requirements for applications that use AI. It is
 thorough, but it ships as a PDF and Markdown. AISVS Toolkit turns it into things a team
-can use directly: an assessment workbook, data files and, later, automation for your
-repository.
+can use directly: an assessment workbook, plain-English guidance for developers, data
+files and, later, automation for your repository.
 
 > [!NOTE]
 > This is an independent community project. It is **not** an official OWASP project and
@@ -33,7 +33,7 @@ The project is built in stages. Only the items marked **Available** exist right 
 | --- | --- | --- |
 | [Assessment toolbox](docs/assessment-toolbox.md) | Workbook for Excel and Google Sheets with applicability questionnaire, evidence tracking and scorecard | **Available** |
 | [Requirements catalogue](catalog/README.md) | Every AISVS v1.01 requirement as JSON, YAML and CSV | **Available** |
-| Developer playbook | Plain-English guidance and test ideas for each requirement | Planned for v0.3.0 |
+| [Developer guidance](docs/developer-guidance.md) | For each requirement: what to build, why, how to test it and what evidence to keep. Plus architecture profiles and verification examples | **Available** |
 | Starter kit for your repository | Application profile, issue templates and reusable CI configuration | Planned for v0.4.0 |
 | CLI | Assessments and checks from the command line and CI | Planned for v0.5.0 |
 | Self-service portal | Browser-based assessment and portfolio view | Planned for v0.6.0 |
@@ -51,6 +51,7 @@ You do not need to install anything.
 3. **Applicability** sheet: answer eight yes/no questions to see which chapters to
    review.
 4. **Self-Assessment** sheet: set a status and link evidence for each requirement.
+   The **Developer Guidance** sheet explains each one in plain English.
 5. **Scorecard** sheet: read your verification coverage and remaining gaps.
 
 The [user guide](docs/assessment-toolbox.md) explains each step. To see a finished
@@ -58,6 +59,24 @@ assessment first, open the [worked example](examples/README.md).
 
 The scorecard reports **coverage backed by evidence** (verified ÷ applicable
 requirements). It is not a maturity score, and an accepted risk never counts as a pass.
+
+## Understand a requirement
+
+Not sure what a requirement asks for, or how to prove you meet it? The
+[developer guidance](docs/developer-guidance.md) answers five questions for every
+requirement: what to build, why it matters, when it applies, how to test it and what
+evidence to keep.
+
+- **Browse it** by chapter in [`guidance/v1.01/`](guidance/v1.01/README.md).
+- **Start from your architecture.** Pick a profile and work through its Level 1
+  checklist: [LLM application](profiles/architectures/llm-application.md),
+  [RAG](profiles/architectures/rag.md), [agentic](profiles/architectures/agentic.md) or
+  [MCP](profiles/architectures/mcp.md).
+- **Copy a test.** The [verification examples](examples/verification/README.md) show how
+  to check a requirement with an automated test and keep the result as evidence.
+
+The guidance is written by this project. It is not part of OWASP AISVS and does not
+replace the requirement text.
 
 ## Use the requirements catalogue
 
@@ -116,6 +135,9 @@ Two points that often cause confusion:
 | Assess an application with the workbook | [Assessment toolbox](docs/assessment-toolbox.md) |
 | Use the workbook in Google Sheets | [Google Sheets instructions](toolbox/google-sheets/README.md) |
 | See a finished assessment | [Examples](examples/README.md) |
+| Understand what a requirement means and how to test it | [Developer guidance](docs/developer-guidance.md) |
+| Find where to start for my kind of application | [Architecture profiles](profiles/architectures/README.md) |
+| Write an automated test for a requirement | [Verification examples](examples/verification/README.md) |
 | Keep an assessment as a file next to my code | [Assessment file format](docs/assessment-file.md) |
 | Use the requirements as data | [Getting started with the catalogue](docs/getting-started.md) |
 | Understand every field in the data files | [Catalogue format](docs/catalogue-format.md) |
@@ -148,7 +170,7 @@ Licensing is by component. Each file has one licence:
 | Material | Licence |
 | --- | --- |
 | Software: code, tests, CI configuration, schemas | [Apache License 2.0](LICENSES/Apache-2.0.txt) |
-| Content: the workbook, the requirements catalogue, documentation, and anything containing AISVS text | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) |
+| Content: the workbook, the requirements catalogue, developer guidance, profiles, documentation, and anything containing AISVS text | [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) |
 
 AISVS requirement text is © The AISVS Project and is used under CC BY-SA 4.0, the licence
 of the standard itself. Using the toolkit inside your organisation does not require you

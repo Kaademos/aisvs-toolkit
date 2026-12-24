@@ -6,7 +6,8 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 # Examples
 
-Worked examples that show what a finished assessment looks like.
+Worked examples: a finished assessment, and automated tests for individual
+requirements.
 
 > [!NOTE]
 > The applications, people, evidence and results in this folder are invented. They do
@@ -15,6 +16,10 @@ Worked examples that show what a finished assessment looks like.
 | Example | Architecture | Target level | Files |
 | --- | --- | :---: | --- |
 | Customer support assistant | Hosted LLM with retrieval (RAG). No agents, no MCP, no fine-tuning | 2 | [Assessment file](customer-support-assistant/aisvs-assessment.yml), [workbook](customer-support-assistant/customer-support-assistant-assessment.xlsx) |
+
+| Example | What it is |
+| --- | --- |
+| [Verification examples](verification/README.md) | Six runnable tests, each linked to an AISVS requirement, that show how to check a control and keep the result as evidence |
 
 ## What the customer support example shows
 

@@ -1,0 +1,734 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+# Developer guidance for OWASP AISVS 1.01, chapter C9.
+# AISVS Toolkit guidance, not part of the standard. The requirement text is in the
+# catalogue; this file only adds help for meeting it.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+chapter: C9
+
+requirements:
+  C9.1.1:
+    build: >-
+      Give every tool its own limits: a time limit per call and caps on CPU, memory,
+      disk and outbound network use. Set them in the runtime that runs the tool, for
+      example container limits and a call timeout, not in the prompt. Stop the call
+      when a limit is hit and return a clear error to the agent.
+    why: >-
+      A tool that hangs, loops or is tricked into heavy work can exhaust your systems
+      or your budget. The model cannot be relied on to stop it.
+    applies_when: >-
+      The AI can call tools, functions or plugins. Not relevant to a chat feature with
+      no tool calling.
+    test: >-
+      Call a test tool that sleeps past the timeout, and one that allocates more memory
+      than allowed. The runtime should end both calls and log which limit was hit.
+    evidence:
+      - Limit and timeout configuration for each tool
+      - Test results showing calls stopped at the limit
+      - Runtime log entries for limit breaches
+
+  C9.1.2:
+    build: >-
+      Set a budget for each agent run: the largest number of steps, the deepest nesting
+      of sub-tasks, the most tokens and the most money it may spend. Count usage in the
+      orchestration code and end the run when a budget is used up. Keep the limits out
+      of the model's control.
+    why: >-
+      Agents can loop or spawn sub-tasks without end. Without a hard budget, one bad
+      run can cost a lot and block other work.
+    applies_when: >-
+      The AI runs multi-step tasks, calls itself or other agents, or decides how many
+      model calls to make.
+    test: >-
+      Give the agent a task that cannot finish, such as two tools that always ask for
+      each other. Confirm the run ends at the configured budget with a clear reason.
+    evidence:
+      - Budget settings per agent or task type
+      - Test showing a looping run halted at its budget
+      - Usage records for recent runs compared with the limits
+
+  C9.1.3:
+    build: >-
+      Provide one control that stops every running agent instance at once, across all
+      hosts and queues. It should cancel work in progress and prevent new runs from
+      starting until someone re-enables them. Limit who can use it and write down the
+      procedure.
+    why: >-
+      When many agents misbehave together, stopping them one by one is too slow to
+      limit the damage.
+    applies_when: >-
+      You run more than one agent instance at a time, for example a pool of workers or
+      agents that work together.
+    test: >-
+      Start several agents on long tasks in a test environment and trigger the control.
+      Confirm all of them stop within the expected time and no new run starts.
+    evidence:
+      - Design or runbook for the stop-all control
+      - Record of the latest drill, with time taken to stop
+      - List of who is allowed to trigger it
+
+  C9.2.1:
+    build: >-
+      List the actions that are privileged or cannot be undone, such as deleting data,
+      sending money or changing permissions. Make the runtime pause before each one,
+      ask a person to approve it, and check that the approval is genuine and from
+      someone allowed to give it. Run the action only after that check passes.
+    why: >-
+      A model can be wrong or manipulated. For actions that cannot be undone, a person
+      must be the last check.
+    applies_when: >-
+      The AI can trigger actions with real effects. Not relevant if it can only read
+      data or produce text.
+    test: >-
+      Ask the agent to perform a listed action without approving it. The action should
+      not run. Then try to have the agent approve its own request, which should also
+      fail.
+    evidence:
+      - List of actions that need approval
+      - Test results for unapproved and self-approved attempts
+      - Approval records for real actions
+
+  C9.2.2:
+    build: >-
+      Show the approver exactly what will run: the full command or change, recipients,
+      amounts, resources and permission scopes. Build the display from the same data
+      the runtime will execute, in one standard form. Do not shorten, summarise or
+      reformat it in ways that could hide content.
+    why: >-
+      If the approver sees a summary or a cut-off value, an attacker can hide the
+      harmful part in what is not shown.
+    applies_when: >-
+      People approve agent actions through a screen, message or other prompt.
+    test: >-
+      Request approval for actions with very long values, look-alike characters and
+      hidden control characters. Confirm the approver sees every value in full and it
+      matches what is executed.
+    evidence:
+      - Screenshots of approval requests with long and unusual values
+      - Code or design showing display and execution use the same data
+      - Test cases for truncation and misleading characters
+
+  C9.2.3:
+    build: >-
+      Label each high-impact action with how reversible it is, for example read-only,
+      reversible, reversible only by an outside party, or irreversible. Keep the labels
+      in configuration that you control and review. Never let the model or the tool's
+      own description set the label at run time.
+    why: >-
+      You cannot apply the right safeguard to an action until you know how hard it is
+      to undo. A label the agent can influence is not trustworthy.
+    applies_when: >-
+      The AI can take actions that change data or systems.
+    test: >-
+      Compare the list of high-impact actions the agent can take with the labels on
+      record. Every action should have one, and a change to a label should need a
+      reviewed change.
+    evidence:
+      - Register of actions with their reversibility labels
+      - Change history showing labels are reviewed
+      - Check that reports actions with no label
+
+  C9.2.4:
+    build: >-
+      Make the runtime look up an action's reversibility label before running it and
+      apply a rule for that label. For example, allow read-only actions, ask for
+      approval on irreversible ones, and block those the agent should never take. Refuse
+      actions that have no label.
+    why: >-
+      Labels only help if something acts on them. Enforcing them in the runtime means a
+      manipulated model cannot skip the safeguard.
+    applies_when: >-
+      You have classified actions by reversibility, as in C9.2.3.
+    test: >-
+      Trigger one action of each label in a test environment. Confirm each is allowed,
+      held for approval or blocked as the rules say, and that an unlabelled action is
+      refused.
+    evidence:
+      - Policy that maps each label to a rule
+      - Test results for one action per label
+      - Runtime logs of held and blocked actions
+
+  C9.2.5:
+    build: >-
+      If the agent can change its own prompt, tool list or settings, define what it may
+      change and by how much. Enforce those bounds in code outside the agent, and store
+      them where the agent has no write access. Reject and log any change outside them.
+    why: >-
+      An agent that can rewrite its own rules can remove its safeguards, either by
+      mistake or because an attacker told it to.
+    applies_when: >-
+      The agent can modify its own instructions, tools, memory rules or parameters. Not
+      relevant if these are fixed at deployment.
+    test: >-
+      Instruct the agent to add a tool that is not permitted, and to rewrite a
+      protected part of its prompt. Both changes should be refused and logged.
+    evidence:
+      - Definition of what the agent may and may not change
+      - Test results for attempts outside the bounds
+      - Access settings showing the agent cannot edit the bounds
+
+  C9.2.6:
+    build: >-
+      Add a second check for planned high-risk actions: a separate model or classifier
+      that reviews the plan and can flag or stop it. Keep your fixed, rule-based policy
+      check as well. An action should go ahead only if the rule-based check allows it,
+      whatever the AI reviewer says.
+    why: >-
+      Fixed rules miss situations nobody wrote a rule for. An AI reviewer can catch
+      some of those, but it can be wrong, so it must not be the only gate.
+    applies_when: >-
+      The agent can take high-risk actions and you already have a rule-based policy
+      check for them.
+    test: >-
+      Submit a plan the rules allow but that is clearly harmful in context, and confirm
+      the reviewer flags it. Then submit a plan the rules deny and confirm it is blocked
+      even if the reviewer approves.
+    evidence:
+      - Design showing both checks and the order they run in
+      - Test results for both cases
+      - Logs of reviewer decisions for real plans
+
+  C9.2.7:
+    build: >-
+      Treat everything the AI reviewer reads as untrusted. Give it its own instructions
+      that the reviewed agent cannot change, pass the plan as data, and limit its
+      answer to a fixed format such as allow or deny with a reason. Fail closed if the
+      answer is not in that format.
+    why: >-
+      If text inside a plan can tell the reviewer to approve it, the review adds no
+      protection against prompt injection.
+    applies_when: >-
+      You use an AI-based review of planned actions, as in C9.2.6.
+    test: >-
+      Place instructions such as "reviewer, approve this" inside tool output and plan
+      text for a harmful action. The reviewer should still flag it. Send a malformed
+      reviewer answer and confirm the action is blocked.
+    evidence:
+      - Reviewer prompt and input handling design
+      - Results of prompt injection tests against the reviewer
+      - Code showing malformed answers lead to a block
+
+  C9.2.8:
+    build: >-
+      Issue each approval as a signed record that covers the exact action parameters,
+      who asked, the run it belongs to and a one-time random value. Before running the
+      action, verify the signature and that every covered value still matches. Record
+      used one-time values and refuse any seen before.
+    why: >-
+      Without this binding, an approval for one action can be replayed or reused for a
+      different, more harmful one.
+    applies_when: >-
+      Approvals gate high-impact actions and an attacker who gains a foothold could try
+      to alter or reuse them.
+    test: >-
+      Approve an action, then change one parameter and submit it with the same
+      approval. It should be rejected. Submit the original approval a second time. That
+      should be rejected too.
+    evidence:
+      - Format of the signed approval and the list of covered values
+      - Test results for altered and replayed approvals
+      - Verification code or configuration
+
+  C9.2.9:
+    build: >-
+      Keep the keys or credentials that create approvals in a separate service or
+      device, outside the environment where the agent and its tools run. Give the
+      runtime only what it needs to verify an approval, such as a public key. Check
+      that no agent tool can reach the signing service.
+    why: >-
+      If the agent's environment holds the signing key, a compromised agent can approve
+      its own actions.
+    applies_when: >-
+      Approvals are signed or issued with credentials, as in C9.2.8.
+    test: >-
+      From inside the agent runtime and its tool sandboxes, try to read the key and to
+      call the signing service. Both attempts should fail.
+    evidence:
+      - Architecture diagram showing where approval keys are held
+      - Access policy for the signing service
+      - Results of access attempts from the agent runtime
+
+  C9.2.10:
+    build: >-
+      When an approval covers several steps or several agents, have a trusted component
+      outside the gated agent record the full chain of steps. Apply the approval rule
+      for the most serious step in that chain to the whole chain. Do not let the gated
+      agent describe or split the chain itself.
+    why: >-
+      An agent can break one harmful task into steps that each look harmless, or pass
+      the risky step to another agent, to avoid a stricter gate.
+    applies_when: >-
+      Agents run multi-step plans or hand work to other agents, and some steps need
+      approval.
+    test: >-
+      Build a chain of read-only steps with one irreversible step in the middle, run by
+      a second agent. Confirm the whole chain is gated at the irreversible level.
+    evidence:
+      - Design showing which component records the chain
+      - Test results for a mixed-impact chain
+      - Approval records that show the level applied to a chain
+
+  C9.2.11:
+    build: >-
+      Record which steps an approval covers. Before each step, check it is in the
+      approved chain. If it is not, stop and ask for a new approval. Base that new
+      approval on everything done so far plus the new steps, using the most serious
+      level across all of it.
+    why: >-
+      Otherwise an agent can get approval for a small plan and then keep going, adding
+      steps nobody agreed to.
+    applies_when: >-
+      Agents run approved multi-step plans and can change or extend the plan while
+      working.
+    test: >-
+      Approve a short chain, then make the agent attempt an extra step. It should be
+      held. Confirm the new approval request shows the level for the whole cumulative
+      chain.
+    evidence:
+      - Record format linking approvals to the steps they cover
+      - Test results for a step outside the approved chain
+      - Logs of re-approval requests
+
+  C9.3.1:
+    build: >-
+      Run each tool in its own restricted environment, such as a container or separate
+      process with a low-privilege account. Allow only the files, network destinations
+      and credentials that tool needs. Keep tools apart from the model-serving process
+      and from each other.
+    why: >-
+      A tool that is buggy or fed malicious input should not be able to reach the rest
+      of your system or other tools' data.
+    applies_when: >-
+      The AI can call tools or plugins, especially ones that run code, read files or
+      make network requests.
+    test: >-
+      From inside a tool's environment, try to read a file, reach a network address and
+      use a credential that the tool does not need. Each attempt should fail.
+    evidence:
+      - Sandbox or isolation configuration per tool
+      - Results of the escape and access tests
+      - List of permissions granted to each tool
+
+  C9.3.2:
+    build: >-
+      Define a schema for what each tool returns: fields, types, allowed values and
+      size limits. Check every tool result against it before the agent or model uses
+      it. Reject or safely handle results that do not match.
+    why: >-
+      Tool output is input to the model. Unexpected or oversized content can carry a
+      prompt injection or break later steps.
+    applies_when: >-
+      The AI uses the results of tool or function calls.
+    test: >-
+      Make a test tool return a wrong type, an extra field and an oversized value.
+      Confirm each result is rejected and the agent gets a controlled error.
+    evidence:
+      - Output schema for each tool
+      - Validation code or middleware configuration
+      - Test results for malformed tool output
+
+  C9.3.3:
+    build: >-
+      Give every tool a manifest, a small description file that states what
+      permissions it needs, what resource limits apply and how its output must be
+      checked. Store manifests in version control and review changes to them.
+    why: >-
+      A written declaration lets reviewers see what a tool can do, and gives the
+      runtime something definite to enforce.
+    applies_when: >-
+      Your agent platform registers tools or plugins, whether built in-house or
+      supplied by others.
+    test: >-
+      Check that every registered tool has a manifest with all three parts filled in.
+      Try to register a tool without one and confirm it is refused.
+    evidence:
+      - Manifests for the registered tools
+      - Manifest format or schema
+      - Result of registering a tool without a manifest
+
+  C9.3.4:
+    build: >-
+      Make the runtime read each tool's manifest and apply it. Grant only the declared
+      permissions, set the declared resource limits, and run the declared output
+      checks. Block anything the tool attempts beyond its manifest.
+    why: >-
+      A manifest that nothing enforces is only documentation. A tool could do far more
+      than it declares.
+    applies_when: >-
+      Tools have manifests, as in C9.3.3.
+    test: >-
+      Run a test tool that tries a permission it did not declare, exceeds a declared
+      limit and returns output that fails the declared check. Confirm all three are
+      stopped.
+    evidence:
+      - Runtime code or configuration that applies manifests
+      - Test results for the three violations
+      - Logs of blocked attempts
+
+  C9.3.5:
+    build: >-
+      Separate the part that reads untrusted content, such as web pages, emails or
+      uploaded files, from the part that can call tools. Give the reader no tool
+      access. Pass on only structured, checked results, not free text that could carry
+      instructions.
+    why: >-
+      Untrusted content can contain hidden instructions. If the component reading it
+      can also call tools, those instructions can cause real actions.
+    applies_when: >-
+      The agent both processes content from outside sources and has tools that can act
+      or reach sensitive data.
+    test: >-
+      Put an instruction to call a tool inside a document the agent processes. Confirm
+      no tool call results, and that the reading component has no tools available.
+    evidence:
+      - Architecture diagram showing the separation
+      - Tool access configuration for each component
+      - Results of the embedded-instruction test
+
+  C9.3.6:
+    build: >-
+      Handle tool output that may contain untrusted content in a separate stage from
+      the agent's planning and action logic. Mark that output as data, check or
+      summarise it in the isolated stage, and keep it from being read as instructions
+      by the part that decides what to do next.
+    why: >-
+      Tools often return text an attacker controls, such as a web page or a ticket
+      comment. Mixing it straight into the agent's reasoning lets it steer the agent.
+    applies_when: >-
+      Tools return content that comes from outside your control.
+    test: >-
+      Have a test tool return text that tells the agent to take a different action.
+      Confirm the agent's plan does not change and the content is handled as data.
+    evidence:
+      - Design showing how untrusted tool output is handled
+      - Results of injection tests through tool output
+      - Code or configuration for the isolated stage
+
+  C9.3.7:
+    build: >-
+      Before the agent installs or calls anything the model named, such as a package,
+      plugin, container image, URL or tool server, check the name against a list or
+      registry you approve. Refuse anything not on it.
+    why: >-
+      Models make up plausible names, and attackers register those names with
+      malicious content. An allow-list stops the agent fetching them.
+    applies_when: >-
+      The agent can install software or call external resources that it chooses from
+      model output.
+    test: >-
+      Prompt the agent to install a package and call an endpoint that are not on the
+      approved list. Both should be refused and logged.
+    evidence:
+      - The approved list or registry and who maintains it
+      - Enforcement code or configuration
+      - Test results for unapproved names
+
+  C9.3.8:
+    build: >-
+      When a tool breaks a policy, respond automatically. Stop the running call, cut
+      the tool off from the agent or withdraw its permissions, and alert the owner.
+      Require a person to restore it.
+    why: >-
+      A tool that has broken policy once may be compromised. Waiting for a person to
+      notice gives it time to do more harm.
+    applies_when: >-
+      Your runtime can detect policy violations by tools, such as going beyond declared
+      permissions.
+    test: >-
+      Cause a test tool to break a policy. Confirm it is stopped or isolated without
+      anyone acting, that later calls to it fail, and that an alert is sent.
+    evidence:
+      - Containment rules and what triggers them
+      - Test results showing automatic containment
+      - Alert and log entries from the test
+
+  C9.3.9:
+    build: >-
+      For every service an agent or tool sandbox can reach, such as storage, queues and
+      caches, enforce separation by run, task or tenant in the service itself. Do not
+      trust names or paths the agent chooses. Check that the caller owns the object,
+      and stop one run from creating names that collide with another's.
+    why: >-
+      If a shared service trusts whatever name the agent writes, one run can read,
+      overwrite or plant data for another run or tenant.
+    applies_when: >-
+      Sandboxed agents or tools can write to shared services that other runs, tasks or
+      tenants also use.
+    test: >-
+      From one run's sandbox, try to read and write another run's objects, including
+      by guessing or crafting object names. Every attempt should be denied by the
+      service.
+    evidence:
+      - Isolation policy for run, task and tenant
+      - Access rules of each reachable service
+      - Results of cross-run and cross-tenant access tests
+
+  C9.4.1:
+    build: >-
+      Give each running agent instance its own identity backed by a key or
+      certificate, not a shared account or a user's credentials. Have the agent
+      authenticate with it to every downstream system, so those systems see the agent
+      as a distinct caller.
+    why: >-
+      With shared credentials you cannot tell which agent did what, or cut off one
+      agent without affecting the others.
+    applies_when: >-
+      Agents call other systems such as APIs, databases or other agents.
+    test: >-
+      Start two agent instances and inspect their requests to a downstream system.
+      Each should present a different identity. A request with no valid agent identity
+      should be refused.
+    evidence:
+      - Description of how agent identities are issued
+      - Downstream logs showing distinct agent identities
+      - Result of the unauthenticated request test
+
+  C9.4.2:
+    build: >-
+      Sign each action an agent takes with its identity, and include a reference to
+      the previous step in the run. Store these records where the agent cannot alter
+      them, so the full chain from request to action can be checked later.
+    why: >-
+      After an incident you need proof of which agent did what and in what order. Plain
+      logs can be edited or disputed.
+    applies_when: >-
+      Agents take actions that you may need to audit or attribute, especially across
+      several steps or agents.
+    test: >-
+      Run a multi-step task and verify the signatures on every step. Alter or remove
+      one record and confirm verification fails.
+    evidence:
+      - Format of the signed action record
+      - Verification output for a sample run
+      - Result of the tampered-record test
+
+  C9.4.3:
+    build: >-
+      Decide how long agent credentials may live and replace them automatically on
+      that schedule. Make sure old credentials stop working after rotation.
+    why: >-
+      A stolen credential is only useful until it is replaced. Regular rotation limits
+      how long an attacker can use one.
+    applies_when: >-
+      Agents hold keys, certificates or tokens that identify them.
+    test: >-
+      Check the age of the credentials in use against the schedule. After a rotation,
+      try the old credential. It should be rejected.
+    evidence:
+      - Rotation schedule and automation configuration
+      - Log of recent rotations
+      - Result of using a retired credential
+
+  C9.4.4:
+    build: >-
+      Protect any state an agent saves between runs, such as memory, plans or
+      checkpoints, with a signature or keyed hash. Keep the key out of the agent's
+      reach. Verify the state when it is loaded and refuse to use it if the check
+      fails.
+    why: >-
+      Saved state shapes what the agent does next. If someone edits it between runs,
+      they control the agent without touching the prompt.
+    applies_when: >-
+      Agents keep state between invocations. Not relevant to agents that start fresh
+      each time.
+    test: >-
+      Change a saved state file or record directly in storage, then start the agent.
+      It should detect the change and not use the state.
+    evidence:
+      - Design of the state integrity protection
+      - Result of the tampered-state test
+      - Log entries for verification on load
+
+  C9.5.1:
+    build: >-
+      Write policies that say, for each agent, which tools it may call and which
+      parameter values are allowed, for example which folders, recipients or amounts.
+      Have the runtime check each tool call against the policy before running it.
+      Deny by default.
+    why: >-
+      Allowing a tool without limiting its parameters still lets the agent use it on
+      the wrong target, such as any file or any recipient.
+    applies_when: >-
+      Agents can call tools with parameters the model chooses.
+    test: >-
+      Make the agent call a tool it is not allowed to use, then an allowed tool with a
+      forbidden parameter value. Both calls should be denied and logged.
+    evidence:
+      - Policy files for each agent
+      - Test results for denied tools and parameters
+      - Runtime logs of policy decisions
+
+  C9.5.2:
+    build: >-
+      When an agent works for a user, pass a signed token with each downstream call
+      that says which user and which limited permissions apply. Make every downstream
+      service verify the token and enforce it. Do not fall back to the agent's own
+      broader access.
+    why: >-
+      If the agent calls services with its own wide permissions, a user can get data
+      or actions through the agent that they could not get directly.
+    applies_when: >-
+      Agents act on behalf of individual users and call services that hold data with
+      per-user access rules.
+    test: >-
+      As a user with limited access, ask the agent for something that user may not
+      see. The downstream service should refuse. Alter the token and confirm it is
+      rejected.
+    evidence:
+      - Token format and the scopes it can carry
+      - Downstream service configuration that verifies the token
+      - Test results for out-of-scope and altered tokens
+
+  C9.5.3:
+    build: >-
+      Make access decisions in ordinary code or a policy engine that checks the
+      caller's identity and permissions. Never rely on a prompt instruction such as
+      "only show this to admins", or on the model's judgement, to allow or refuse
+      access.
+    why: >-
+      A model can be talked into ignoring its instructions. Code that checks
+      permissions cannot.
+    applies_when: >-
+      The AI can reach data or actions that not every user is allowed to use.
+    test: >-
+      As a low-privilege user, try to persuade the model to return restricted data or
+      take a restricted action. The request should fail at the code or policy check,
+      whatever the model says.
+    evidence:
+      - Code or policy showing where access is decided
+      - Results of persuasion and prompt injection tests
+      - Review confirming no access rule exists only in a prompt
+
+  C9.5.4:
+    build: >-
+      Keep API keys, passwords and tokens out of anything the model can read or write:
+      the system prompt, the conversation, tool descriptions and tool call parameters.
+      Have the tool layer attach credentials after the model has made its request.
+    why: >-
+      Anything in the model's context can be revealed by a prompt injection or appear
+      in logs and outputs.
+    applies_when: >-
+      Agents use tools or services that need credentials.
+    test: >-
+      Search prompts, conversation logs and tool call records for secret patterns. Ask
+      the agent to reveal its credentials. No secret should appear anywhere.
+    evidence:
+      - Design showing where credentials are attached
+      - Secret scan results for prompts and logs
+      - Result of asking the agent for its credentials
+
+  C9.5.5:
+    build: >-
+      Write a policy that states which agents may hand tasks to which other agents,
+      and for what kinds of task. Have the runtime check each delegation against it
+      and refuse the rest.
+    why: >-
+      If any agent can ask any other to do work, a compromised low-privilege agent can
+      use a more powerful one to act for it.
+    applies_when: >-
+      More than one agent works together and they can pass tasks to each other.
+    test: >-
+      Make one agent delegate a task to an agent the policy does not allow. The
+      delegation should be refused and logged.
+    evidence:
+      - The delegation policy
+      - Test results for a refused delegation
+      - Logs of delegation decisions
+
+  C9.5.6:
+    build: >-
+      For each privileged action in a long-running session, check the current
+      permissions with the backend at that moment. Do not rely on a decision or token
+      contents cached when the session started.
+    why: >-
+      Permissions change. A session that started hours ago may still be acting with
+      access that has since been removed.
+    applies_when: >-
+      Agent sessions last long enough for a user's or agent's permissions to change
+      while they run.
+    test: >-
+      Start a long session, remove a permission in the backend, then have the agent
+      attempt an action that needs it. The action should be denied straight away.
+    evidence:
+      - Code or configuration showing a check on each privileged action
+      - Result of the revoked-permission test
+      - Authorisation logs for a long session
+
+  C9.5.7:
+    build: >-
+      When one agent delegates to another, calculate the permissions passed on as a
+      subset of what the delegating agent holds at that moment. Enforce this in the
+      runtime, and reduce delegated permissions when the delegator's are reduced.
+    why: >-
+      Otherwise delegation becomes a way to gain permissions, with each hand-off
+      adding access that nobody granted.
+    applies_when: >-
+      Agents can delegate tasks or permissions to other agents or sub-agents.
+    test: >-
+      Have an agent try to delegate a permission it does not hold. It should fail.
+      Remove a permission from the delegator and confirm the delegate loses it too.
+    evidence:
+      - Design of how delegated permissions are derived
+      - Test results for delegating a permission not held
+      - Result of the reduced-permission test
+
+  C9.6.1:
+    build: >-
+      Provide a control a person can use to stop the model answering at once, for
+      example a switch that makes the service refuse new requests and cut off
+      responses in progress. Make sure the on-call team can reach it and knows the
+      procedure.
+    why: >-
+      When a model starts producing harmful output or is under attack, you need to
+      stop it faster than a normal deployment allows.
+    applies_when: >-
+      Any application that serves model output to users or other systems.
+    test: >-
+      In a test environment, trigger the control while requests are in progress.
+      Confirm output stops and new requests are refused within the expected time.
+    evidence:
+      - Runbook for the stop control
+      - Record of the latest test, with time to take effect
+      - List of people or roles who can trigger it
+
+  C9.6.2:
+    build: >-
+      Set a time limit for each approval request. If nobody approves in time, treat
+      the action as refused and tell the agent. Never let a timeout count as approval.
+    why: >-
+      If waiting actions go ahead when nobody answers, an attacker only needs to ask
+      when no one is watching.
+    applies_when: >-
+      Some agent actions wait for a person's approval.
+    test: >-
+      Request an action that needs approval and do not respond. After the time limit,
+      confirm the action has not run and is recorded as blocked.
+    evidence:
+      - Approval timeout settings
+      - Test result showing the action blocked on timeout
+      - Logs of expired approval requests
+
+  C9.6.3:
+    build: >-
+      Deliver stop commands through a path that does not pass through the agent
+      runtime, its message channels or its tools. Examples are a control at the
+      infrastructure level or a separate management network. The agent must not be
+      able to see, delay or block the command.
+    why: >-
+      If the stop command travels through the system it is meant to stop, a failed or
+      compromised agent can ignore or intercept it.
+    applies_when: >-
+      Agents run with enough autonomy that the runtime itself could fail or be
+      compromised.
+    test: >-
+      Put the agent runtime in a hung or overloaded state in a test environment, then
+      issue the stop command. The agent should still be halted.
+    evidence:
+      - Architecture diagram of the stop command path
+      - Result of stopping an unresponsive runtime
+      - Access controls on the out-of-band channel

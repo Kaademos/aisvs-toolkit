@@ -21,6 +21,8 @@ Then read the [user guide](../docs/assessment-toolbox.md). A filled-in example i
 - The workbook is **generated** from the requirements catalogue by
   `uv run aisvs-toolbox build`. Do not edit the file in this folder by hand; change the
   generator in `src/aisvs_toolkit/toolbox/` instead.
+- The **Developer Guidance** sheet comes from [`guidance/`](../guidance/README.md).
+  It is toolkit guidance, not part of OWASP AISVS.
 - The scorecard reports evidence-backed verification coverage. It is not a maturity
   score.
 - The workbook contains AISVS text and is licensed under

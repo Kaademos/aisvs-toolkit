@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aisvs-toolkit"
-version = "0.2.0"
+version = "0.3.0"
 description = "Tools that help development teams adopt the OWASP AI Security Verification Standard (AISVS)."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -30,6 +30,7 @@ Changelog = "https://github.com/Kaademos/aisvs-toolkit/blob/main/CHANGELOG.md"
 
 [project.scripts]
 aisvs-catalog = "aisvs_toolkit.catalog.cli:main"
+aisvs-guidance = "aisvs_toolkit.guidance.cli:main"
 aisvs-toolbox = "aisvs_toolkit.toolbox.cli:main"
 
 [dependency-groups]
@@ -51,3 +52,4 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM", "PTH", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101"]
+"examples/verification/*" = ["S101"]

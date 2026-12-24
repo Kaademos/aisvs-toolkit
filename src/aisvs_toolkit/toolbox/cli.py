@@ -20,6 +20,7 @@ from aisvs_toolkit.assessment.model import (
     load_assessment,
     load_questionnaire,
 )
+from aisvs_toolkit.guidance.model import GuidanceError, load_guidance
 from aisvs_toolkit.toolbox.workbook import build_workbook, workbook_bytes
 
 DEFAULT_VERSION = "1.01"
@@ -34,7 +35,8 @@ def _render(args: argparse.Namespace, assessment_path: Path | None) -> bytes:
     if assessment_path is not None:
         assessment = load_assessment(assessment_path)
         check_against_catalog(assessment, catalog, questionnaire)
-    return workbook_bytes(build_workbook(catalog, questionnaire, assessment))
+    guidance = load_guidance(args.root / "guidance" / f"v{args.version}", catalog)
+    return workbook_bytes(build_workbook(catalog, questionnaire, assessment, guidance=guidance))
 
 
 def _targets(args: argparse.Namespace) -> dict[Path, Path | None]:
@@ -81,7 +83,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     if stale:
         print("Run 'aisvs-toolbox build' and commit the result.", file=sys.stderr)
         return 1
-    print("Workbooks match the catalogue, questionnaire and examples.")
+    print("Workbooks match the catalogue, questionnaire, guidance and examples.")
     return 0
 
 
@@ -107,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (AssessmentError, FileNotFoundError) as exc:
+    except (AssessmentError, GuidanceError, FileNotFoundError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 

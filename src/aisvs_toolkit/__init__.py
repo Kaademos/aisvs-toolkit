@@ -4,4 +4,4 @@
 
 """AISVS Toolkit: tools that help teams adopt the OWASP AISVS."""
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

@@ -41,6 +41,7 @@ coverage.xml
 htmlcov/
 junit*.xml
 test-results/
+aisvs-evidence*.json
 .cache/
 
 # --- Node.js (used only for Markdown linting, and later the portal) ---

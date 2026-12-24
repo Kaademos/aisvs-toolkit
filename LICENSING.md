@@ -41,7 +41,10 @@ its licences for software.
 | `catalog/sources/` | Exact copies of AISVS v1.01 chapters | CC-BY-SA-4.0, © The AISVS Project |
 | `catalog/json/`, `catalog/yaml/`, `catalog/csv/` | Catalogue generated from AISVS v1.01 | CC-BY-SA-4.0, © The AISVS Project and AISVS Toolkit contributors |
 | `toolbox/excel/`, `examples/**/*.xlsx` | Assessment workbooks, which contain AISVS v1.01 text | CC-BY-SA-4.0, © The AISVS Project and AISVS Toolkit contributors |
-| `profiles/`, `examples/**/*.yml` | Applicability questionnaire and example assessments | CC-BY-SA-4.0 |
+| `profiles/*.yaml`, `profiles/architectures/*.yaml`, `examples/**/*.yml` | Applicability questionnaire, architecture profiles and example assessments | CC-BY-SA-4.0 |
+| `guidance/**/*.yaml`, `guidance/**/guidance.json` | Developer guidance we wrote. Contains no AISVS text | CC-BY-SA-4.0 |
+| `guidance/**/*.md`, `profiles/architectures/*.md` | Generated pages that quote AISVS v1.01 text next to our guidance | CC-BY-SA-4.0, © The AISVS Project and AISVS Toolkit contributors |
+| `examples/verification/*.py` | Example test code | Apache-2.0 |
 | `README.md`, `docs/`, other Markdown documentation | Documentation we wrote | CC-BY-SA-4.0 |
 | `CODE_OF_CONDUCT.md` | [Contributor Covenant 2.1](https://www.contributor-covenant.org/) | [CC-BY-4.0](LICENSES/CC-BY-4.0.txt) |
 
@@ -52,7 +55,7 @@ These follow the same rule as they are added. See the [roadmap](ROADMAP.md).
 | Module | Licence |
 | --- | --- |
 | CLI, CI integrations, portal code | Apache-2.0 |
-| Developer guidance, architecture profiles, control mappings | CC-BY-SA-4.0 |
+| Control mappings | CC-BY-SA-4.0 |
 
 Every workbook includes an "About & License" sheet so that the licence and attribution
 travel with the file when it leaves GitHub. Keep that sheet in any copy you share.

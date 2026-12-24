@@ -16,6 +16,35 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 No version has been tagged yet. The first tagged release will be v1.0.0. The headings
 below mark completed stages of the [roadmap](ROADMAP.md).
 
+### Stage v0.3.0: Developer enablement
+
+#### Added
+
+- Developer guidance for all 282 active requirements of AISVS v1.01
+  (`guidance/v1.01/`): what to build, why it matters, when it applies, how to test it
+  and what evidence to keep. Labelled as toolkit guidance, not part of the standard.
+- Generated guidance pages per chapter, an index, and `guidance.json` for tooling.
+- `aisvs-guidance` command with `build`, `check` and `show <requirement>`.
+- "Developer Guidance" sheet in the assessment workbook.
+- Architecture profiles (`profiles/architectures/`): LLM application, RAG, agentic and
+  MCP. Each has a diagram, trust boundaries, main risks, questionnaire answers, the
+  sections to start with and a Level 1 checklist.
+- Verification examples (`examples/verification/`): six runnable tests against a toy
+  application with a fake model, a `@pytest.mark.aisvs` marker that links a test to a
+  requirement, and an `--aisvs-evidence` option that writes results per requirement.
+- JSON Schemas for guidance files and architecture profiles.
+- Tests for guidance completeness, style rules, profiles, generated pages and the
+  verification examples.
+- CircleCI step that fails when guidance is incomplete or generated pages are stale.
+- Documentation: developer guidance guide, guidance and profile folder pages, and
+  guidance style rules in the contributing guide.
+
+#### Changed
+
+- The assessment workbook now has twelve sheets.
+- README lists developer guidance as available and adds an "Understand a requirement"
+  section.
+
 ### Stage v0.2.0: Assessment toolbox
 
 #### Added

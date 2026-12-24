@@ -35,6 +35,7 @@ Using Google Sheets? See [Google Sheets instructions](../toolbox/google-sheets/R
 | Application Profile | Describe the application and choose the target level |
 | Applicability | Answer eight questions and confirm which chapters are in scope |
 | Self-Assessment | Set a status and link evidence for each requirement |
+| Developer Guidance | Look up what a requirement means: what to build, how to test it, what evidence to keep |
 | Scorecard | Read the results. Everything here is calculated |
 | Evidence Register | Optional list of evidence used by several requirements |
 | Remediation Roadmap | Plan the work for Partial and Failed requirements |
@@ -85,7 +86,9 @@ If only your developers use AI tools and the product has no AI features, expect
 
 On **Self-Assessment**, filter the **In scope** column to `Yes`. For each row:
 
-1. Read the requirement. The text is the official AISVS wording.
+1. Read the requirement. The text is the official AISVS wording. If it is not clear
+   what it asks for, find the same ID on the **Developer Guidance** sheet or in the
+   [guidance pages](../guidance/v1.01/README.md).
 2. Choose a **Status**.
 3. Choose the **Verification method** and add the **Evidence**: a link to a test, a
    pull request, a configuration file, a review record or a vendor document.

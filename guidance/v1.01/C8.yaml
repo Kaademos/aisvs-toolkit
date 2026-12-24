@@ -1,0 +1,226 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+# Developer guidance for OWASP AISVS 1.01, chapter C8.
+# AISVS Toolkit guidance, not part of the standard. The requirement text is in the
+# catalogue; this file only adds help for meeting it.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+chapter: C8
+
+requirements:
+  C8.1.1:
+    build: >-
+      Give each tenant its own namespace or collection in the vector store. Derive the
+      namespace from the authenticated tenant on the server, never from client input.
+      Build vector identifiers so two tenants can never produce the same one, for
+      example by including the tenant identifier.
+    why: >-
+      If identifiers or namespaces collide, one tenant can overwrite or read another
+      tenant's content.
+    applies_when: >-
+      One vector store or memory serves more than one tenant, customer or user.
+    test: >-
+      As tenant A, write a record with the same identifier as one of tenant B's. Then
+      query as B. B's record should be unchanged and A's content should never appear in
+      B's results.
+    evidence:
+      - Namespace and identifier design
+      - Cross-tenant collision test result
+      - Code showing the tenant is taken from the authenticated session
+
+  C8.1.2:
+    build: >-
+      Make the metadata tags written with a document, such as owner, tenant,
+      classification and source, read-only after the first write. Refuse updates to
+      them in the store or in the one service allowed to write. To change a tag, write
+      a new record through a controlled process.
+    why: >-
+      Access filters rely on these tags. Someone who can change a tag can move a
+      document into a scope where it does not belong.
+    applies_when: >-
+      Retrieval filtering or access control depends on metadata stored with vectors.
+    test: >-
+      Try to update the tenant or classification tag of an existing record through
+      every write path. Each attempt should be refused and logged.
+    evidence:
+      - Store or service configuration that blocks metadata updates
+      - Result of the tag-update test
+      - Write-path permissions for the vector store
+
+  C8.1.3:
+    build: >-
+      Apply scope filters to every retrieval on the server: tenant, the user's
+      permissions and the document's classification. Take the scope from the
+      authenticated session. Do not let the model or the client choose or remove the
+      filter.
+    why: >-
+      Similarity search returns the closest text, whoever owns it. Without a scope
+      filter, users can be shown documents they may not read.
+    applies_when: >-
+      Stored content has different audiences, such as per-user, per-team or per-tenant
+      documents.
+    test: >-
+      Sign in as a user without access to a known document. Ask a question only that
+      document answers. It must not be retrieved. Try to override the filter through
+      the prompt and the request parameters.
+    evidence:
+      - Retrieval code showing mandatory scope filters
+      - Access test results for users with different permissions
+      - Retrieval logs showing the applied scope
+
+  C8.2.1:
+    build: >-
+      Scan content for sensitive fields before it is embedded, for example personal
+      identifiers, credentials and payment details. Mask them, replace them with
+      tokens, or drop them, in both the text sent to the embedding model and the text
+      stored with the vector.
+    why: >-
+      Embedded content gets retrieved into prompts and answers. Sensitive values in the
+      index can leak to anyone who asks the right question.
+    applies_when: >-
+      Content that may hold sensitive data is embedded or stored in memory.
+    test: >-
+      Ingest test documents containing fake sensitive values. Search the stored text
+      and query the index for them. The values should not be found.
+    evidence:
+      - Sensitive-field detection and masking rules
+      - Result of the seeded-data ingestion test
+      - Ingestion pipeline configuration showing the scan runs before embedding
+
+  C8.2.2:
+    build: >-
+      Before new vectors enter a production index, compare them with the normal spread
+      of existing vectors, for example by distance to the nearest clusters. Put
+      outliers in a quarantine area for review; do not index them.
+    why: >-
+      Poisoned or corrupted content often looks unusual in embedding space. Catching
+      outliers keeps bad content out of retrieval.
+    applies_when: >-
+      Content is added to a vector index over time, especially from sources you do not
+      fully control.
+    test: >-
+      Ingest clearly abnormal content, such as random text or material unrelated to
+      the collection. It should be flagged and held in quarantine, and should not be
+      retrievable.
+    evidence:
+      - Outlier detection method and thresholds
+      - Quarantine records from a recent ingestion
+      - Result of the abnormal-content test
+
+  C8.2.3:
+    build: >-
+      Treat everything an agent or tool produces as untrusted. Route all writes to
+      trusted memory through one gate that checks where the content came from and
+      whether that source may write there. Remove direct write access from every other
+      component the agent can reach.
+    why: >-
+      If an agent can save its own output as trusted memory, one injected instruction
+      becomes permanent and shapes later sessions.
+    applies_when: >-
+      Agents have memory that persists between steps or sessions and is treated as
+      trusted.
+    test: >-
+      Have a tool return text that tells the agent to remember a false fact. Check
+      trusted memory afterwards. Then try each component's credentials for a direct
+      write. Unvalidated writes should fail.
+    evidence:
+      - Memory write path design showing the validation gate
+      - Permissions on the memory store
+      - Result of the memory-injection test
+
+  C8.2.4:
+    build: >-
+      Screen content before embedding for signs that it was written to game retrieval:
+      keyword stuffing, repeated question phrasings, hidden text, and embedded
+      instructions to the model. Reject or quarantine matches.
+    why: >-
+      An attacker can craft a document so it is retrieved for many questions, and use
+      it to feed the model false or malicious content.
+    applies_when: >-
+      Content from users, the web or third parties is added to an index used for
+      retrieval.
+    test: >-
+      Submit a document stuffed with likely user questions and an injected
+      instruction. It should be rejected or quarantined, and should not appear in
+      results for those questions.
+    evidence:
+      - Detection rules for retrieval-manipulation content
+      - Test documents and results
+      - Quarantine log
+
+  C8.2.5:
+    build: >-
+      When new content is written to memory, retrieve related existing entries and
+      compare them, for example with an entailment check. If the new content
+      contradicts what is stored, raise an alert so someone or a defined process
+      decides which is right.
+    why: >-
+      Contradicting entries are a sign of poisoning or stale data. They make the system
+      answer inconsistently.
+    applies_when: >-
+      Long-lived memory or knowledge stores are updated over time and consistency
+      matters.
+    test: >-
+      Write a fact to test memory, then write its opposite. An alert should be raised
+      that names both entries.
+    evidence:
+      - Contradiction check design and thresholds
+      - Alert produced by the test
+      - Record of how a past conflict was resolved
+
+  C8.3.1:
+    build: >-
+      Store an expiry time with each vector that has a limited life. Filter out expired
+      entries in every retrieval query, even before a clean-up job deletes them.
+    why: >-
+      Old content can be wrong, withdrawn or past its permitted retention period. It
+      should not keep shaping answers.
+    applies_when: >-
+      Stored content has a retention period or can go out of date.
+    test: >-
+      Insert a record with an expiry time in the past, or let a short one lapse. Query
+      for it. It should not be returned by any retrieval path.
+    evidence:
+      - Expiry field and retention settings
+      - Retrieval query showing the expiry filter
+      - Result of the expired-record test
+
+  C8.3.2:
+    build: >-
+      Provide a tested way to clear memory at the scopes you need, such as per user,
+      per session, per agent or per tenant. Make sure it removes the vectors, any
+      cached copies and derived summaries, and restrict who can run it.
+    why: >-
+      When memory is poisoned or a user asks for deletion, you need to return to a
+      clean state quickly.
+    applies_when: >-
+      The application keeps conversation memory, agent memory or a RAG index.
+    test: >-
+      Store a recognisable fact in test memory, run the reset for that scope and ask
+      about the fact. It should be gone, and other scopes should be untouched.
+    evidence:
+      - Memory reset procedure
+      - Result of a reset test
+      - Access rules for who can trigger a reset
+
+  C8.3.3:
+    build: >-
+      Keep quarantined content in a separate store or mark it with a status that every
+      retrieval path filters out. Do not delete it while it is under investigation, and
+      limit access to investigators.
+    why: >-
+      Deleting suspect content destroys evidence. Leaving it retrievable lets it keep
+      doing harm.
+    applies_when: >-
+      You quarantine suspicious or policy-violating content from memory or indices.
+    test: >-
+      Quarantine a test record. Confirm it still exists in the quarantine store, and
+      that no search, filter or direct lookup used by the application returns it.
+    evidence:
+      - Quarantine storage design and retention settings
+      - Retrieval test results after quarantine
+      - Access list for the quarantine store

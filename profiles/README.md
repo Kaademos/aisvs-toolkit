@@ -11,6 +11,7 @@ Data that helps a team decide which parts of AISVS apply to its application.
 | File | Contents |
 | --- | --- |
 | [`applicability.yaml`](applicability.yaml) | The applicability questionnaire: eight questions about the application and, for each chapter, the answers that make it relevant |
+| [`architectures/`](architectures/README.md) | Architecture profiles: LLM application, RAG, agentic and MCP. Each shows a typical design, its main risks and the AISVS sections to start with |
 
 ## How the questionnaire works
 
@@ -36,7 +37,8 @@ level from 1 to 2.
 > requirement by itself. Teams confirm and justify every exclusion.
 
 The questionnaire is used by the [assessment toolbox](../docs/assessment-toolbox.md).
-Architecture profiles (LLM application, RAG, agentic, MCP) are planned for v0.3.0.
+The [architecture profiles](architectures/README.md) give the questionnaire answers for
+four common designs.
 
 Content in this folder is licensed under
 [CC BY-SA 4.0](../LICENSES/CC-BY-SA-4.0.txt).
