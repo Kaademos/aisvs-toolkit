@@ -18,24 +18,28 @@ next to the code and is checked on every change.
 | [`.github/ISSUE_TEMPLATE/aisvs-requirement.yml`](.github/ISSUE_TEMPLATE/aisvs-requirement.yml) | Issue form for a requirement that is failed or partial |
 | [`.github/pull_request_template.md`](.github/pull_request_template.md) | Pull request checklist for changes to AI features |
 
-## Set it up
+## Set it up with one command
 
-1. **Copy the files** you want into your repository, keeping the folder names. You can
-   create the two `security/` files with [`aisvs init`](../docs/cli.md#aisvs-init)
-   instead of copying them. Use one
+```bash
+pipx install aisvs-toolkit
+aisvs init --ci circleci --github-templates
+```
+
+This asks a few questions and creates every file in the table. Use `--ci github` for
+GitHub Actions. Files you already have are left alone. See
+[`aisvs init`](../docs/cli.md#aisvs-init).
+
+## Or set it up by hand
+
+1. **Copy the files** you want into your repository, keeping the folder names. Use one
    CI file, not both. If you already have a CI configuration or a pull request
    template, merge the contents into yours.
 2. **Fill in `security/aisvs-profile.yml`.** Change the name and owner, choose the
    target level and answer the ten capability questions.
 3. **Make `security/aisvs-assessment.yml` match.** Its name, target level and
    capabilities must be the same as in the profile.
-4. **Check the toolkit version.** The CI file installs release `v1.0.0`. To upgrade
-   later, change that one value. For the strongest guarantee, use the commit SHA of the
-   release instead of the tag, because a tag can be moved:
-
-   ```bash
-   git ls-remote https://github.com/Kaademos/aisvs-toolkit "v1.0.0^{}"
-   ```
+4. **Check the toolkit version.** The CI file installs one exact version from PyPI. To
+   upgrade later, change that one value.
 
 5. **Commit and open a pull request.** The check should pass with nothing assessed yet.
 6. **Start assessing.** Record results in the assessment file as you go. The
@@ -49,8 +53,7 @@ an assessment, is in the [repository integration guide](../docs/repository-integ
 - The check verifies that the files are consistent and backed by evidence. It does not
   set a pass mark for coverage, and it does not decide whether your application is
   secure.
-- The CI templates install AISVS Toolkit straight from GitHub. There is no package on
-  PyPI.
+- The CI templates install AISVS Toolkit from PyPI.
 - The CircleCI template's steps were run in the same container image it uses, and they
   pass. The GitHub Actions workflow passes `actionlint` but has not been run on GitHub
   by this project, which uses CircleCI. Please report problems.

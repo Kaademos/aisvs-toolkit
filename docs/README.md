@@ -8,11 +8,19 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 Start here to find the right guide.
 
+## New to AISVS
+
+| Guide | What it covers |
+| --- | --- |
+| [Start here](start-here.md) | The idea in one page, the three ways to work and the steps of a first assessment |
+| [Ten-minute walkthrough](walkthrough.md) | A tour of a finished assessment in your browser |
+| [Glossary](glossary.md) | Every term in plain English |
+
 ## For teams adopting AISVS
 
 | Guide | What it covers |
 | --- | --- |
-| [Portal](portal.md) | Assessing in the browser with no installation, and seeing all applications side by side |
+| [Portal](portal.md) | Setting up the portal step by step, for yourself or for a team, assessing in the browser and seeing all applications side by side |
 | [Assessment toolbox](assessment-toolbox.md) | Running a self-assessment with the workbook, step by step |
 | [Google Sheets instructions](../toolbox/google-sheets/README.md) | Importing the workbook into Google Sheets |
 | [Examples](../examples/README.md) | A finished assessment to learn from |
@@ -43,5 +51,5 @@ Start here to find the right guide.
 
 ## Stability
 
-AISVS Toolkit 1.0.0 is a stable release. The
+AISVS Toolkit has been stable since version 1.0.0. The
 [compatibility policy](compatibility.md) lists what you can rely on between releases.

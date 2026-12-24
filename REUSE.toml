@@ -60,6 +60,13 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 AISVS Toolkit contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
+# Screenshots of the portal. They show AISVS requirement text and toolkit guidance.
+[[annotations]]
+path = "docs/images/portal-*.png"
+precedence = "override"
+SPDX-FileCopyrightText = ["2025-2026 The AISVS Project", "2026 AISVS Toolkit contributors"]
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
 # Third-party code built into the portal: js-yaml 4.3.3, unmodified, from npm.
 [[annotations]]
 path = "src/aisvs_toolkit/portal/assets/vendor/js-yaml.*"

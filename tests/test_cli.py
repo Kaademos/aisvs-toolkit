@@ -14,6 +14,7 @@ import yaml
 from conftest import EXAMPLE, ROOT
 from openpyxl import load_workbook
 
+from aisvs_toolkit import __version__
 from aisvs_toolkit.assessment import load_assessment, score
 from aisvs_toolkit.cli import main
 from aisvs_toolkit.diff import diff_catalogs
@@ -107,8 +108,46 @@ def test_init_refuses_to_overwrite_and_rejects_unknown_values(app, tmp_path, cap
     assert not other.exists()
 
 
+def test_init_adds_a_ci_check_and_templates_without_overwriting(tmp_path, capsys):
+    base = ["init", "--name", "demo", "--owner", "Team A"]
+    code, out, _err = run(
+        capsys, *base, "--repository", tmp_path / "a", "--ci", "circleci", "--github-templates"
+    )
+    assert code == 0
+    for name in (
+        ".circleci/config.yml",
+        ".github/pull_request_template.md",
+        ".github/ISSUE_TEMPLATE/aisvs-requirement.yml",
+    ):
+        written = tmp_path / "a" / name
+        assert written.read_bytes() == (ROOT / "starter-kit" / name).read_bytes()
+        assert f"Wrote {written}" in out
+    assert not (tmp_path / "a" / ".github" / "workflows").exists()
+
+    # The CI file installs the same version of the toolkit that wrote it.
+    for kind, name in (
+        ("circleci", ".circleci/config.yml"),
+        ("github", ".github/workflows/aisvs.yml"),
+    ):
+        assert f'"{__version__}"' in (ROOT / "starter-kit" / name).read_text("utf-8"), kind
+
+    # An existing CI file belongs to the team: it is never replaced, even with --force.
+    existing = tmp_path / "b" / ".github" / "workflows" / "aisvs.yml"
+    existing.parent.mkdir(parents=True)
+    existing.write_text("mine\n", "utf-8")
+    code, out, _err = run(
+        capsys, *base, "--repository", tmp_path / "b", "--ci", "github", "--force"
+    )
+    assert code == 0 and existing.read_text("utf-8") == "mine\n"
+    assert "Left" in out and "starter-kit/.github/workflows/aisvs.yml" in out
+
+    # Without the options, only the two security files are written.
+    run(capsys, *base, "--repository", tmp_path / "c")
+    assert sorted(p.name for p in (tmp_path / "c").iterdir()) == ["security"]
+
+
 def test_init_asks_questions_in_a_terminal(tmp_path, capsys, monkeypatch):
-    answers = iter(["my-app", "Team B", "y", "y", "", "", "", "", "y", "", "", "n", ""])
+    answers = iter(["my-app", "Team B", "y", "y", "", "", "", "", "y", "", "", "n", "", "github"])
     monkeypatch.setattr("sys.stdin.isatty", lambda: True)
     monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
     assert run(capsys, "init", "--repository", tmp_path)[0] == 0
@@ -116,6 +155,7 @@ def test_init_asks_questions_in_a_terminal(tmp_path, capsys, monkeypatch):
     assert profile.application == {"name": "my-app", "owner": "Team B"}
     assert [k for k, v in profile.capabilities.items() if v] == ["llm", "rag", "sensitive_data"]
     assert profile.target_level == 2  # accepted the suggested level
+    assert (tmp_path / ".github" / "workflows" / "aisvs.yml").is_file()
 
 
 # --------------------------------------------------------------------- scope / show

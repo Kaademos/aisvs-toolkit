@@ -3,17 +3,26 @@
 # SPDX-License-Identifier: Apache-2.0
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27", "hatch-fancy-pypi-readme>=24.1"]
 build-backend = "hatchling.build"
 
 [project]
 name = "aisvs-toolkit"
-version = "1.0.0"
+version = "1.1.0"
 description = "Tools that help development teams adopt the OWASP AI Security Verification Standard (AISVS)."
-readme = "README.md"
+dynamic = ["readme"]
 requires-python = ">=3.11"
-license = "Apache-2.0"
-license-files = ["LICENSES/Apache-2.0.txt", "NOTICE"]
+# The package holds code (Apache-2.0), the AISVS requirement text and our guidance
+# (CC BY-SA 4.0), the starter kit templates (CC0-1.0) and js-yaml (MIT). See LICENSING.md.
+license = "Apache-2.0 AND CC-BY-SA-4.0 AND CC0-1.0 AND MIT"
+license-files = [
+  "LICENSES/Apache-2.0.txt",
+  "LICENSES/CC-BY-SA-4.0.txt",
+  "LICENSES/CC0-1.0.txt",
+  "LICENSES/MIT.txt",
+  "NOTICE",
+  "LICENSING.md",
+]
 keywords = ["aisvs", "owasp", "ai-security", "appsec", "verification"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
@@ -62,6 +71,28 @@ packages = ["src/aisvs_toolkit"]
 "catalog/schema" = "aisvs_toolkit/_data/catalog/schema"
 "profiles" = "aisvs_toolkit/_data/profiles"
 "guidance" = "aisvs_toolkit/_data/guidance"
+"starter-kit/.circleci" = "aisvs_toolkit/_data/starter-kit/.circleci"
+"starter-kit/.github" = "aisvs_toolkit/_data/starter-kit/.github"
+
+# The README is written for GitHub. For the PyPI page, links to files in the repository
+# are turned into full addresses, and GitHub-only note markers into plain bold text.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '!\[([^\]]*)\]\((?!https?://)([^)#\s]+)\)'
+replacement = '![\1](https://raw.githubusercontent.com/Kaademos/aisvs-toolkit/main/\2)'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?://|#|mailto:)([^)\s]+)\)'
+replacement = '](https://github.com/Kaademos/aisvs-toolkit/blob/main/\1)'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '> \[!(NOTE|IMPORTANT|TIP|WARNING|CAUTION)\]\n'
+replacement = ''
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -128,12 +128,20 @@ jobs:
             /tmp/clean/bin/aisvs --version
             /tmp/clean/bin/aisvs schema
             /tmp/clean/bin/aisvs schema catalog --output catalog.schema.json
-            /tmp/clean/bin/aisvs init --name ci-app --owner "CI" --architecture rag
+            /tmp/clean/bin/aisvs init --name ci-app --owner "CI" --architecture rag --ci circleci --github-templates
+            test -f .circleci/config.yml && test -f .github/pull_request_template.md
             /tmp/clean/bin/aisvs show C2.1.1
             /tmp/clean/bin/aisvs validate
             /tmp/clean/bin/aisvs export --format xlsx --output ci-app.xlsx
             /tmp/clean/bin/aisvs portal --output portal.html
             cmp portal.html "$repo/portal/aisvs-portal-v1.01.html"
+      - run:
+          name: Check the package description the way PyPI will
+          command: |
+            uvx twine check --strict dist/*
+            unzip -p dist/*.whl '*.dist-info/METADATA' > /tmp/METADATA
+            # Links to files in the repository must have been made absolute.
+            ! grep -nE '\]\((docs|portal|toolbox|examples|profiles|catalog|starter-kit|guidance|LICENSES|[A-Z]+\.md)' /tmp/METADATA
       - store_artifacts:
           path: dist
 

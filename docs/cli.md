@@ -23,14 +23,18 @@ results kept as files in the application's own repository.
 
 ## Install
 
-There is no package on PyPI. Install a release from GitHub with
-[pipx](https://pipx.pypa.io/) or [uv](https://docs.astral.sh/uv/):
+Install from [PyPI](https://pypi.org/project/aisvs-toolkit/) with
+[pipx](https://pipx.pypa.io/) or [uv](https://docs.astral.sh/uv/). Both keep the tool
+apart from your project's own packages:
 
 ```bash
-pipx install "git+https://github.com/Kaademos/aisvs-toolkit@v1.0.0"
+pipx install aisvs-toolkit
 # or
-uv tool install "git+https://github.com/Kaademos/aisvs-toolkit@v1.0.0"
+uv tool install aisvs-toolkit
 ```
+
+To upgrade later: `pipx upgrade aisvs-toolkit` or `uv tool upgrade aisvs-toolkit`. To
+run it once without installing: `pipx run --spec aisvs-toolkit aisvs --version`.
 
 You need Python 3.11 or newer. `aisvs --version` shows what is installed. The
 [compatibility policy](compatibility.md) says what stays the same between releases.
@@ -54,7 +58,8 @@ somewhere else. `aisvs <command> --help` lists every option.
 
 ## aisvs init
 
-Creates `security/aisvs-profile.yml` and `security/aisvs-assessment.yml`.
+Creates `security/aisvs-profile.yml` and `security/aisvs-assessment.yml`, and
+optionally a CI check and GitHub templates.
 
 ```bash
 aisvs init --name support-assistant --owner "Customer platform team" \
@@ -67,9 +72,16 @@ aisvs init --name support-assistant --owner "Customer platform team" \
 | `--architecture` | Start from an [architecture profile](../profiles/architectures/README.md): `llm-application`, `rag`, `agentic` or `mcp`. May be repeated |
 | `--capability` | Switch on one capability, for example `sensitive_data`. May be repeated |
 | `--level` | Target level. Default: the level the questionnaire suggests |
-| `--force` | Overwrite existing files |
+| `--ci` | Also add a CI check that runs `aisvs validate`: `circleci`, `github` or `none` |
+| `--github-templates` | Also add a pull request checklist and an issue form for GitHub |
+| `--force` | Overwrite an existing profile and assessment |
 
-Run it in a terminal without `--name` and `--owner` and it asks the questions instead.
+Run it in a terminal without `--name` and `--owner` and it asks the questions instead,
+including whether to add a CI check.
+
+A CI file or template that already exists is never replaced, even with `--force`. The
+command tells you which [starter kit](../starter-kit/README.md) file to merge in by
+hand. The CI check installs the same version of AISVS Toolkit that created it.
 The assessment file it writes lists the chapters that may not apply, for you to confirm.
 
 ## aisvs scope

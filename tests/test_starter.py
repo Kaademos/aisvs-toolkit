@@ -332,7 +332,7 @@ def test_starter_kit_profile_lists_every_capability(questionnaire):
 def test_starter_kit_ci_templates_run_the_validator():
     circleci = yaml.safe_load((KIT / ".circleci" / "config.yml").read_text("utf-8"))
     commands = [s["run"]["command"] for s in circleci["jobs"]["aisvs"]["steps"] if s != "checkout"]
-    assert "github.com/Kaademos/aisvs-toolkit@" in commands[0]
+    assert '"aisvs-toolkit==<< pipeline.parameters.aisvs-toolkit-version >>"' in commands[0]
     assert commands[1] == "aisvs validate"
 
     workflow = yaml.safe_load((KIT / ".github" / "workflows" / "aisvs.yml").read_text("utf-8"))
@@ -342,6 +342,7 @@ def test_starter_kit_ci_templates_run_the_validator():
         if "uses" in step:  # third-party actions are pinned to a full commit SHA
             assert len(step["uses"].split("@")[1]) == 40
     assert steps[0]["with"] == {"persist-credentials": False}
+    assert 'pipx run --spec "aisvs-toolkit==${AISVS_TOOLKIT_VERSION}"' in steps[-1]["run"]
     assert "aisvs validate --format github" in steps[-1]["run"]
 
 

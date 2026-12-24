@@ -13,9 +13,9 @@ permissions:
   contents: read
 
 env:
-  # Version of AISVS Toolkit to install: a release tag. For the strongest guarantee, use
-  # the full commit SHA of that release instead, because a tag can be moved.
-  AISVS_TOOLKIT_REF: v1.0.0
+  # Version of AISVS Toolkit to install from PyPI. The check does not change until you
+  # change this value.
+  AISVS_TOOLKIT_VERSION: "1.1.0"
 
 jobs:
   validate:
@@ -28,6 +28,5 @@ jobs:
       - name: Validate security/aisvs-profile.yml and the assessment
         # Add --strict to fail on warnings as well as errors.
         run: >-
-          pipx run --spec
-          "git+https://github.com/Kaademos/aisvs-toolkit@${AISVS_TOOLKIT_REF}"
+          pipx run --spec "aisvs-toolkit==${AISVS_TOOLKIT_VERSION}"
           aisvs validate --format github
