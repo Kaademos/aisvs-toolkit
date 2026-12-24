@@ -6,19 +6,23 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 # AISVS Toolkit
 
-<p align="center">
+<div align="center">
+
 [![CircleCI](https://dl.circleci.com/status-badge/img/gh/Kaademos/aisvs-toolkit/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/Kaademos/aisvs-toolkit/tree/main)
 [![AISVS version](https://img.shields.io/badge/OWASP%20AISVS-v1.01-blue)](https://github.com/OWASP/AISVS/tree/v1.01/1.01/en)
 [![Status](https://img.shields.io/badge/status-early%20development%20(v0.5.0)-orange)](ROADMAP.md)
 [![Code licence](https://img.shields.io/badge/code%20licence-Apache%202.0-blue)](LICENSES/Apache-2.0.txt)
 [![Content licence](https://img.shields.io/badge/content%20licence-CC%20BY--SA%204.0-green)](LICENSES/CC-BY-SA-4.0.txt)
 [![REUSE 3.3](https://img.shields.io/badge/REUSE-3.3%20checked%20in%20CI-brightgreen)](LICENSING.md#how-licences-are-recorded)
-</p>
 
-<p align="center">
+</div>
+
+<div align="center">
+
 **Practical tools that help development teams adopt the
 [OWASP AI Security Verification Standard (AISVS)](https://github.com/OWASP/AISVS).**
-</p>
+
+</div>
 
 AISVS is a list of testable security requirements for applications that use AI. It is
 thorough, but it ships as a PDF and Markdown. AISVS Toolkit turns it into things a team
