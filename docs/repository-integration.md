@@ -15,7 +15,7 @@ This guide is for a team that owns an AI application. You need Python 3.11 or ne
 ## The short version
 
 ```bash
-pipx install aisvs-toolkit
+pip install aisvs-toolkit
 cd your-application
 aisvs init --ci circleci --github-templates
 ```
@@ -131,10 +131,11 @@ Validation passed: 0 error(s), 1 warning(s)
 > version be replaced. The [compatibility policy](compatibility.md) says what an
 > upgrade may change.
 
-To run the same check on your own machine, with [pipx](https://pipx.pypa.io/):
+To run the same check on your own machine:
 
 ```bash
-pipx run --spec aisvs-toolkit aisvs validate
+pip install aisvs-toolkit
+aisvs validate
 ```
 
 ### What the check looks for

@@ -13,7 +13,17 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+
+- Install instructions use `pip install aisvs-toolkit`. `pipx` and `uv` are mentioned as
+  alternatives in the command reference
+- The README and glossary spell out how levels build on each other: Level 2 includes
+  Level 1, and Level 3 includes Levels 1 and 2, with the running totals (79, 220, 282)
+
+### Added
+
+- Terminal screenshot in the README showing the install and the first commands, drawn
+  from a recorded session against the package on PyPI
 
 ## [1.1.0] - 2026-12-24
 

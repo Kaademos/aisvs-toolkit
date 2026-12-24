@@ -75,7 +75,7 @@ The [workbook guide](docs/assessment-toolbox.md) explains each sheet.
 ### 3. In your repository
 
 ```bash
-pipx install aisvs-toolkit
+pip install aisvs-toolkit
 
 aisvs init --ci circleci     # asks a few questions, then creates the files
 aisvs scope                  # what to review first
@@ -83,6 +83,8 @@ aisvs show C2.1.4            # what one requirement means and how to test it
 aisvs assess C2.1.4 --status verified --evidence tests/test_limits.py
 aisvs validate               # the same check your CI now runs
 ```
+
+![A terminal session: pip install aisvs-toolkit, then aisvs init, aisvs show and aisvs validate](docs/images/terminal-quickstart.png)
 
 `aisvs init` creates a short profile of your application, an assessment file and a CI
 check. Use `--ci github` for GitHub Actions. The
@@ -119,13 +121,14 @@ replaces the requirement text, which is shown unchanged.
 
 ## Which level should we aim for?
 
-AISVS has three levels. Each includes the one below it.
+AISVS has three levels, and each one builds on the levels before it. Level 2 includes
+everything in Level 1. Level 3 includes everything in Levels 1 and 2.
 
 | Level | Meant for | Requirements |
 | :---: | --- | :---: |
 | 1 | Every AI application, including internal and low-risk tools | 79 |
-| 2 | Production systems, sensitive data, consequential decisions | 141 more |
-| 3 | High-assurance and safety-critical systems | 62 more |
+| 2 | Production systems, sensitive data, consequential decisions | The 79 of Level 1, plus 141 more (220) |
+| 3 | High-assurance and safety-critical systems | The 220 of Level 2, plus 62 more (282) |
 
 Start with Level 1. The tools suggest a level from your answers, and you make the
 choice.

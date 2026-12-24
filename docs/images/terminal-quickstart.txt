@@ -1,0 +1,35 @@
+$ pip install aisvs-toolkit
+...
+Successfully installed aisvs-toolkit-1.1.0 attrs-26.1.0 et-xmlfile-2.0.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 openpyxl-3.1.5 pyyaml-6.0.5 referencing-0.37.0 rpds-py-2026.9.1 ruamel-yaml-0.19.1
+
+$ aisvs --version
+aisvs-toolkit 1.1.0
+
+$ aisvs init --name support-assistant --owner "Platform team" --architecture rag --ci circleci
+Wrote security/aisvs-profile.yml
+Wrote security/aisvs-assessment.yml
+Wrote .circleci/config.yml
+Next: run 'aisvs scope' to see which requirements to review first.
+
+$ aisvs show C2.1.4
+C2.1.4 (Level 1, OWASP AISVS 1.01)
+
+Requirement (OWASP AISVS text)
+  Verify that input length controls prevent content from exceeding the context window.
+  The controls must reject inputs that exceed token limits rather than truncating them.
+
+What to build (toolkit guidance)
+  Count the tokens of each input with the tokenizer of the model in use. Set a limit
+  that leaves room for the system prompt, context and the answer. Reject inputs over the
+  limit with a clear error. Do not cut them short.
+
+Why it matters (toolkit guidance)
+  Silent truncation can drop your instructions or safety text from the context, and
+  attackers can pad inputs to push them out.
+...
+
+$ aisvs validate
+Application: support-assistant | OWASP AISVS 1.01 | target level 1
+In scope: 79 | verified: 0 | partial: 0 | failed: 0 | not assessed: 79 | not applicable: 0
+Evidence-backed coverage: 0% (verified / applicable)
+Validation passed: 0 error(s), 0 warning(s)

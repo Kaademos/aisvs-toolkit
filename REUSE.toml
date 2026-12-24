@@ -60,9 +60,10 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 AISVS Toolkit contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
-# Screenshots of the portal. They show AISVS requirement text and toolkit guidance.
+# Screenshots of the portal and of a terminal session, and the transcript the terminal
+# picture is drawn from. They show AISVS requirement text and toolkit guidance.
 [[annotations]]
-path = "docs/images/portal-*.png"
+path = ["docs/images/*.png", "docs/images/*.txt"]
 precedence = "override"
 SPDX-FileCopyrightText = ["2025-2026 The AISVS Project", "2026 AISVS Toolkit contributors"]
 SPDX-License-Identifier = "CC-BY-SA-4.0"

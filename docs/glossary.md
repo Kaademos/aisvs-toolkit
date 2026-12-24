@@ -15,7 +15,7 @@ The words used in AISVS Toolkit, in plain English.
 | **Requirement** | One item in AISVS that you can check, such as "Verify that input length limits are enforced". Each has an ID |
 | **Requirement ID** | The name of a requirement, for example `C2.1.4`: chapter 2, section 1, requirement 4. With the AISVS version in front it is `v1.01-C2.1.4` |
 | **Chapter** | A group of requirements on one topic, such as C2 (input validation) or C9 (agents). There are 12 chapters and one appendix, AC, on AI coding tools |
-| **Level** | How demanding the checklist is. Level 1 is for every AI application, Level 2 for production systems and sensitive data, Level 3 for high-assurance systems. Each level includes the ones below |
+| **Level** | How demanding the checklist is. Level 1 is for every AI application, Level 2 for production systems and sensitive data, Level 3 for high-assurance systems. Level 2 includes everything in Level 1, and Level 3 includes everything in Levels 1 and 2 |
 | **Target level** | The level your team has chosen to aim for |
 | **Assessment** | Your record, for one application, of which requirements you meet |
 | **Application profile** | A short description of the application: its name, owner, target level and what AI features it has |
