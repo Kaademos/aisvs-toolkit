@@ -61,6 +61,8 @@ class Capability:
 class ChapterRule:
     review_if: tuple[str, ...]
     reason: str
+    #: Requirements that apply even when the chapter as a whole may not.
+    check_anyway: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -68,8 +70,8 @@ class Questionnaire:
     capabilities: tuple[Capability, ...]
     chapters: dict[str, ChapterRule]
     level_default: int
-    level_raise_to: int
-    level_when: tuple[str, ...]
+    #: (level, capabilities that suggest it), lowest level first.
+    level_rules: tuple[tuple[int, tuple[str, ...]], ...]
     level_note: str
 
     def suggestion(self, chapter_id: str, answers: dict[str, bool]) -> str:
@@ -78,8 +80,19 @@ class Questionnaire:
         return "Review" if any(answers.get(c, False) for c in rule.review_if) else "Confirm scope"
 
     def suggested_level(self, answers: dict[str, bool]) -> int:
-        raised = any(answers.get(c, False) for c in self.level_when)
-        return self.level_raise_to if raised else self.level_default
+        levels = [
+            level for level, when in self.level_rules if any(answers.get(c, False) for c in when)
+        ]
+        return max([self.level_default, *levels])
+
+
+def _chapter_rule(rule: dict[str, Any]) -> ChapterRule:
+    check_anyway = tuple(rule.get("check_anyway", ()))
+    reason = rule["reason"].strip()
+    if check_anyway:
+        ids = ", ".join(check_anyway[:-1]) + f" and {check_anyway[-1]}" * (len(check_anyway) > 1)
+        reason += f" Still check {ids or check_anyway[0]}: they apply to every AI application."
+    return ChapterRule(tuple(rule["review_if"]), reason, check_anyway)
 
 
 def load_questionnaire(path: Path) -> Questionnaire:
@@ -89,22 +102,21 @@ def load_questionnaire(path: Path) -> Questionnaire:
             Capability(c["id"], c["question"], c.get("help", "")) for c in data["capabilities"]
         )
         known = {c.id for c in capabilities}
-        chapters = {
-            cid: ChapterRule(tuple(rule["review_if"]), rule["reason"].strip())
-            for cid, rule in data["chapters"].items()
-        }
+        chapters = {cid: _chapter_rule(rule) for cid, rule in data["chapters"].items()}
         hint = data["level_hint"]
         questionnaire = Questionnaire(
             capabilities=capabilities,
             chapters=chapters,
             level_default=int(hint["default"]),
-            level_raise_to=int(hint["raise_to"]),
-            level_when=tuple(hint["when"]),
+            level_rules=tuple(
+                sorted((int(rule["level"]), tuple(rule["when"])) for rule in hint["rules"])
+            ),
             level_note=hint["note"].strip(),
         )
     except (KeyError, TypeError) as exc:
         raise AssessmentError(f"{path}: malformed questionnaire ({exc})") from exc
-    used = {c for rule in chapters.values() for c in rule.review_if} | set(questionnaire.level_when)
+    used = {c for rule in chapters.values() for c in rule.review_if}
+    used |= {c for _level, when in questionnaire.level_rules for c in when}
     if unknown := used - known:
         raise AssessmentError(f"{path}: unknown capabilities referenced: {sorted(unknown)}")
     return questionnaire

@@ -146,6 +146,7 @@ class _Layout:
 
     profile_target = "$B$11"
     cap_first_row = 5
+    hint_row: int
     chapter_first_row: int
     chapter_last_row: int
     assess_first_row = 2
@@ -314,7 +315,7 @@ def _profile(
     row += 1
 
     ws.cell(row=row, column=1, value="Suggested minimum level").font = Font(bold=True)
-    hint = ws.cell(row=row, column=2, value=f"={_ref(S_APPLICABILITY, '$C$14')}")
+    hint = ws.cell(row=row, column=2, value=f"={_ref(S_APPLICABILITY, f'$C${layout.hint_row}')}")
     hint.fill, hint.border, hint.alignment = FILL_FORMULA, BORDER, Alignment(horizontal="left")
     ws.cell(
         row=row, column=3, value=f"From the '{S_APPLICABILITY}' sheet. A hint, not a decision."
@@ -375,15 +376,17 @@ def _applicability(
     last_cap = layout.cap_first_row + len(questionnaire.capabilities) - 1
     _list_validation(ws, ("Yes", "No"), f"C{layout.cap_first_row}:C{last_cap}")
 
-    # Row 14: suggested minimum level (referenced from the profile sheet).
-    hint_row = last_cap + 2
-    assert hint_row == 14  # noqa: S101
+    # Suggested minimum level (referenced from the profile sheet).
+    hint_row = layout.hint_row
     ws.cell(row=hint_row, column=2, value="Suggested minimum target level").font = Font(bold=True)
-    raised = ",".join(f'$C${cap_rows[c]}="Yes"' for c in questionnaire.level_when)
+    formula = str(questionnaire.level_default)
+    for level, when in questionnaire.level_rules:
+        raised = ",".join(f'$C${cap_rows[c]}="Yes"' for c in when)
+        formula = f"IF(OR({raised}),{level},{formula})"
     hint = ws.cell(
         row=hint_row,
         column=3,
-        value=f"=IF(OR({raised}),{questionnaire.level_raise_to},{questionnaire.level_default})",
+        value=f"={formula}",
     )
     hint.fill, hint.border, hint.alignment = FILL_FORMULA, BORDER, CENTER
     ws.cell(row=hint_row, column=4, value=questionnaire.level_note).alignment = WRAP
@@ -860,11 +863,12 @@ def _guidance(ws: Worksheet, catalog: dict[str, Any], guidance: dict[str, Guidan
         (LABELS["applies_when"], 40),
         (LABELS["test"], 55),
         (LABELS["evidence"], 45),
+        (LABELS["interpretation"], 45),
     ]
     note = ws.cell(
         row=1,
         column=1,
-        value="Columns E to I are AISVS Toolkit guidance: suggestions to help you meet each "
+        value="Columns E to J are AISVS Toolkit guidance: suggestions to help you meet each "
         "requirement. They are not part of OWASP AISVS and do not replace the requirement "
         "text in column D.",
     )
@@ -887,13 +891,14 @@ def _guidance(ws: Worksheet, catalog: dict[str, Any], guidance: dict[str, Guidan
             entry.applies_when,
             entry.test,
             "\n".join(f"- {item}" for item in entry.evidence),
+            entry.interpretation or None,
         ]
         for column, text in enumerate(texts, start=4):
             cell = ws.cell(row=row, column=column)
             _text(cell, text)
             cell.alignment = WRAP
         row += 1
-    ws.auto_filter.ref = f"A2:I{row - 1}"
+    ws.auto_filter.ref = f"A2:J{row - 1}"
     ws.freeze_panes = "B3"
 
 
@@ -1042,6 +1047,7 @@ def build_workbook(
 
     version = catalog["standard"]["version"]
     layout = _Layout()
+    layout.hint_row = layout.cap_first_row + len(questionnaire.capabilities) + 1
     wb = Workbook()
     start = wb.active
     start.title = S_START

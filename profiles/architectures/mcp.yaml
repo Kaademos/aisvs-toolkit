@@ -64,6 +64,10 @@ risks:
     description: A server lets any caller use any tool, or acts with more permissions than the user has.
   - title: Unvalidated messages
     description: Malformed or oversized messages and arguments reach tool code and cause injection or denial of service.
+  - title: Confused deputy
+    description: A server that acts for many clients is tricked into using its own rights, or one user's consent, on behalf of someone else.
+  - title: Server-side request forgery
+    description: A URL supplied through MCP makes the client or server fetch an internal address.
 focus:
   - section: C10.1
     reason: Makes sure you only run servers you have chosen, from a known source.
@@ -81,3 +85,16 @@ focus:
     reason: Treats tool descriptions and results as untrusted input.
   - section: C12.1
     reason: Logs AI requests and responses so incidents can be investigated.
+  - section: C9.5
+    reason: Makes tools act with the calling user's permissions and keeps secrets out of tool calls.
+  - section: C12.2
+    reason: Detects injection attempts and abuse in MCP traffic and tool results.
+references:
+  - title: "Model Context Protocol: Security Best Practices (revision 2026-07-28)"
+    url: https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices
+  - title: "Model Context Protocol: Authorization (revision 2026-07-28)"
+    url: https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization
+  - title: "OWASP MCP Security Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html
+  - title: "OWASP MCP Top 10"
+    url: https://owasp.org/www-project-mcp-top-10/

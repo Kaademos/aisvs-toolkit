@@ -10,6 +10,8 @@ standard:
   id: OWASP-AISVS
   version: "1.01"
 chapter: C12
+review:
+  status: draft
 
 requirements:
   C12.1.1:
@@ -134,7 +136,9 @@ requirements:
       Generic rules miss attacks shaped to your prompts, tools and data. Coordinated
       attempts only show when events are correlated.
     applies_when: >-
-      AI events are collected in a central monitoring or security event system.
+      Any application that takes input for a model from users or outside content. If
+      AI events are not yet collected somewhere you can write detection rules, set
+      that up first.
     test: >-
       Simulate the same jailbreak from several test accounts, and a system prompt
       extraction attempt. Each scenario should trigger its rule.
@@ -199,6 +203,9 @@ requirements:
       - Monitoring rules for LLM traffic
       - Detection result from the simulation
       - Inventory of approved LLM clients and keys
+    interpretation: >-
+      It is unclear whether this covers your outbound traffic to LLM services,
+      traffic to your own LLM endpoint, or both. We cover both.
 
   C12.3.1:
     build: >-
@@ -293,6 +300,9 @@ requirements:
       - Design of the pre-execution check for autonomous actions
       - Log of an evaluated and blocked action
       - Test result for the unusual-action scenario
+    interpretation: >-
+      The wording is broad. We read it as a check that runs before an agent acts on
+      its own initiative. Other readings are possible.
 
   C12.4.2:
     build: >-
@@ -385,6 +395,9 @@ requirements:
       - Audit records for recent model changes
       - Storage configuration showing immutability
       - Result of the edit-attempt test
+    interpretation: >-
+      The requirement does not say whether configuration and system prompt changes
+      count as model changes. We include them.
 
   C12.5.4:
     build: >-

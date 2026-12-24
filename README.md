@@ -48,7 +48,7 @@ You do not need to install anything.
    [`AISVS-Assessment-Toolbox-v1.01.xlsx`](toolbox/excel/AISVS-Assessment-Toolbox-v1.01.xlsx).
    For Google Sheets, follow [these steps](toolbox/google-sheets/README.md).
 2. **Application Profile** sheet: describe the application and choose a target level.
-3. **Applicability** sheet: answer eight yes/no questions to see which chapters to
+3. **Applicability** sheet: answer ten yes/no questions to see which chapters to
    review.
 4. **Self-Assessment** sheet: set a status and link evidence for each requirement.
    The **Developer Guidance** sheet explains each one in plain English.

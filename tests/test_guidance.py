@@ -12,7 +12,7 @@ import pytest
 import yaml
 from conftest import ROOT
 
-from aisvs_toolkit.guidance import GuidanceError, load_guidance
+from aisvs_toolkit.guidance import GuidanceError, Review, load_guidance, load_reviews
 from aisvs_toolkit.guidance.cli import main
 from aisvs_toolkit.guidance.profiles import load_profile, load_profiles
 from aisvs_toolkit.guidance.render import anchor, chapter_page, profile_page
@@ -187,3 +187,28 @@ def test_show_prints_requirement_and_guidance(capsys):
     assert "Requirement (OWASP AISVS text)" in out and "What to build (toolkit guidance)" in out
     assert main(["--root", str(ROOT), "show", "C10.2.6"]) == 2
     assert "removed from AISVS" in capsys.readouterr().err
+
+
+def test_every_chapter_states_its_review_status(catalog):
+    reviews = load_reviews(ROOT / "guidance" / "v1.01")
+    assert set(reviews) == {c["id"] for c in catalog["chapters"]}
+    assert {r.status for r in reviews.values()} <= {"draft", "reviewed"}
+    assert all(r.reviewed_by and r.reviewed_on for r in reviews.values() if r.status == "reviewed")
+
+
+def test_a_reviewed_chapter_must_name_its_reviewer(catalog, workdir):
+    path = workdir / "C1.yaml"
+    path.write_text(path.read_text().replace("  status: draft", "  status: reviewed"))
+    with pytest.raises(GuidanceError, match="reviewed_by"):
+        load_guidance(workdir, catalog)
+
+
+def test_interpretation_and_review_status_are_shown(catalog, guidance):
+    chapter = next(c for c in catalog["chapters"] if c["id"] == "C10")
+    page = chapter_page(chapter, guidance, "1.01")
+    assert "**Review status.** Draft." in page
+    assert "**How we read the requirement.** MCP revision 2026-07-28" in page
+    reviewed = Review("reviewed", ("A. Reviewer",), "2027-01-15")
+    assert "Reviewed by A. Reviewer on 2027-01-15" in chapter_page(
+        chapter, guidance, "1.01", reviewed
+    )

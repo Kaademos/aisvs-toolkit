@@ -70,6 +70,8 @@ flowchart LR
   answer.
 - **Made-up sources.** The model invents citations, so users trust an answer that has no basis in
   the documents.
+- **Data sent out through the answer.** Injected content makes the answer carry data to an outside
+  address, for example in a link or image that loads automatically.
 
 ## Questionnaire answers
 
@@ -78,13 +80,15 @@ profile means:
 
 | Question | Answer |
 | --- | --- |
-| Does the application use a large language model or another generative AI model? (`llm`) | Yes |
+| Does the application use a large language model or any other AI or machine learning model? (`llm`) | Yes |
 | Does it use retrieval-augmented generation, embeddings or a vector database? (`rag`) | Yes |
 | Can the AI take actions, call tools or run multi-step tasks by itself? (`agentic`) | No |
 | Does it use the Model Context Protocol (MCP), as a client or a server? (`mcp`) | No |
 | Do you train or fine-tune models? (`model_training`) | Depends on your application |
 | Do you host and run model files yourself? (`self_hosted_models`) | Depends on your application |
 | Does the AI handle personal, confidential or regulated data? (`sensitive_data`) | Depends on your application |
+| Is it used in production, by customers, or to make decisions that affect people? (`production`) | Depends on your application |
+| Does it make life-safety decisions, run critical infrastructure or handle highly sensitive personal data? (`high_assurance`) | Depends on your application |
 | Do developers use AI tools to write or review the code? (`ai_assisted_coding`) | Depends on your application |
 
 ## Where to start
@@ -104,10 +108,11 @@ rest of your scope.
 | [C8.3](../../guidance/v1.01/C8.md) Memory Expiry & Revocation | Removes expired or revoked content from retrieval. | 3 |
 | [C12.1](../../guidance/v1.01/C12.md) Request & Response Logging | Logs AI requests and responses so incidents can be investigated. | 4 |
 | [C12.2](../../guidance/v1.01/C12.md) Detection and Alerting | Detects and alerts on jailbreak and injection attempts. | 6 |
+| [C7.3](../../guidance/v1.01/C7.md) Output Safety | Stops answers from leaking data or triggering requests to outside addresses. | 4 |
 
 ## Level 1 checklist
 
-The 13 Level 1 requirements in those sections, with the OWASP AISVS text. Each ID links to the
+The 14 Level 1 requirements in those sections, with the OWASP AISVS text. Each ID links to the
 developer guidance.
 
 - [C8.1.1](../../guidance/v1.01/C8.md#c811): Verify that vector identifiers and namespaces enforce
@@ -141,3 +146,13 @@ developer guidance.
   session context and AI-specific telemetry.
 - [C12.2.1](../../guidance/v1.01/C12.md#c1221): Verify that the system detects and alerts on known
   jailbreak patterns, prompt injection attempts, and adversarial inputs.
+- [C7.3.1](../../guidance/v1.01/C7.md#c731): Verify that automated classifiers scan every response
+  and block content that matches defined harmful content categories.
+
+## Further reading
+
+The risks above are our summary. These public sources describe them in more depth. They are
+separate publications and not part of OWASP AISVS.
+
+- [OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/llm-top-10/)
+- [OWASP LLM Prompt Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)

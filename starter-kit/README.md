@@ -26,7 +26,7 @@ next to the code and is checked on every change.
    CI file, not both. If you already have a CI configuration or a pull request
    template, merge the contents into yours.
 2. **Fill in `security/aisvs-profile.yml`.** Change the name and owner, choose the
-   target level and answer the eight capability questions.
+   target level and answer the ten capability questions.
 3. **Make `security/aisvs-assessment.yml` match.** Its name, target level and
    capabilities must be the same as in the profile.
 4. **Pin the toolkit version.** In the CI file, replace `develop` with a commit SHA:
@@ -49,8 +49,11 @@ an assessment, is in the [repository integration guide](../docs/repository-integ
   secure.
 - The CI templates install AISVS Toolkit straight from GitHub. There is no package on
   PyPI yet; release tags start at v1.0.0.
-- The GitHub Actions workflow has been checked for syntax only. It has not been run on
-  GitHub by this project, which uses CircleCI. Please report problems.
+- The CircleCI template's steps were run in the same container image it uses, and they
+  pass. The GitHub Actions workflow passes `actionlint` but has not been run on GitHub
+  by this project, which uses CircleCI. Please report problems.
+- The templates install from the `develop` branch, which moves. For a build you can
+  repeat, replace `@develop` with a commit ID until release tags exist.
 - **Copy these files freely.** The templates are dedicated to the public domain under
   [CC0 1.0](../LICENSES/CC0-1.0.txt). You owe no attribution and need not keep any
   notice. Your own assessment content stays yours. See

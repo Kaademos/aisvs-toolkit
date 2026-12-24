@@ -10,6 +10,8 @@ standard:
   id: OWASP-AISVS
   version: "1.01"
 chapter: C6
+review:
+  status: draft
 
 requirements:
   C6.1.1:
@@ -110,9 +112,9 @@ requirements:
 
   C6.2.2:
     build: >-
-      Sign each AI BOM with a key your organisation controls, as part of the build.
-      Verify the signature in the deployment step and stop the deployment if it is
-      missing or invalid.
+      Sign each AI BOM as part of the build, with a key or signing identity your
+      organisation controls. Verify the signature in the deployment step. Stop the
+      deployment if the signature is missing, invalid or from an unexpected signer.
     why: >-
       An unsigned AI BOM can be edited to hide a component. A signature shows it has not
       changed since the build.

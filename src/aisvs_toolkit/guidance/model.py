@@ -23,6 +23,11 @@ LABELS = {
     "applies_when": "When it applies",
     "test": "How to test it",
     "evidence": "Evidence to keep",
+    "interpretation": "How we read the requirement",
+}
+REVIEW_LABELS = {
+    "draft": "Draft. No security practitioner has reviewed this chapter yet",
+    "reviewed": "Reviewed",
 }
 
 
@@ -39,11 +44,30 @@ class Guidance:
     applies_when: str
     test: str
     evidence: tuple[str, ...]
+    #: Set when the requirement's wording is open to more than one reading.
+    interpretation: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
         data["evidence"] = list(self.evidence)
+        if not self.interpretation:
+            del data["interpretation"]
         return data
+
+
+@dataclass(frozen=True)
+class Review:
+    """Who has checked a chapter's guidance."""
+
+    status: str = "draft"
+    reviewed_by: tuple[str, ...] = ()
+    reviewed_on: str = ""
+
+    @property
+    def label(self) -> str:
+        if self.status != "reviewed":
+            return REVIEW_LABELS["draft"]
+        return f"Reviewed by {', '.join(self.reviewed_by)} on {self.reviewed_on}"
 
 
 def guidance_schema() -> dict[str, Any]:
@@ -95,6 +119,7 @@ def load_chapter(path: Path, version: str) -> tuple[str, dict[str, Guidance]]:
             applies_when=_one_line(entry["applies_when"]),
             test=_one_line(entry["test"]),
             evidence=tuple(_one_line(item) for item in entry["evidence"]),
+            interpretation=_one_line(entry.get("interpretation", "")),
         )
         for requirement_id, entry in data["requirements"].items()
     }
@@ -145,3 +170,17 @@ def load_guidance(
     if problems:
         raise GuidanceError("guidance does not match the catalogue:\n  " + "\n  ".join(problems))
     return result
+
+
+def load_reviews(directory: Path) -> dict[str, Review]:
+    """Review status of each chapter file in ``directory``, by chapter ID."""
+    reviews = {}
+    for path in sorted(directory.glob("*.yaml")):
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        review = data.get("review", {}) if isinstance(data, dict) else {}
+        reviews[path.stem] = Review(
+            status=review.get("status", "draft"),
+            reviewed_by=tuple(review.get("reviewed_by", ())),
+            reviewed_on=review.get("reviewed_on", ""),
+        )
+    return reviews

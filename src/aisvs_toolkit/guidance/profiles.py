@@ -30,6 +30,7 @@ class ArchitectureProfile:
     trust_boundaries: tuple[str, ...]
     risks: tuple[tuple[str, str], ...]
     focus: tuple[tuple[str, str], ...]
+    references: tuple[tuple[str, str], ...] = ()
 
 
 def profile_schema() -> dict[str, Any]:
@@ -86,6 +87,7 @@ def load_profile(
         trust_boundaries=tuple(_one_line(item) for item in data["trust_boundaries"]),
         risks=tuple((_one_line(r["title"]), _one_line(r["description"])) for r in data["risks"]),
         focus=tuple((item["section"], _one_line(item["reason"])) for item in data["focus"]),
+        references=tuple((_one_line(r["title"]), r["url"]) for r in data["references"]),
     )
 
 

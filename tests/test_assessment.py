@@ -20,7 +20,7 @@ def _score(catalog, **overrides):
 
 def test_questionnaire_matches_the_catalogue(catalog, questionnaire):
     assert set(questionnaire.chapters) == {c["id"] for c in catalog["chapters"]}
-    assert len(questionnaire.capabilities) == 8
+    assert len(questionnaire.capabilities) == 10
 
 
 def test_suggestions_for_an_llm_and_rag_application(questionnaire):
@@ -42,6 +42,29 @@ def test_sensitive_data_raises_the_suggested_level(questionnaire):
     assert questionnaire.suggested_level({"llm": True, "sensitive_data": True}) == 2
 
 
+def test_level_hint_follows_the_typical_use_in_aisvs(questionnaire):
+    assert questionnaire.suggested_level({"llm": True, "production": True}) == 2
+    assert questionnaire.suggested_level({"high_assurance": True}) == 3
+    assert questionnaire.suggested_level({"sensitive_data": True, "high_assurance": True}) == 3
+
+
+def test_requirements_that_apply_to_every_ai_application_are_named(catalog, questionnaire):
+    active = {
+        r["id"]
+        for c in catalog["chapters"]
+        for s in c["sections"]
+        for r in s["requirements"]
+        if r["status"] == "active"
+    }
+    rule = questionnaire.chapters["C9"]
+    assert rule.check_anyway == ("C9.5.3", "C9.5.4", "C9.6.1")
+    assert "Still check C9.5.3, C9.5.4 and C9.6.1" in rule.reason
+    for chapter, other in questionnaire.chapters.items():
+        assert set(other.check_anyway) <= active
+        assert all(rid.startswith(f"{chapter}.") for rid in other.check_anyway)
+    assert questionnaire.suggestion("C9", {"mcp": True}) == "Review"
+
+
 def test_questionnaire_rejects_unknown_capability(tmp_path):
     text = (ROOT / "profiles" / "applicability.yaml").read_text("utf-8")
     broken = tmp_path / "q.yaml"
@@ -55,15 +78,18 @@ def test_example_assessment_scores(catalog, questionnaire):
     check_against_catalog(assessment, catalog, questionnaire)
     card = score(catalog, assessment)
     assert card.overall.counts == {
-        "verified": 66,
+        "verified": 70,
         "partial": 5,
         "failed": 3,
         "not_assessed": 67,
-        "not_applicable": 3,
+        "not_applicable": 27,
     }
-    assert (card.overall.in_scope, card.overall.applicable, card.overall.gaps) == (144, 141, 75)
-    assert card.overall.coverage == pytest.approx(66 / 141)
-    assert card.by_chapter["C9"].in_scope == 0
+    assert (card.overall.in_scope, card.overall.applicable, card.overall.gaps) == (172, 145, 75)
+    assert card.overall.coverage == pytest.approx(70 / 145)
+    assert card.by_chapter["C1"].in_scope == card.by_chapter["C10"].in_scope == 0
+    # C9 stays in scope: a few of its requirements apply even without tools.
+    c9 = card.by_chapter["C9"]
+    assert (c9.in_scope, c9.applicable, c9.counts["verified"]) == (28, 4, 4)
     assert not card.target_demonstrated
 
 

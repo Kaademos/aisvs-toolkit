@@ -33,9 +33,9 @@ Using Google Sheets? See [Google Sheets instructions](../toolbox/google-sheets/R
 | --- | --- |
 | Start Here | Read the instructions |
 | Application Profile | Describe the application and choose the target level |
-| Applicability | Answer eight questions and confirm which chapters are in scope |
+| Applicability | Answer ten questions and confirm which chapters are in scope |
 | Self-Assessment | Set a status and link evidence for each requirement |
-| Developer Guidance | Look up what a requirement means: what to build, how to test it, what evidence to keep |
+| Developer Guidance | Look up what a requirement means: what to build, how to test it, what evidence to keep, and how we read unclear wording |
 | Scorecard | Read the results. Everything here is calculated |
 | Evidence Register | Optional list of evidence used by several requirements |
 | Remediation Roadmap | Plan the work for Partial and Failed requirements |
@@ -64,7 +64,7 @@ system owner.
 
 ### 2. Decide what is in scope
 
-On **Applicability**, answer the eight yes/no questions about what the application
+On **Applicability**, answer the ten yes/no questions about what the application
 does. For each chapter the sheet then shows a suggestion:
 
 - **Review**: the chapter is relevant to what you described.

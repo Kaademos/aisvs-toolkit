@@ -10,6 +10,8 @@ standard:
   id: OWASP-AISVS
   version: "1.01"
 chapter: C1
+review:
+  status: draft
 
 requirements:
   C1.1.1:
@@ -107,6 +109,9 @@ requirements:
       - Description of the watermarking method
       - Detection results for marked and unmarked data
       - Record of which recipient received which watermark
+    interpretation: >-
+      The requirement does not say which datasets. We read it as datasets you own or
+      share and would want to trace if they were copied or misused.
 
   C1.2.1:
     build: >-
@@ -176,7 +181,8 @@ requirements:
       You train or fine-tune, especially on data from users, the web or third parties.
     test: >-
       Insert a small set of deliberately poisoned or corrupted samples into a test
-      dataset. Confirm the step flags them and the pipeline responds as designed.
+      dataset and run the pipeline. The step should flag them and quarantine them
+      before training starts. Record how many were caught.
     evidence:
       - Pipeline configuration showing the detection step
       - Detection report from a recent training run
@@ -220,6 +226,10 @@ requirements:
       - Bias evaluation report with results per group
       - Agreed limits and who approved them
       - Record of fixes or accepted gaps
+    interpretation: >-
+      The requirement does not define bias. We read it as differences in the model's
+      error rates between groups or input types, which covers both unfair treatment
+      and blind spots an attacker could use.
 
   C1.3.4:
     build: >-

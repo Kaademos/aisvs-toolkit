@@ -58,7 +58,10 @@ def test_guidance_sheet_covers_every_active_requirement(blank, catalog, guidance
     first = rows[0]
     assert first[4] == guidance["C1.1.1"].build
     assert first[8].startswith("- ") and first[8].count("\n") == 2
-    assert all(all(row) for row in rows)
+    assert all(all(row[:9]) for row in rows)
+    notes = {row[0]: row[9] for row in rows if row[9]}
+    assert notes == {k: v.interpretation for k, v in guidance.items() if v.interpretation}
+    assert "C10.4.6" in notes
     note = blank["Developer Guidance"]["A1"].value
     assert "not part of OWASP AISVS" in note
 
@@ -166,7 +169,7 @@ def test_build_command_reports_invalid_assessment(tmp_path, capsys):
 
 TRICKY = minimal_assessment(
     target_level=3,
-    capabilities={"llm": True, "agentic": True, "sensitive_data": True},
+    capabilities={"llm": True, "agentic": True, "sensitive_data": True, "high_assurance": True},
     scope={
         "C1": {"in_scope": False, "justification": "no training"},
         "C10": {"in_scope": False},  # no justification: must stay in scope
@@ -248,7 +251,8 @@ def test_scorecard_formulas_match_python_scoring(source, catalog, questionnaire,
     for offset, level in enumerate((1, 2, 3)):
         row_matches(43 + offset, card.by_level[level])
 
-    suggestions = [value("Applicability", f"C{17 + i}") for i in range(len(catalog["chapters"]))]
+    first = 9 + len(questionnaire.capabilities)  # questions start on row 5
+    suggestions = [value("Applicability", f"C{first + i}") for i in range(len(catalog["chapters"]))]
     assert suggestions == [
         questionnaire.suggestion(c["id"], assessment.capabilities) for c in catalog["chapters"]
     ]

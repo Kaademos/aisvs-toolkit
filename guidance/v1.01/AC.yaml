@@ -10,6 +10,8 @@ standard:
   id: OWASP-AISVS
   version: "1.01"
 chapter: AC
+review:
+  status: draft
 
 requirements:
   AC.1.1:
@@ -71,6 +73,10 @@ requirements:
     evidence:
       - Threat scenario list in the workflow document
       - Table linking each scenario to its guardrails
+    interpretation: >-
+      'AI-generated supply-chain payloads' could mean packages your own tool
+      suggests or attacks someone builds with AI. This guidance covers the first.
+      Section AC.13 deals with hostile contributions.
 
   AC.1.4:
     build: >-
@@ -82,8 +88,8 @@ requirements:
       Without a comparison you cannot tell whether AI tools are making your code more
       or less secure, or whether your guardrails work.
     applies_when: >-
-      AI tools produce a meaningful share of your code and you can tell AI-assisted
-      changes apart from human-only ones.
+      AI tools produce or handle code in your repositories. If you cannot yet tell
+      AI-assisted changes from human-only ones, start by marking them.
     test: >-
       Open the latest metrics report. Confirm it shows AI and human-only figures side
       by side and trace one figure back to its source data.
@@ -94,10 +100,11 @@ requirements:
 
   AC.2.1:
     build: >-
-      Write a threat model for each AI tool, including assistants, review bots, agents
-      and MCP servers. Cover misuse, extraction of training data or model details,
-      prompt injection from untrusted input, unsafe use of the tool's output, a tool
-      with more permissions than it needs, and risks from its dependencies.
+      Write a threat model for each AI tool, including assistants, review bots,
+      agents and MCP servers. Cover misuse, an attacker rebuilding training data
+      from the tool's answers, the tool repeating training data, prompt injection
+      from untrusted input, unsafe use of the tool's output, a tool with more
+      permissions than it needs, and risks from its dependencies.
     why: >-
       Each tool reads different inputs and can take different actions. A threat model
       shows where an attacker could steer it before you rely on it.
@@ -115,9 +122,10 @@ requirements:
   AC.2.2:
     build: >-
       Evaluate three parts of each tool and write down the result. Analyse the parts
-      that run locally, such as plugins and command line tools. Review the hosted
-      service for TLS, login and permissions, logging and where data is stored. Ask the
-      vendor where the model's training data came from, how it was fine-tuned and what
+      that run locally, such as plugins and command line tools, both by scanning
+      their code and by watching what they do when run. Review the hosted service
+      for TLS, login and permissions, logging and where data is stored. Review where
+      the vendor's model got its training data, how it was fine-tuned and what
       sources it retrieves from.
     why: >-
       A coding tool is local software, a remote service and a model. A weakness in any
@@ -146,8 +154,9 @@ requirements:
       You onboard an AI tool that reads repository, pull request or issue content, or
       the model or system prompt of an approved tool changes.
     test: >-
-      Run the test suite against the tool and record how many attacks succeed. Confirm
-      a run exists for the current model and prompt version.
+      Run the test suite against the tool and compare the number of successful
+      attacks with the limit you set for approval. Confirm one run is dated before
+      the tool was approved and one covers the current model and prompt version.
     evidence:
       - Robustness test report from before onboarding
       - Test report dated after the latest model or prompt change
@@ -163,7 +172,8 @@ requirements:
       A recognised framework makes evaluations complete and comparable. Triggers stop
       an old approval from covering a tool that has since changed.
     applies_when: >-
-      You run formal evaluations of AI tools and need them to stand up to audit.
+      You evaluate AI coding tools before or during use. Applies to every such
+      evaluation, not only those prepared for an audit.
     test: >-
       Check an evaluation maps to the chosen framework. Find the last major version
       change or vendor incident and confirm a new evaluation followed.
@@ -183,12 +193,18 @@ requirements:
     applies_when: >-
       Developers send code, files or text to any AI tool, hosted or self-hosted.
     test: >-
-      Put a fake credential in a file and try to commit it and to send it to the AI
-      tool. The hook, editor integration or CI check should block or flag it.
+      Put a fake credential in a file. Try to commit it, try to send it to the AI
+      tool from the editor, and push it in a branch so CI runs. Each of the three
+      checks should block or flag it. Confirm the written guidance names all four
+      kinds of data.
     evidence:
       - Written guidance on what must not go into prompts
       - Hook, editor and CI check configuration
       - Result of the fake-credential test
+    interpretation: >-
+      Commit hooks and CI see commits, not prompts. We read enforcement at those
+      points as detecting secrets and the other listed data before it is committed
+      or sent.
 
   AC.3.2:
     build: >-
@@ -200,8 +216,9 @@ requirements:
       People forget rules. An automatic filter removes sensitive material even when a
       developer does not notice it is in the file.
     applies_when: >-
-      An AI tool gathers context automatically, for example open files, the repository
-      or terminal output.
+      Any content is sent to an AI tool, whether the tool gathers it automatically,
+      such as open files, the repository or terminal output, or a developer pastes
+      it in.
     test: >-
       Place fake secrets in files the tool will read, trigger a request and inspect what
       was sent. The secrets should be absent or masked.
@@ -278,11 +295,13 @@ requirements:
       Prompts and responses often contain source code and design detail. Separate keys
       mean one exposed key or project does not expose the others.
     applies_when: >-
-      Prompts and responses are stored or logged, by you or by the tool provider, and
-      more than one tenant or project shares the system.
+      Prompts and responses are sent, stored or logged, by you or by the tool
+      provider. The separate-key part applies when more than one tenant or project
+      shares the system.
     test: >-
-      Inspect a connection and the stored records for encryption. Try to read one
-      project's records with another project's key or identity. It should fail.
+      Inspect a connection and the stored records for encryption. Find a record
+      older than its retention period. It should be gone. Try to read one project's
+      records with another project's key or identity. It should fail.
     evidence:
       - Encryption and key management configuration
       - Retention settings mapped to data classifications
@@ -318,19 +337,28 @@ requirements:
     applies_when: >-
       Any AI-generated or AI-modified code is merged into a shared branch.
     test: >-
-      Open a pull request with AI-generated code and try to merge it with only the
-      author's approval, then with only a bot's approval. Both should be blocked.
+      Have an agent open a pull request at one developer's request. Try to merge it
+      with only that developer's approval, then with only a bot's approval. Both
+      should be blocked. Then sample merged AI-assisted pull requests and confirm
+      each approver is a person other than the requester.
     evidence:
       - Branch protection settings requiring an independent human approval
       - Sample of merged AI-assisted pull requests with their reviewers
       - Result of the self-approval and bot-approval tests
+      - Record of who requested each AI generation, so the reviewer can be compared
+        with the requester
+    interpretation: >-
+      This assumes the requester of a generation is recorded. For assistants in an
+      editor, we treat the commit author as the requester.
 
   AC.4.2:
     build: >-
       Run automated security tests on every pull request that contains AI-generated
-      code. Include static analysis, dynamic and interactive testing, secret scanning,
-      infrastructure-as-code scanning and dependency analysis. Turn on scanner rules
-      aimed at AI-generated code where they exist.
+      code. Include static analysis of the source (SAST), tests against a running
+      test copy of the application (DAST), tests with a monitoring agent inside the
+      running application (IAST), secret scanning, infrastructure-as-code scanning
+      and dependency analysis (SCA). Turn on scanner rules aimed at AI-generated
+      code where they exist.
     why: >-
       AI tools can produce code that looks right but has known flaws, leaked secrets or
       risky dependencies. Automated scans catch the common cases.
@@ -430,14 +458,18 @@ requirements:
       Knowing the source of a suggestion helps judge whether it is trustworthy, correctly
       licensed or copied from a poisoned document.
     applies_when: >-
-      The AI tool can report its sources, and suggestions are based on retrieved or
-      tool-provided content.
+      Developers accept suggestions from an AI tool. If the tool cannot show its
+      sources, the requirement is not met for that tool. It is not out of scope.
     test: >-
       Request a suggestion that uses retrieved content and display its citations. Then
       find the same citations in the metadata of the committed or built artefact.
     evidence:
       - Screenshot or export of citations for a suggestion
       - Artefact metadata containing the citation records
+    interpretation: >-
+      Most tools cannot trace a suggestion to training data, and 'the citation chain
+      travels with the artifact' is not defined. We read it as keeping whatever
+      sources the tool shows, stored with the change.
 
   AC.5.3:
     build: >-
@@ -451,8 +483,10 @@ requirements:
       You keep AI event logs, citations or explanation reports and rely on them for
       investigation or audit.
     test: >-
-      Try to change or delete a stored record with a normal account. It should be
-      refused or detected. Find a recent security review that refers to the records.
+      Try to change and delete a stored record, first with a normal account and then
+      with an administrator account. Each attempt should be refused or leave a
+      visible trace, such as a failed integrity check. Find a recent security review
+      that refers to the records.
     evidence:
       - Storage configuration showing append-only or write-once settings
       - Result of the modify-and-delete test
@@ -469,8 +503,9 @@ requirements:
     applies_when: >-
       Developers or reviewers work with AI code suggestions.
     test: >-
-      Flag a test suggestion. Confirm a tracked item is created with links to the prompt
-      and response, and that closed flags record what was done.
+      Flag a test suggestion. Confirm a tracked item is created with links to the
+      prompt and response and to any commit or artefact that used the suggestion.
+      Open a closed flag and confirm it records what was done.
     evidence:
       - Description of the flagging mechanism
       - Sample tracked flag with its links and closure note
@@ -595,10 +630,11 @@ requirements:
   AC.7.4:
     build: >-
       List the pipeline settings that control when privileged jobs run and what they
-      can access. Examples are triggers that run on fork pull requests, self-hosted
-      runner labels, workflow permission blocks, OIDC trust policies and secret
-      mappings. Require two people and a security team review for any change to them,
-      whoever or whatever made it.
+      can access. Examples are triggers that run with secrets or write access on
+      outside contributions, such as pull_request_target and workflow_run,
+      self-hosted runner labels, workflow permission blocks, OIDC trust policies and
+      secret mappings. Require two people and a security team review for any change
+      to them, whoever or whatever made it.
     why: >-
       A small edit to a trigger or permission can hand secrets or write access to
       untrusted code.
@@ -625,12 +661,16 @@ requirements:
       You deploy infrastructure or workflow configuration from version control and can
       read the live state.
     test: >-
-      Change a deployed setting by hand in a test environment. Confirm drift detection
-      reports it and an alert reaches the owner.
+      Verify the signature on the current baseline. Change a deployed setting and a
+      live workflow setting by hand in a test environment. Confirm drift detection
+      reports both and an alert reaches the owner.
     evidence:
       - Signed baseline and how it is produced
       - Drift detection schedule and configuration
       - Alert from the manual-change test
+    interpretation: >-
+      It is unclear whether the baseline as a whole or each part carries the AI
+      attribution. Either reading is reasonable. Record which one you chose.
 
   AC.8.1:
     build: >-
@@ -726,21 +766,27 @@ requirements:
       - Sample attestation or AI BOM entry
       - Signature verification output
       - Build configuration that creates and signs the metadata
+    interpretation: >-
+      SLSA provenance and in-toto attestations have no standard fields for the AI
+      system, the people involved or the generation context. Recording them in
+      custom fields or an AI BOM is our reading.
 
   AC.9.2:
     build: >-
       Add a step to deployment pipelines that checks AI-generated artefacts before
-      promotion. It must confirm origin metadata exists, the signature is valid and the
-      content has not changed. Use a trusted verification tool, such as Sigstore cosign
-      or in-toto verification.
+      promotion. It must confirm that origin metadata exists, that it was signed by
+      an identity you trust, that it has not been altered and that it refers to this
+      exact artefact by digest. Use a trusted verification tool, such as Sigstore or
+      in-toto verification.
     why: >-
       Metadata nobody checks protects nothing. Verification at promotion stops a
       tampered or unknown artefact from moving forward.
     applies_when: >-
       AI-generated artefacts carry origin metadata and are promoted through a pipeline.
     test: >-
-      Try to promote an artefact with no attestation, then one with an altered
-      attestation. The verification step should fail both.
+      Try to promote an artefact with no attestation, one with an altered
+      attestation, and one carrying a valid attestation copied from a different
+      artefact. The verification step should fail all three.
     evidence:
       - Pipeline configuration showing the verification step
       - Verification logs for a successful promotion
@@ -821,6 +867,10 @@ requirements:
       - Gate configuration showing verifier-side rejection
       - Rejection log entries from the test
       - Trend report of rejections over time
+    interpretation: >-
+      ISO/IEC 42001 is a management-system standard and has no verification criteria
+      for single artefacts. This guidance does not turn that clause into a specific
+      check. If you use the standard, map this requirement to your own controls.
 
   AC.11.1:
     build: >-
@@ -963,6 +1013,10 @@ requirements:
       - Bot configuration for fork pull requests
       - Run log from a first-time contributor pull request
       - Maintainer approval record that lifted shadow mode
+    interpretation: >-
+      AISVS does not define 'inline code-generation commentary is restricted' or the
+      'first-time-contributor verification gate'. Our reading of both is one option
+      among several.
 
   AC.11.8:
     build: >-
@@ -998,9 +1052,12 @@ requirements:
       The repository accepts pull requests from forks and has CI workflows with
       secrets or write permissions.
     test: >-
-      List workflows with fork-aware privileged triggers and check none checks out or
-      runs pull request code. From a test fork, open a pull request that prints
-      environment secrets. Nothing should be exposed.
+      List workflows that use privileged triggers. Check none checks out, builds or
+      runs pull request code. From a test fork, open a pull request whose build
+      script or test file sends a dummy secret to a listener you control and tries
+      to push a commit. Do not change workflow files and do not rely on printed
+      output, which the platform masks. The listener should receive nothing and the
+      push should fail.
     evidence:
       - Inventory of workflows with privileged triggers and their review
       - Workflow definitions showing the unprivileged and privileged split
@@ -1019,8 +1076,10 @@ requirements:
       CI jobs check out or process fork-originated code, or run AI tools inside the
       workspace.
     test: >-
-      In a job that processes fork code, search the workspace and git configuration for
-      tokens after checkout. None should be found.
+      In a job that processes fork code, after checkout list the git configuration
+      with the origin of each value, and search the workspace, the runner's
+      temporary directory and the home directory for tokens and credential files.
+      None should be found. Try an authenticated git push. It should fail.
     evidence:
       - Checkout settings in workflow definitions
       - Runner clean-up step before AI tooling runs
@@ -1045,6 +1104,9 @@ requirements:
       - Environment protection or protected variable settings
       - Pending-approval record from the test pull request
       - List of jobs that use secrets and their protection rules
+    interpretation: >-
+      AISVS does not define a low-reputation contributor. The threshold is yours to
+      set and write down.
 
   AC.12.4:
     build: >-
@@ -1060,9 +1122,12 @@ requirements:
       requests run on them. Not relevant if you use only provider-hosted single-use
       runners.
     test: >-
-      Run a job that writes a marker file, then run a second job and look for the file.
-      It should be gone. From a runner, try to reach a production system. It should
-      fail.
+      Run a job that writes a marker file outside the workspace and records the
+      runner's name. Confirm that runner instance no longer exists after the job,
+      and that no later job can find the file. From a runner, try to reach a
+      production system and look for production credentials or cloud roles. Neither
+      should be available. Check that fork pull request jobs cannot select a
+      long-lived runner.
     evidence:
       - Runner provisioning configuration showing single-use lifecycle
       - Network segmentation rules for runners
@@ -1133,10 +1198,11 @@ requirements:
 
   AC.12.8:
     build: >-
-      When you fix a vulnerable workflow, also deal with pull requests opened before
-      the fix. Close them or require them to be updated onto the fixed branch and
-      checked again before any workflow runs for them. Add this step to your
-      remediation procedure.
+      When you fix a vulnerable workflow, apply the fix to every branch that still
+      holds the workflow, because privileged triggers read the definition from the
+      target repository's branch. Then deal with pull requests opened before the
+      fix. Close them, or require them to be updated and checked again before any
+      workflow runs for them. Add these steps to your remediation procedure.
     why: >-
       On some platforms an older pull request can still run the old, vulnerable
       workflow definition. A new commit to it would bypass the fix.
@@ -1145,12 +1211,17 @@ requirements:
       the time.
     test: >-
       After a workflow fix, list pull requests opened before it and confirm each was
-      closed or re-validated. Push a commit to an old test pull request and check which
-      workflow version runs.
+      closed or re-validated. Push a commit to an old test pull request, including
+      one that targets an older branch. The fixed workflow version should run, or no
+      workflow at all.
     evidence:
       - Remediation procedure including the pull request step
       - List of pre-fix pull requests and what was done with each
       - Result of the stale pull request test
+    interpretation: >-
+      Which workflow definition runs depends on the platform and the trigger, and
+      platforms have changed this over time. Check your platform's current
+      behaviour.
 
   AC.13.1:
     build: >-
@@ -1174,9 +1245,12 @@ requirements:
 
   AC.13.2:
     build: >-
-      Require a maintainer to approve pull requests from first-time or low-reputation
-      contributors before any privileged workflow handles them. That includes AI
-      review bots, jobs with secrets and calls to external integrations.
+      Require a maintainer to approve pull requests from first-time or
+      low-reputation contributors before any privileged workflow handles them. That
+      includes AI review bots, jobs with secrets and calls to external integrations.
+      Do not rely only on the platform's first-time contributor setting. It may not
+      cover privileged triggers such as pull_request_target, comment-triggered
+      workflows or bots that run from webhooks. Gate each of those too.
     why: >-
       A new account costs an attacker nothing. Approval puts a person between an
       unknown contributor and your privileged automation.
@@ -1184,12 +1258,17 @@ requirements:
       The repository accepts outside contributions and runs privileged workflows on
       pull requests.
     test: >-
-      Open a pull request from a new test account. Confirm no AI bot, secret-bearing
-      job or external integration runs until a maintainer approves.
+      Open a pull request from a new test account, then comment on it. List every
+      workflow, bot and integration that could react, including those on privileged
+      triggers and webhooks. Confirm none runs until a maintainer approves.
     evidence:
-      - Repository setting requiring approval for first-time contributors
+      - First-time contributor approval setting, plus the gate used for privileged
+        triggers and webhook-driven bots
       - Run history of the test pull request before and after approval
       - Definition of low reputation used by the rule
+    interpretation: >-
+      AISVS does not define a low-reputation contributor. The threshold is yours to
+      set and write down.
 
   AC.13.3:
     build: >-
@@ -1204,8 +1283,9 @@ requirements:
     applies_when: >-
       Pull requests can add or change dependencies.
     test: >-
-      Open a test pull request that adds a misspelled popular package and one that does
-      not exist. The gate should flag both.
+      Open a test pull request that adds a misspelled popular package, a package
+      that does not exist and a package first published in the last day. The gate
+      should flag all three.
     evidence:
       - Gate configuration and the indicators it checks
       - Results for the test pull request
@@ -1240,8 +1320,8 @@ requirements:
       Automated campaigns act faster than a person can respond. Containment within
       seconds limits what the attacker can try next.
     applies_when: >-
-      You detect adversarial contributions and your platform lets automation block,
-      suspend and freeze.
+      You detect adversarial contributions. If your platform cannot automate one of
+      the actions, record the gap. The requirement still applies.
     test: >-
       Trigger a high-confidence detection in a test repository. Confirm each
       containment action happens automatically and that a triage record is created.

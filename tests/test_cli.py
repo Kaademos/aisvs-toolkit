@@ -108,7 +108,7 @@ def test_init_refuses_to_overwrite_and_rejects_unknown_values(app, tmp_path, cap
 
 
 def test_init_asks_questions_in_a_terminal(tmp_path, capsys, monkeypatch):
-    answers = iter(["my-app", "Team B", "y", "y", "", "", "", "", "y", "n", ""])
+    answers = iter(["my-app", "Team B", "y", "y", "", "", "", "", "y", "", "", "n", ""])
     monkeypatch.setattr("sys.stdin.isatty", lambda: True)
     monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
     assert run(capsys, "init", "--repository", tmp_path)[0] == 0
@@ -137,7 +137,7 @@ def test_scope_filters_and_formats(capsys):
     code, out, _err = run(capsys, "scope", *EXAMPLE_ARGS, "--status", "failed")
     assert code == 0 and "3 requirement(s)" in out and "C5.2.2" in out
     assert "Start here: sections your architecture profile" in out
-    assert "C9." not in out  # chapter excluded in the example
+    assert "C10." not in out  # chapter excluded in the example
 
     _code, out, _err = run(capsys, "scope", *EXAMPLE_ARGS, "--chapter", "c8", "--level", "1",
                            "--format", "markdown")  # fmt: skip
@@ -145,7 +145,7 @@ def test_scope_filters_and_formats(capsys):
 
     _code, out, _err = run(capsys, "scope", *EXAMPLE_ARGS, "--format", "csv")
     rows = list(csv.DictReader(io.StringIO(out)))
-    assert len(rows) == 144 and rows[0]["priority"] == "Start here"
+    assert len(rows) == 172 and rows[0]["priority"] == "Start here"
 
 
 def test_show_explains_a_requirement(capsys):
@@ -281,9 +281,9 @@ def test_report_for_the_worked_example(capsys, catalog):
     code, out, _err = run(capsys, "report", *EXAMPLE_ARGS, *TODAY)
     assert code == 0
     assert out.startswith("# AISVS assessment report: customer-support-assistant\n")
-    assert "| **Evidence-backed coverage** | **47%** |" in out
+    assert "| **Evidence-backed coverage** | **48%** |" in out
     assert "| Target level demonstrated | No (75 gaps) |" in out
-    assert "Chapters with nothing in scope: C1, C9, C10." in out
+    assert "Chapters with nothing in scope: C1, C10." in out
     assert "| Level 1 | " in out and "| Level 2 | " in out and "| Level 3 | " not in out
     assert "| `v1.01-C5.2.2` | 2 | Failed | Retrieval returns documents" in out
     assert "| EX-001 | `v1.01-C12.1.2` |" in out
@@ -294,7 +294,7 @@ def test_report_for_the_worked_example(capsys, catalog):
     methods = out.split("## How verified requirements were checked")[1].split("## Gaps")[0]
     cells = [line.split("|")[2].strip() for line in methods.splitlines() if "|" in line]
     counts = [int(cell) for cell in cells if cell.isdigit()]
-    assert sum(counts) == card.overall.counts["verified"] == 66
+    assert sum(counts) == card.overall.counts["verified"] == 70
 
 
 def test_report_keeps_automated_results_apart_from_the_recorded_status(app, capsys, tmp_path):
@@ -329,7 +329,7 @@ def test_report_keeps_automated_results_apart_from_the_recorded_status(app, caps
 def test_export_csv_json_and_workbook(capsys, tmp_path, catalog):
     code, out, _err = run(capsys, "export", *EXAMPLE_ARGS)
     rows = list(csv.DictReader(io.StringIO(out)))
-    assert code == 0 and len(rows) == 144
+    assert code == 0 and len(rows) == 172
     row = next(r for r in rows if r["id"] == "C5.2.2")
     assert (row["status"], row["counted_as"], row["versioned_id"]) == (
         "failed", "failed", "v1.01-C5.2.2")  # fmt: skip
@@ -337,8 +337,8 @@ def test_export_csv_json_and_workbook(capsys, tmp_path, catalog):
 
     _code, out, _err = run(capsys, "export", *EXAMPLE_ARGS, "--format", "json")
     document = json.loads(out)
-    assert document["summary"]["verified"] == 66 and len(document["requirements"]) == 144
-    assert round(document["summary"]["coverage"], 3) == 0.468
+    assert document["summary"]["verified"] == 70 and len(document["requirements"]) == 172
+    assert round(document["summary"]["coverage"], 3) == 0.483
 
     assert run(capsys, "export", *EXAMPLE_ARGS, "--format", "xlsx")[0] == 2
     target = tmp_path / "a.xlsx"

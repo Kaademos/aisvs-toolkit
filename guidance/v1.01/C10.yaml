@@ -10,6 +10,8 @@ standard:
   id: OWASP-AISVS
   version: "1.01"
 chapter: C10
+review:
+  status: draft
 
 requirements:
   C10.1.1:
@@ -82,8 +84,9 @@ requirements:
       You run an MCP server over an HTTP-based transport. Local stdio servers have no
       HTTP requests to authenticate.
     test: >-
-      Send a valid request without a token, then one with an expired token, then reuse
-      an open session after its token is revoked. Each should be refused.
+      Send a request with a valid token and confirm it works. On the same connection
+      send one with no token, one with an expired token and one with a changed
+      signature. Each of the three should get a 401 response.
     evidence:
       - Middleware or gateway code that validates the token per request
       - Automated test results for missing, expired and revoked tokens
@@ -116,8 +119,9 @@ requirements:
       Stored tokens and credentials turn a server compromise into the theft of every
       user's access.
     applies_when: >-
-      Your MCP server receives OAuth access tokens to protect its own tools and
-      resources.
+      Your MCP server receives access tokens from MCP clients. This covers those
+      inbound tokens and user passwords. Tokens the server itself obtains for other
+      APIs are kept by design and need secure storage instead.
     test: >-
       Make authenticated requests, then search the server's storage, caches and logs
       for the token value. It should not be found anywhere.
@@ -128,15 +132,17 @@ requirements:
 
   C10.2.4:
     build: >-
-      Build the tools/list response from the scopes in the caller's token, leaving out
-      tools the caller may not use. Work it out from the token on each request. Do not
-      key it to the connection or session, so two callers with the same authorisation
-      get the same list.
+      Build the tools/list response from the scopes in the caller's token, leaving
+      out tools the caller may not use. Work it out from the token on each request.
+      Do not let it depend on the connection, a session or earlier requests, so two
+      callers with the same authorisation get the same list.
     why: >-
       Listing tools a caller cannot use reveals what exists and invites attempts to
       call them. Lists tied to a connection can leak one caller's view to another.
     applies_when: >-
-      Your MCP server offers different tools to different callers.
+      You run an MCP server that exposes tools. The scope filter matters when
+      callers have different rights. The rule against varying by connection applies
+      to every server.
     test: >-
       Call tools/list with a narrow-scope token and a broad-scope token and compare the
       results. Then repeat with the same token on a new connection and confirm the list
@@ -187,19 +193,22 @@ requirements:
 
   C10.2.8:
     build: >-
-      When the server hands state to the client to send back later, and that state
-      affects authorisation, resource access or business logic, protect it with a
-      signature or message authentication code. Verify it when it returns and reject
-      the request if the check fails.
+      Treat requestState as input an attacker controls. If it affects authorisation,
+      resource access or business logic, protect it with a keyed hash or
+      authenticated encryption before sending it. Verify it on every retry and
+      reject the request if the check fails. Do not rely on the client keeping it
+      unchanged.
     why: >-
       State that passes through the client can be edited on the way. Unprotected, it
       lets a caller change who they are treated as or what they may access.
     applies_when: >-
-      Your MCP server uses requestState, or any similar value returned by the client,
-      to make decisions.
+      Your MCP server returns requestState. This is the opaque string a server sends
+      with a request for more input, which the client sends back unchanged when it
+      retries. Applies when the server acts on its contents.
     test: >-
-      Capture a request state value, change a field such as a user or resource
-      identifier, and send it back. The server should reject it.
+      Trigger a tool call that returns a request for more input with a requestState
+      value. Change one character of the value and retry. Then retry with a value
+      you built yourself. The server should reject both and not run the tool.
     evidence:
       - Code that signs and verifies the state
       - Automated test result for tampered state
@@ -232,8 +241,9 @@ requirements:
       A signature shows state is genuine, not that it is new. Without a server-side
       record, a captured value can be sent again to repeat an approval or action.
     applies_when: >-
-      Your MCP server issues requestState, or a similar value returned by the client,
-      that is meant to be consumed at most once.
+      Your MCP server issues requestState, the opaque retry value sent with a
+      request for more input, that must be redeemed at most once, such as a one-time
+      approval or payment.
     test: >-
       Complete a flow that uses one-time state, then send the same state value again,
       including in two requests at the same moment. Only one request should succeed.
@@ -283,9 +293,9 @@ requirements:
   C10.3.3:
     build: >-
       On every HTTP request, check the Host header against the host names the server
-      expects and the Origin header against a list of allowed origins. Make the two
-      checks separately and reject the request if either fails. Bind local servers to
-      localhost only.
+      expects. When an Origin header is present, check it against a list of allowed
+      origins and answer 403 if it is not listed. Make the two checks separately and
+      reject the request if either fails. Bind local servers to localhost only.
     why: >-
       In a DNS rebinding attack, a web page in the user's browser reaches a local or
       internal server. These header checks are how the server spots it.
@@ -293,8 +303,10 @@ requirements:
       You run an MCP server over an HTTP-based transport, especially one that listens
       on a developer machine.
     test: >-
-      Send one request with an unexpected Origin and a valid Host, and one with a valid
-      Origin and an unexpected Host. Both should be rejected.
+      Send one request with an unexpected Origin and a valid Host, and one with a
+      valid Origin and an unexpected Host. Both should be rejected, the first with a
+      403. A request with a valid Host and no Origin, as a non-browser client sends,
+      should still work.
     evidence:
       - Allowed Host and Origin values in the server configuration
       - Automated test results for each header
@@ -302,17 +314,22 @@ requirements:
 
   C10.3.4:
     build: >-
-      Set the oldest MCP protocol version your client accepts. If a server offers
-      something older, or the handshake fails, stop and report an error. Do not retry
-      with an older version or a legacy handshake.
+      Set the oldest MCP protocol version your client accepts and send only versions
+      at or above it. If the server supports nothing at or above the minimum, stop
+      and show an error. Retry only with a version the server lists that meets the
+      minimum. If the minimum is a revision without the initialize handshake, never
+      fall back to initialize or to the old HTTP with SSE transport.
     why: >-
-      Older protocol versions lack later security features. Automatic fallback lets an
-      attacker force the weakest one.
+      Older revisions lack later protections, such as checks that headers match the
+      body. A server, or someone in the path, can answer with an error that pushes a
+      lenient client down to the weakest version.
     applies_when: >-
       You build or configure an MCP client.
     test: >-
-      Connect the client to a test server that only offers a version below the minimum.
-      The client should refuse and not attempt a second, older handshake.
+      Point the client at three test servers: one that lists only versions below the
+      minimum, one that answers with a plain 400 error, and one that never answers a
+      discovery request. Each time the client should report an error. Its traffic
+      should show no request with an older version and no initialize request.
     evidence:
       - Minimum version setting in the client
       - Automated test result against an old-version server
@@ -336,33 +353,45 @@ requirements:
       - Authorisation server and MCP server configuration for mTLS or DPoP
       - Automated test result for a replayed token
       - Sample token showing the key binding claim
+    interpretation: >-
+      Sender-constrained tokens come from OAuth (DPoP in RFC 9449, mutual TLS in RFC
+      8705). We did not find them in the core MCP authorisation text, so this
+      guidance follows those OAuth standards.
 
   C10.3.6:
     build: >-
-      If a gateway or proxy applies policy using HTTP headers that copy values from
-      the MCP request body, first check the protocol version of the request. Trust
-      those headers only for protocol revisions in which the server must check that
-      headers and body agree. Otherwise read the body.
+      If a gateway or proxy applies policy using the Mcp-Method, Mcp-Name or
+      Mcp-Param headers, first read the MCP-Protocol-Version header. Trust those
+      headers only when it names revision 2026-07-28 or later. If the version is
+      older or the header is missing, reject the request, or ignore the headers and
+      decide from the body.
     why: >-
-      Under older revisions nothing forces headers to match the body, so a caller can
-      show the proxy one thing and the server another.
+      Before revision 2026-07-28 nothing made servers check that these headers match
+      the body. A caller could show the proxy one tool and run another.
     applies_when: >-
       You run an MCP intermediary, such as a gateway or proxy, that makes decisions
       from request headers. Not relevant to direct client-to-server setups.
     test: >-
-      Send a request that states an older protocol version, with headers naming an
-      allowed tool and a body naming a blocked one. The intermediary should not allow
-      it on the strength of the headers.
+      Send requests whose Mcp-Name header names an allowed tool and whose body names
+      a blocked one: once with MCP-Protocol-Version set to 2025-11-25 and once with
+      no version header. The intermediary should reject both, or decide from the
+      body and block them.
     evidence:
       - Intermediary policy configuration showing the version check
       - Automated test result for mismatched headers on an old version
       - Design note on which revisions are trusted
+    interpretation: >-
+      Checked against MCP revision 2026-07-28, where rejecting such requests is a
+      recommendation for intermediaries. A caller can also claim a new version while
+      the server behind the proxy is older, so deciding from the body is the safer
+      choice.
 
   C10.4.1:
     build: >-
-      In the client, validate each tools/list response against the MCP schema and each
-      tools/call result against the output schema the tool declared. Drop or flag
-      anything that does not conform before it reaches the model.
+      In the client, validate each tools/list response against the MCP schema for
+      tool definitions. Validate the structured content of each tools/call result
+      against the output schema the tool declared. Reject anything that does not
+      conform before it reaches the model.
     why: >-
       A server can return unexpected fields or shapes that confuse the model or the
       client. Schema checks keep out what the tool never said it would send.
@@ -370,8 +399,10 @@ requirements:
       You build an MCP client or host that passes tool definitions and results to a
       model.
     test: >-
-      Use a test server that returns a result with a wrong type and an undeclared
-      field. Confirm the client rejects it and the model never sees it.
+      Use a test server whose tool declares an output schema, then returns
+      structured content with a wrong type, and again with a required field missing.
+      Also return a tool definition with no input schema. Confirm the client rejects
+      each one and the model never sees them.
     evidence:
       - Client code or configuration for response validation
       - Automated test results with malformed responses
@@ -460,8 +491,9 @@ requirements:
       Without this, someone who captures a genuine tool response can send it again
       later and the client cannot tell.
     applies_when: >-
-      Tool responses pass over a network or through intermediaries. It needs support
-      on both the MCP server and the client.
+      Tool responses pass over a network or through intermediaries. MCP does not
+      define response signing, so the server and client must agree a scheme of their
+      own.
     test: >-
       Capture a signed tool response and deliver it to the client a second time. The
       client should reject the repeat. Then alter the result and confirm the signature
@@ -470,6 +502,10 @@ requirements:
       - Design of the response signing and verification scheme
       - Automated test results for replayed and altered responses
       - Key management note for the signing keys
+    interpretation: >-
+      MCP revision 2026-07-28 has no mechanism for signing responses with a nonce
+      and timestamp. This guidance describes one way to build it yourself. It is not
+      a protocol feature you can switch on.
 
   C10.4.7:
     build: >-
@@ -509,6 +545,10 @@ requirements:
       - Design of the snapshot store and comparison
       - Automated test result for a changed definition
       - Log entry showing the re-approval prompt
+    interpretation: >-
+      The MCP specification does not describe storing and re-approving tool
+      definitions. This guidance follows the requirement text and the OWASP MCP
+      Security Cheat Sheet.
 
   C10.4.9:
     build: >-
@@ -548,20 +588,29 @@ requirements:
       - Storage design showing the endpoint binding
       - Automated test result for a changed endpoint
       - Screenshot or log of the re-approval prompt
+    interpretation: >-
+      We did not find endpoint-bound consent in the MCP specification. This guidance
+      is our reading of the requirement text alone.
 
   C10.4.11:
     build: >-
-      When the client reads a tool list, check each tool's annotations that say which
-      values should be copied into request headers. If an annotation is invalid, leave
-      out that one tool and keep the rest of the list working.
+      When the client reads a tool list, check every x-mcp-header value in each
+      tool's input schema. It must be a non-empty, valid header-name token, unique
+      within the tool ignoring case, set only on a string, integer or boolean
+      parameter, and reachable through properties keys alone. If any check fails,
+      remove that tool, log a warning with its name, and keep the other tools.
     why: >-
-      Using a tool with a bad annotation could send misleading headers. Dropping the
-      whole list instead would let one bad entry disable every tool.
+      The value becomes part of a header name. A bad one can inject or duplicate
+      headers that gateways rely on. Dropping the whole list instead would let one
+      bad entry disable every tool.
     applies_when: >-
-      You build an MCP client that supports mirrored request headers.
+      You build an MCP client that uses streamable HTTP with protocol revision
+      2026-07-28 or later. Support is mandatory for these clients. Clients that only
+      use stdio may ignore the annotation.
     test: >-
-      Serve a tool list where one tool has an invalid mirrored-header annotation.
-      Confirm the client excludes only that tool and the others stay usable.
+      Serve a list of three tools. Give one an x-mcp-header value containing a
+      space, and give another the same value on two parameters. Confirm the client
+      drops both, logs each name, and can still call the third tool.
     evidence:
       - Client validation code for the annotations
       - Automated test result with one invalid tool
@@ -569,18 +618,24 @@ requirements:
 
   C10.4.12:
     build: >-
-      On the server, decode any encoded header values first. Then compare each
-      mirrored request header with the value it copies from the request body. Reject
-      the request if any pair differs.
+      On the server, compare the MCP-Protocol-Version, Mcp-Method, Mcp-Name and any
+      Mcp-Param headers with the matching values in the request body. First decode
+      values wrapped as =?base64?...?=. Reject the request with HTTP 400 and
+      JSON-RPC error -32020 if a value differs, a required header is missing, or the
+      body holds a value whose header was left out.
     why: >-
       Gateways may decide from the headers while the server acts on the body. If the
       two can differ, a caller can pass the gateway's policy and still run something
       else.
     applies_when: >-
-      You run an MCP server over HTTP that supports mirrored request headers.
+      You run an MCP server on streamable HTTP that accepts protocol revision
+      2026-07-28 or later. Every such server that reads the request body must do
+      this. Not relevant to stdio, which has no headers.
     test: >-
-      Send a request whose header names one tool and whose body names another, then
-      repeat with the header value in encoded form. Both should be rejected.
+      Send a tool call whose Mcp-Name header names a different tool from the body,
+      then one with the header missing. Both should get HTTP 400 with error -32020.
+      Then send the correct name in =?base64?...?= form and confirm it is accepted,
+      and a wrong name in that form and confirm it is rejected.
     evidence:
       - Server code that compares headers with the body
       - Automated test results for plain and encoded mismatches
@@ -646,19 +701,20 @@ requirements:
 
   C10.4.16:
     build: >-
-      Key every cached response marked private to the authorisation context that
-      produced it, such as the user and their scopes. Serve it only to that same
-      context. Never cache the result of a request that took several round trips to
-      complete.
+      Store a cached response marked cacheScope private under the authorisation
+      context that produced it, for example the access token or user. Serve it only
+      to that same context. Never cache an interim result that asks for more input,
+      or the result of any request that carried inputResponses or requestState.
     why: >-
       A cache shared across users can hand one person's data to another. Multi-step
       results depend on answers given along the way and are not safe to reuse.
     applies_when: >-
       You build an MCP client or intermediary that caches server responses.
     test: >-
-      As user A, make a request that returns a privately cacheable result. Repeat it
-      as user B and confirm B gets a fresh response. Then confirm a multi round-trip
-      result is never served from the cache.
+      As user A, read a resource whose result has cacheScope private. Repeat as user
+      B and confirm the server receives B's request. Then read a resource that needs
+      a retry with inputResponses, repeat it, and confirm the request reaches the
+      server each time.
     evidence:
       - Cache key design showing the authorisation context
       - Automated test results for the cross-user case
@@ -666,18 +722,21 @@ requirements:
 
   C10.4.17:
     build: >-
-      When the server marks a result as cacheable, set the cache scope to private if
-      the result includes data about one user or was filtered by the caller's
-      permissions. Make private the default and opt in to shared caching only for
-      results that are the same for everyone.
+      Set cacheScope to private on any result that includes data about one user or
+      was filtered by the caller's permissions, such as a per-user resource or a
+      scope-filtered tool list. Use public only for results that are the same for
+      everyone, and use one value for all pages of a list. Still check access on
+      every request. The marking is not an access control.
     why: >-
       Clients and proxies rely on this marking. A user-specific result marked as
       shared can be shown to other users.
     applies_when: >-
-      You run an MCP server that returns cacheable results.
+      You run an MCP server on protocol revision 2026-07-28 or later. Its discovery,
+      list and resource-read results must all carry a ttlMs and a cacheScope value.
     test: >-
-      Request a user-specific result and one filtered by permissions. Inspect the
-      responses and confirm both carry a private cache scope.
+      Call tools/list with a token that sees a filtered list, and read a
+      user-specific resource. Confirm both results carry cacheScope private. Confirm
+      any result marked public is identical for two different users.
     evidence:
       - Server code or configuration that sets the cache scope
       - Captured responses showing the private marking

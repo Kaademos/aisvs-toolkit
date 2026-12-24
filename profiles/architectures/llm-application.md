@@ -65,6 +65,12 @@ flowchart LR
   before it reached production.
 - **No visibility.** Attacks and misuse go unnoticed because AI interactions are not logged or
   monitored.
+- **Sensitive information disclosure.** The model reveals personal data, secrets or confidential
+  content in its answers.
+- **Runaway cost and overload.** Someone sends very many or very large requests to run up cost,
+  slow the service or copy the model's behaviour.
+- **Untrusted models and libraries.** A model or AI library from an unexpected source carries
+  hidden behaviour or malicious code.
 
 ## Questionnaire answers
 
@@ -73,13 +79,15 @@ profile means:
 
 | Question | Answer |
 | --- | --- |
-| Does the application use a large language model or another generative AI model? (`llm`) | Yes |
+| Does the application use a large language model or any other AI or machine learning model? (`llm`) | Yes |
 | Does it use retrieval-augmented generation, embeddings or a vector database? (`rag`) | No |
 | Can the AI take actions, call tools or run multi-step tasks by itself? (`agentic`) | No |
 | Does it use the Model Context Protocol (MCP), as a client or a server? (`mcp`) | No |
 | Do you train or fine-tune models? (`model_training`) | Depends on your application |
 | Do you host and run model files yourself? (`self_hosted_models`) | Depends on your application |
 | Does the AI handle personal, confidential or regulated data? (`sensitive_data`) | Depends on your application |
+| Is it used in production, by customers, or to make decisions that affect people? (`production`) | Depends on your application |
+| Does it make life-safety decisions, run critical infrastructure or handle highly sensitive personal data? (`high_assurance`) | Depends on your application |
 | Do developers use AI tools to write or review the code? (`ai_assisted_coding`) | Depends on your application |
 
 ## Where to start
@@ -99,10 +107,11 @@ rest of your scope.
 | [C11.1](../../guidance/v1.01/C11.md) Model Alignment, Safety, and Robustness Testing and Training | Tests how the model behaves under adversarial input. | 6 |
 | [C12.1](../../guidance/v1.01/C12.md) Request & Response Logging | Logs AI requests and responses so incidents can be investigated. | 4 |
 | [C12.2](../../guidance/v1.01/C12.md) Detection and Alerting | Detects and alerts on jailbreak and injection attempts. | 6 |
+| [C11.2](../../guidance/v1.01/C11.md) Membership-Inference and Model-Inversion Mitigation | Limits what the model reveals about people and how fast one caller can query it. | 5 |
 
 ## Level 1 checklist
 
-The 19 Level 1 requirements in those sections, with the OWASP AISVS text. Each ID links to the
+The 21 Level 1 requirements in those sections, with the OWASP AISVS text. Each ID links to the
 developer guidance.
 
 - [C2.1.1](../../guidance/v1.01/C2.md#c211): Verify that input normalization is applied before
@@ -151,3 +160,16 @@ developer guidance.
   session context and AI-specific telemetry.
 - [C12.2.1](../../guidance/v1.01/C12.md#c1221): Verify that the system detects and alerts on known
   jailbreak patterns, prompt injection attempts, and adversarial inputs.
+- [C11.2.1](../../guidance/v1.01/C11.md#c1121): Verify that model-inferred sensitive attributes
+  are not directly returned in outputs.
+- [C11.2.2](../../guidance/v1.01/C11.md#c1122): Verify that inference endpoints enforce
+  per-principal and global rate limits sized to the extraction threat model, and not solely as a
+  generic API throttle.
+
+## Further reading
+
+The risks above are our summary. These public sources describe them in more depth. They are
+separate publications and not part of OWASP AISVS.
+
+- [OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/llm-top-10/)
+- [OWASP LLM Prompt Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)

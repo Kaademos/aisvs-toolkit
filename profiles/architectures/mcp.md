@@ -70,6 +70,10 @@ flowchart LR
   than the user has.
 - **Unvalidated messages.** Malformed or oversized messages and arguments reach tool code and
   cause injection or denial of service.
+- **Confused deputy.** A server that acts for many clients is tricked into using its own rights,
+  or one user's consent, on behalf of someone else.
+- **Server-side request forgery.** A URL supplied through MCP makes the client or server fetch an
+  internal address.
 
 ## Questionnaire answers
 
@@ -78,13 +82,15 @@ profile means:
 
 | Question | Answer |
 | --- | --- |
-| Does the application use a large language model or another generative AI model? (`llm`) | Yes |
+| Does the application use a large language model or any other AI or machine learning model? (`llm`) | Yes |
 | Does it use retrieval-augmented generation, embeddings or a vector database? (`rag`) | Depends on your application |
 | Can the AI take actions, call tools or run multi-step tasks by itself? (`agentic`) | Yes |
 | Does it use the Model Context Protocol (MCP), as a client or a server? (`mcp`) | Yes |
 | Do you train or fine-tune models? (`model_training`) | Depends on your application |
 | Do you host and run model files yourself? (`self_hosted_models`) | Depends on your application |
 | Does the AI handle personal, confidential or regulated data? (`sensitive_data`) | Depends on your application |
+| Is it used in production, by customers, or to make decisions that affect people? (`production`) | Depends on your application |
+| Does it make life-safety decisions, run critical infrastructure or handle highly sensitive personal data? (`high_assurance`) | Depends on your application |
 | Do developers use AI tools to write or review the code? (`ai_assisted_coding`) | Depends on your application |
 
 ## Where to start
@@ -102,10 +108,12 @@ rest of your scope.
 | [C9.2](../../guidance/v1.01/C9.md) High-Impact Action Approval and Irreversibility Controls | Requires human approval before high-impact or irreversible actions. | 11 |
 | [C2.1](../../guidance/v1.01/C2.md) Prompt Injection Defenses | Treats tool descriptions and results as untrusted input. | 8 |
 | [C12.1](../../guidance/v1.01/C12.md) Request & Response Logging | Logs AI requests and responses so incidents can be investigated. | 4 |
+| [C9.5](../../guidance/v1.01/C9.md) Agent Authorization, Delegation, and Continuous Enforcement | Makes tools act with the calling user's permissions and keeps secrets out of tool calls. | 7 |
+| [C12.2](../../guidance/v1.01/C12.md) Detection and Alerting | Detects injection attempts and abuse in MCP traffic and tool results. | 6 |
 
 ## Level 1 checklist
 
-The 24 Level 1 requirements in those sections, with the OWASP AISVS text. Each ID links to the
+The 25 Level 1 requirements in those sections, with the OWASP AISVS text. Each ID links to the
 developer guidance.
 
 - [C10.1.1](../../guidance/v1.01/C10.md#c1011): Verify that MCP components are obtained only from
@@ -170,3 +178,15 @@ developer guidance.
   required.
 - [C12.1.1](../../guidance/v1.01/C12.md#c1211): Verify that AI interactions are logged with
   session context and AI-specific telemetry.
+- [C12.2.1](../../guidance/v1.01/C12.md#c1221): Verify that the system detects and alerts on known
+  jailbreak patterns, prompt injection attempts, and adversarial inputs.
+
+## Further reading
+
+The risks above are our summary. These public sources describe them in more depth. They are
+separate publications and not part of OWASP AISVS.
+
+- [Model Context Protocol: Security Best Practices (revision 2026-07-28)](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices)
+- [Model Context Protocol: Authorization (revision 2026-07-28)](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+- [OWASP MCP Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html)
+- [OWASP MCP Top 10](https://owasp.org/www-project-mcp-top-10/)

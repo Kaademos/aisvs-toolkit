@@ -23,10 +23,12 @@ requirements.
 
 ## What the customer support example shows
 
-- Three chapters excluded with a justification: training data (C1), agents (C9) and
-  MCP (C10).
-- 144 requirements in scope at Level 2, of which 3 are justified as not applicable.
-- 66 of 141 applicable requirements verified with evidence: **47% coverage**.
+- Two chapters excluded with a justification: training data (C1) and MCP (C10).
+- The agents chapter (C9) kept in scope although the assistant has no tools. Four of its
+  requirements still apply, such as a manual stop control (C9.6.1). The other 24 are
+  marked not applicable, each with a reason.
+- 172 requirements in scope at Level 2, of which 27 are justified as not applicable.
+- 70 of 145 applicable requirements verified with evidence: **48% coverage**.
 - 5 partial and 3 failed requirements, with a remediation plan for the failed ones.
 - One accepted risk with an expiry date. The related requirement still counts as failed.
 

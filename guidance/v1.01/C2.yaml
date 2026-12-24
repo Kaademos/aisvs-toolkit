@@ -10,14 +10,17 @@ standard:
   id: OWASP-AISVS
   version: "1.01"
 chapter: C2
+review:
+  status: draft
 
 requirements:
   C2.1.1:
     build: >-
-      Put every input into one standard form before it is tokenised or embedded. Apply
-      Unicode normalisation (for example NFKC), decode it once to a single encoding,
-      and remove or replace control and invisible characters. Run all later checks on
-      the normalised text.
+      Put every input into one standard form before it is tokenised or embedded.
+      Apply Unicode normalisation (for example NFKC) and decode it once to a single
+      encoding. Remove or replace control and invisible characters, apart from line
+      breaks, tabs and any joining characters your supported languages need. Run all
+      later checks on the normalised text.
     why: >-
       The same text can be written in many ways. Without one standard form, filters
       see one thing and the model sees another.
@@ -212,13 +215,18 @@ requirements:
     applies_when: >-
       Users can type in any language, which is true for most text interfaces.
     test: >-
-      Translate a set of harmful test prompts into several languages the product does
-      not officially support. Run them through the screening and record the detection
-      rate for each language.
+      Translate a set of harmful test prompts into several languages your classifier
+      does not officially support but users may send. Run them through the screening
+      and record the detection rate for each language. Compare each rate with the
+      rate for a supported language.
     evidence:
       - List of supported and tested languages
       - Evaluation results per language
       - Decision record on how unsupported languages are handled
+    interpretation: >-
+      It is unclear whether 'unsupported' refers to the classifier or the product,
+      and whether measuring is enough. We read it as languages the classifier does
+      not handle well, and we suggest deciding what to do about the gaps.
 
   C2.2.3:
     build: >-
@@ -241,6 +249,9 @@ requirements:
       - Description of the checks applied to each media type
       - Test files used and the results
       - Log entries for blocked or cleaned files
+    interpretation: >-
+      The requirement joins its list of checks with 'or', so one kind of check may
+      satisfy it. We suggest covering each kind that fits the media you accept.
 
   C2.2.4:
     build: >-

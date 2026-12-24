@@ -66,13 +66,15 @@ in [`profiles/applicability.yaml`](../profiles/applicability.yaml).
 
 | Key | Question |
 | --- | --- |
-| `llm` | Uses a large language model or other generative model |
+| `llm` | Uses a large language model or any other AI or machine learning model |
 | `rag` | Uses retrieval-augmented generation, embeddings or a vector database |
 | `agentic` | The AI can take actions, call tools or run multi-step tasks |
 | `mcp` | Uses the Model Context Protocol |
 | `model_training` | You train or fine-tune models |
 | `self_hosted_models` | You host and run model files yourself |
 | `sensitive_data` | The AI handles personal, confidential or regulated data |
+| `production` | It is used in production, by customers, or to make decisions that affect people |
+| `high_assurance` | It makes life-safety decisions, runs critical infrastructure or handles highly sensitive personal data |
 | `ai_assisted_coding` | Developers use AI tools to write or review code |
 
 ### `scope`

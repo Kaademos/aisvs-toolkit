@@ -21,13 +21,15 @@ target_level: 1
 
 # Answer every question with true or false.
 capabilities:
-  llm: true # Uses a large language model or another generative AI model
+  llm: true # Uses a large language model or any other AI or machine learning model
   rag: false # Uses retrieval-augmented generation, embeddings or a vector database
   agentic: false # The AI can take actions, call tools or run multi-step tasks by itself
   mcp: false # Uses the Model Context Protocol, as a client or a server
   model_training: false # You train or fine-tune models
   self_hosted_models: false # You host and run model files yourself
   sensitive_data: false # The AI handles personal, confidential or regulated data
+  production: false # It is used in production, by customers, or to make decisions that affect people
+  high_assurance: false # It makes life-safety decisions, runs critical infrastructure or handles highly sensitive personal data
   ai_assisted_coding: false # Developers use AI tools to write or review the code
 
 # Optional. Architecture profiles that match: llm-application, rag, agentic, mcp.

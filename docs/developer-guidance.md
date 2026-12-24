@@ -17,6 +17,7 @@ v1.01 it answers five questions in plain English.
 | Does it apply to my application? | When it applies |
 | How do I check that it works? | How to test it |
 | What shows that it works? | Evidence to keep |
+| Is the wording open to more than one reading? | How we read the requirement (only where needed) |
 
 > [!IMPORTANT]
 > The guidance is written by the AISVS Toolkit project. It is **not** part of OWASP
@@ -126,10 +127,43 @@ The same fields are used in the source files, one YAML file per chapter in
 - **It is guidance, not the standard.** Meeting the guidance is not the same as meeting
   the requirement. A reviewer decides that from your evidence.
 - **It is general.** It cannot know your stack. Adapt the suggestions.
-- **It is a first edition.** Every entry was written for this release and none has been
-  through outside review yet. Some entries, such as those about recent MCP features,
-  rest on the requirement text alone and need review by people who run such systems.
+- **No chapter has a named reviewer yet.** Every chapter is marked **Draft**. See
+  [how the guidance is written and reviewed](#how-the-guidance-is-written-and-reviewed).
+- **Some requirements can be read in more than one way.** Where that is so, the entry
+  says how we read it under "How we read the requirement". 49 entries have such a note.
+- **The MCP chapter follows one protocol revision.** C10 was checked against MCP
+  specification revision 2026-07-28, the one AISVS 1.01 refers to. A few requirements,
+  such as signed tool responses (C10.4.6), have no matching feature in MCP. The entry
+  says so.
 - **Removed requirements have no guidance.** `C10.2.6` was retired upstream.
+
+## How the guidance is written and reviewed
+
+We want you to know how much to trust this text.
+
+1. **First draft.** Every entry was written by the project from the requirement text
+   and the AISVS chapter it belongs to.
+2. **Entry-by-entry check.** All 282 entries were then checked one by one against the
+   requirement text. The check looked for misread
+   requirements, wrong technical statements, guidance that asks for more or less than
+   the requirement, tests nobody could run, and wrong "when it applies" conditions. It
+   led to corrections in 75 entries. The MCP chapter was also checked against the
+   published MCP specification.
+3. **Sign-off by a security practitioner.** This is in progress. A chapter stays
+   **Draft** until a security practitioner has reviewed it and is named in the chapter
+   file.
+
+The status is shown at the top of every chapter page, in the
+[chapter list](../guidance/v1.01/README.md) and in `guidance.json`. To review a chapter,
+see the [contributing guide](../CONTRIBUTING.md#writing-guidance). A reviewed chapter
+records who reviewed it and when:
+
+```yaml
+review:
+  status: reviewed
+  reviewed_by: [Your Name]
+  reviewed_on: "2027-01-15"
+```
 
 ## Improve the guidance
 

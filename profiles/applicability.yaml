@@ -10,6 +10,14 @@
 #
 # A chapter is suggested for "Review" when the application has at least one of the
 # capabilities in `review_if`. Otherwise the suggestion is "Confirm scope".
+# `check_anyway` lists requirements in a chapter that apply even when the chapter as a
+# whole is "Confirm scope".
+#
+# What AISVS itself says (1.01, "Using the AISVS"): it gives no mapping from kinds of
+# system to chapters, and asks readers to "treat the standard as a whole". The only
+# exclusion it describes is to "mark requirements outside the organization's control
+# as out of scope". The mapping below is therefore ours. The level hint follows the
+# "typical use" of each level in AISVS and its README.
 schema_version: "1.0.0"
 standard:
   id: OWASP-AISVS
@@ -17,11 +25,11 @@ standard:
 
 capabilities:
   - id: llm
-    question: Does the application use a large language model or another generative AI model?
-    help: Includes calling a hosted model through an API.
+    question: Does the application use a large language model or any other AI or machine learning model?
+    help: Includes calling a hosted model through an API, and models that are not generative.
   - id: rag
     question: Does it use retrieval-augmented generation, embeddings or a vector database?
-    help: Any feature that stores or retrieves content to add to a prompt.
+    help: Any feature that stores or retrieves content to add to a prompt, including memory kept between conversations.
   - id: agentic
     question: Can the AI take actions, call tools or run multi-step tasks by itself?
     help: Agents, function or tool calling, plugins, workflow orchestration.
@@ -37,6 +45,12 @@ capabilities:
   - id: sensitive_data
     question: Does the AI handle personal, confidential or regulated data?
     help: Does not change which chapters apply. It raises the suggested target level to 2.
+  - id: production
+    question: Is it used in production, by customers, or to make decisions that affect people?
+    help: Does not change which chapters apply. It raises the suggested target level to 2.
+  - id: high_assurance
+    question: Does it make life-safety decisions, run critical infrastructure or handle highly sensitive personal data?
+    help: Does not change which chapters apply. It raises the suggested target level to 3.
   - id: ai_assisted_coding
     question: Do developers use AI tools to write or review the code?
     help: Coding assistants, AI code review bots, coding agents. Relates to Appendix C only.
@@ -67,10 +81,13 @@ chapters:
     reason: Model output reaches users or other systems and must be controlled.
   C8:
     review_if: [rag, agentic]
-    reason: Applies when you store embeddings, use a vector database or keep agent memory.
+    reason: >-
+      Applies when you store embeddings, use a vector database or keep memory between
+      conversations or agent runs.
   C9:
-    review_if: [agentic]
-    reason: Applies when the AI can take actions or call tools.
+    review_if: [agentic, mcp]
+    reason: Applies when the AI can take actions or call tools, or when you provide tools to it.
+    check_anyway: [C9.5.3, C9.5.4, C9.6.1]
   C10:
     review_if: [mcp]
     reason: Applies when you use the Model Context Protocol.
@@ -86,8 +103,13 @@ chapters:
 
 level_hint:
   default: 1
-  raise_to: 2
-  when: [sensitive_data]
+  rules:
+    - level: 2
+      when: [sensitive_data, production]
+    - level: 3
+      when: [high_assurance]
   note: >-
-    AISVS suggests that most production systems aim for at least Level 2. Agree the
-    target level with your AppSec team and system owner.
+    A suggestion based on the typical use AISVS gives for each level. AISVS says most
+    production systems should aim for at least Level 2, and that Level N assumes OWASP
+    ASVS Level N for the rest of the application. Agree the target level with your
+    AppSec team and system owner.

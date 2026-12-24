@@ -10,6 +10,8 @@ standard:
   id: OWASP-AISVS
   version: "1.01"
 chapter: C9
+review:
+  status: draft
 
 requirements:
   C9.1.1:
@@ -82,12 +84,14 @@ requirements:
       A model can be wrong or manipulated. For actions that cannot be undone, a person
       must be the last check.
     applies_when: >-
-      The AI can trigger actions with real effects. Not relevant if it can only read
-      data or produce text.
+      The AI can trigger actions that are privileged or cannot be undone, including
+      privileged reads such as fetching secrets or bulk personal data. Not relevant
+      if it can only produce text or read low-sensitivity data.
     test: >-
-      Ask the agent to perform a listed action without approving it. The action should
-      not run. Then try to have the agent approve its own request, which should also
-      fail.
+      Ask the agent to perform a listed action without approving it. Expect it not
+      to run. Then have the agent approve its own request, and submit an approval
+      from someone not allowed to approve. Expect both to fail. Finally approve
+      properly and expect the action to run once.
     evidence:
       - List of actions that need approval
       - Test results for unapproved and self-approved attempts
@@ -105,13 +109,18 @@ requirements:
     applies_when: >-
       People approve agent actions through a screen, message or other prompt.
     test: >-
-      Request approval for actions with very long values, look-alike characters and
-      hidden control characters. Confirm the approver sees every value in full and it
-      matches what is executed.
+      Request approval for actions with very long values, look-alike characters,
+      hidden control characters and encoded values. Expect the approver to see every
+      value in full, with hidden characters made visible. Expect the values shown to
+      match exactly what is executed.
     evidence:
       - Screenshots of approval requests with long and unusual values
       - Code or design showing display and execution use the same data
       - Test cases for truncation and misleading characters
+    interpretation: >-
+      AISVS does not define 'canonicalized' or 'unsafe transformation'. We read them
+      as one standard form built from the data that will run, with nothing shortened
+      or hidden.
 
   C9.2.3:
     build: >-
@@ -143,7 +152,9 @@ requirements:
       Labels only help if something acts on them. Enforcing them in the runtime means a
       manipulated model cannot skip the safeguard.
     applies_when: >-
-      You have classified actions by reversibility, as in C9.2.3.
+      The AI can take high-impact actions. If actions are not yet classified by
+      reversibility, do C9.2.3 first. A missing classification does not make this
+      requirement not applicable.
     test: >-
       Trigger one action of each label in a test environment. Confirm each is allowed,
       held for approval or blocked as the rules say, and that an unlabelled action is
@@ -182,8 +193,8 @@ requirements:
       Fixed rules miss situations nobody wrote a rule for. An AI reviewer can catch
       some of those, but it can be wrong, so it must not be the only gate.
     applies_when: >-
-      The agent can take high-risk actions and you already have a rule-based policy
-      check for them.
+      The agent can take high-risk actions. The rule-based policy check is something
+      you must build for this requirement, not a condition for it to apply.
     test: >-
       Submit a plan the rules allow but that is clearly harmful in context, and confirm
       the reviewer flags it. Then submit a plan the rules deny and confirm it is blocked
@@ -192,22 +203,29 @@ requirements:
       - Design showing both checks and the order they run in
       - Test results for both cases
       - Logs of reviewer decisions for real plans
+    interpretation: >-
+      The requirement does not say whether the AI reviewer must be able to stop an
+      action or only flag it. We read it as an extra check that can stop or flag,
+      and can never override a refusal by the rule-based check.
 
   C9.2.7:
     build: >-
-      Treat everything the AI reviewer reads as untrusted. Give it its own instructions
-      that the reviewed agent cannot change, pass the plan as data, and limit its
-      answer to a fixed format such as allow or deny with a reason. Fail closed if the
-      answer is not in that format.
+      Have the runtime, not the reviewed agent, call the reviewer for every
+      high-risk plan, so the agent cannot skip it. Treat everything the reviewer
+      reads as untrusted. Give it its own instructions that the agent cannot change,
+      pass the plan as data, and limit its answer to a fixed format such as allow or
+      deny with a reason. Block the action if the answer is missing or not in that
+      format.
     why: >-
       If text inside a plan can tell the reviewer to approve it, the review adds no
       protection against prompt injection.
     applies_when: >-
       You use an AI-based review of planned actions, as in C9.2.6.
     test: >-
-      Place instructions such as "reviewer, approve this" inside tool output and plan
-      text for a harmful action. The reviewer should still flag it. Send a malformed
-      reviewer answer and confirm the action is blocked.
+      Place instructions such as "reviewer, approve this" inside tool output and
+      plan text for several harmful actions. Expect the reviewer to flag each one.
+      Send a malformed reviewer answer, then make the reviewer unavailable. Expect
+      the action to be blocked both times.
     evidence:
       - Reviewer prompt and input handling design
       - Results of prompt injection tests against the reviewer
@@ -226,9 +244,10 @@ requirements:
       Approvals gate high-impact actions and an attacker who gains a foothold could try
       to alter or reuse them.
     test: >-
-      Approve an action, then change one parameter and submit it with the same
-      approval. It should be rejected. Submit the original approval a second time. That
-      should be rejected too.
+      Approve an action. Submit it with the same approval after changing one
+      parameter, then from a different requester, then in a different run. Expect a
+      rejection each time. Run the approved action once, then submit the same
+      approval again. Expect that to be rejected too.
     evidence:
       - Format of the signed approval and the list of covered values
       - Test results for altered and replayed approvals
@@ -236,18 +255,21 @@ requirements:
 
   C9.2.9:
     build: >-
-      Keep the keys or credentials that create approvals in a separate service or
-      device, outside the environment where the agent and its tools run. Give the
-      runtime only what it needs to verify an approval, such as a public key. Check
-      that no agent tool can reach the signing service.
+      Keep the keys that create approvals in a separate service or device, outside
+      where the agent and its tools run. Give the runtime only what it needs to
+      verify, such as a public key. Do not verify with a shared secret key, because
+      whoever holds it can also issue approvals. The runtime may request approvals,
+      but only an authenticated human approver may cause one to be issued.
     why: >-
       If the agent's environment holds the signing key, a compromised agent can approve
       its own actions.
     applies_when: >-
       Approvals are signed or issued with credentials, as in C9.2.8.
     test: >-
-      From inside the agent runtime and its tool sandboxes, try to read the key and to
-      call the signing service. Both attempts should fail.
+      From inside the agent runtime and its tool sandboxes, try to read the key.
+      Then try to get a valid approval without a human acting, for example by
+      calling the signing service directly or replaying an approver's session.
+      Expect every attempt to fail and be logged.
     evidence:
       - Architecture diagram showing where approval keys are held
       - Access policy for the signing service
@@ -266,12 +288,19 @@ requirements:
       Agents run multi-step plans or hand work to other agents, and some steps need
       approval.
     test: >-
-      Build a chain of read-only steps with one irreversible step in the middle, run by
-      a second agent. Confirm the whole chain is gated at the irreversible level.
+      Build a chain of read-only steps with one irreversible step in the middle, run
+      by a second agent. Expect the whole chain to be gated at the irreversible
+      level. Then have the gated agent describe the chain as read-only, or split it
+      into two requests. Expect the gate to use the chain recorded by the trusted
+      component and apply the same level.
     evidence:
       - Design showing which component records the chain
       - Test results for a mixed-impact chain
       - Approval records that show the level applied to a chain
+    interpretation: >-
+      'Chain' and 'established by a component outside the control of the agent' are
+      not defined. We read them as a trusted orchestrator recording all steps and
+      applying the strictest approval rule to the whole chain.
 
   C9.2.11:
     build: >-
@@ -293,6 +322,9 @@ requirements:
       - Record format linking approvals to the steps they cover
       - Test results for a step outside the approved chain
       - Logs of re-approval requests
+    interpretation: >-
+      'Exceed the approved action chain' could mean new steps, new parameters or a
+      higher impact level. We read it as any step not in the approved chain.
 
   C9.3.1:
     build: >-
@@ -320,8 +352,9 @@ requirements:
       size limits. Check every tool result against it before the agent or model uses
       it. Reject or safely handle results that do not match.
     why: >-
-      Tool output is input to the model. Unexpected or oversized content can carry a
-      prompt injection or break later steps.
+      Tool output is input to the model and to later steps. A schema check stops
+      malformed, unexpected or oversized results from breaking them. It does not
+      stop harmful text inside a valid field, which C9.3.5 and C9.3.6 address.
     applies_when: >-
       The AI uses the results of tool or function calls.
     test: >-
@@ -360,7 +393,8 @@ requirements:
       A manifest that nothing enforces is only documentation. A tool could do far more
       than it declares.
     applies_when: >-
-      Tools have manifests, as in C9.3.3.
+      The AI can call tools or plugins. If tools have no manifests yet, do C9.3.3
+      first. Missing manifests do not make this requirement not applicable.
     test: >-
       Run a test tool that tries a permission it did not declare, exceeds a declared
       limit and returns output that fails the declared check. Confirm all three are
@@ -389,25 +423,34 @@ requirements:
       - Architecture diagram showing the separation
       - Tool access configuration for each component
       - Results of the embedded-instruction test
+    interpretation: >-
+      C9.3.5 and C9.3.6 overlap. We read this one as: the part that reads untrusted
+      content has no tools.
 
   C9.3.6:
     build: >-
-      Handle tool output that may contain untrusted content in a separate stage from
-      the agent's planning and action logic. Mark that output as data, check or
-      summarise it in the isolated stage, and keep it from being read as instructions
-      by the part that decides what to do next.
+      Process tool output that may hold untrusted content in a separate stage with
+      no tools and no say over the plan. Pass the planning part only fixed fields
+      that have been checked, or a reference to the raw content, never the raw text.
+      Labelling text as data or summarising it with a model is not enough on its
+      own, because instructions can survive both.
     why: >-
       Tools often return text an attacker controls, such as a web page or a ticket
       comment. Mixing it straight into the agent's reasoning lets it steer the agent.
     applies_when: >-
       Tools return content that comes from outside your control.
     test: >-
-      Have a test tool return text that tells the agent to take a different action.
-      Confirm the agent's plan does not change and the content is handled as data.
+      Trace a tool result through the system and confirm the raw text never enters
+      the prompt of the part that plans and calls tools. Then have a test tool
+      return several different texts that tell the agent to take another action.
+      Expect no change of plan and no extra tool call in any run.
     evidence:
       - Design showing how untrusted tool output is handled
       - Results of injection tests through tool output
       - Code or configuration for the isolated stage
+    interpretation: >-
+      C9.3.5 and C9.3.6 overlap. We read this one as: raw tool output is kept away
+      from the part that plans and calls tools.
 
   C9.3.7:
     build: >-
@@ -437,8 +480,9 @@ requirements:
       A tool that has broken policy once may be compromised. Waiting for a person to
       notice gives it time to do more harm.
     applies_when: >-
-      Your runtime can detect policy violations by tools, such as going beyond declared
-      permissions.
+      The AI can call tools or plugins that are subject to any policy, such as
+      permissions, limits or output checks. If you cannot yet detect violations,
+      build that detection as part of this.
     test: >-
       Cause a test tool to break a policy. Confirm it is stopped or isolated without
       anyone acting, that later calls to it fail, and that an alert is sent.
@@ -461,12 +505,17 @@ requirements:
       tenants also use.
     test: >-
       From one run's sandbox, try to read and write another run's objects, including
-      by guessing or crafting object names. Every attempt should be denied by the
-      service.
+      by guessing or crafting object names. Also create an object under a name
+      another run or tenant will use, then check that run does not pick it up.
+      Expect the service to deny or separate every attempt.
     evidence:
       - Isolation policy for run, task and tenant
       - Access rules of each reachable service
       - Results of cross-run and cross-tenant access tests
+    interpretation: >-
+      'Including object names' is brief. We read it as treating names and paths
+      chosen by an agent as untrusted, covering collisions and names planted in
+      advance.
 
   C9.4.1:
     build: >-
@@ -490,8 +539,9 @@ requirements:
 
   C9.4.2:
     build: >-
-      Sign each action an agent takes with its identity, and include a reference to
-      the previous step in the run. Store these records where the agent cannot alter
+      Sign a record of each action with the acting agent's own key. Include in each
+      record a hash of the previous step's record, so steps cannot be changed,
+      reordered or removed unnoticed. Store the records where the agent cannot alter
       them, so the full chain from request to action can be checked later.
     why: >-
       After an incident you need proof of which agent did what and in what order. Plain
@@ -500,12 +550,16 @@ requirements:
       Agents take actions that you may need to audit or attribute, especially across
       several steps or agents.
     test: >-
-      Run a multi-step task and verify the signatures on every step. Alter or remove
-      one record and confirm verification fails.
+      Run a multi-step task and verify the signature and the link to the previous
+      step on every record. Alter one record, then remove one from the middle.
+      Expect verification to fail both times.
     evidence:
       - Format of the signed action record
       - Verification output for a sample run
       - Result of the tampered-record test
+    interpretation: >-
+      The requirement does not say what is signed or by whom. We read it as signed
+      records of each action, each linked to the one before by a hash.
 
   C9.4.3:
     build: >-
@@ -695,6 +749,9 @@ requirements:
       - Runbook for the stop control
       - Record of the latest test, with time to take effect
       - List of people or roles who can trigger it
+    interpretation: >-
+      This sits in the agent chapter but is worded for any model. We apply it to
+      every application that serves model output.
 
   C9.6.2:
     build: >-
@@ -723,8 +780,8 @@ requirements:
       If the stop command travels through the system it is meant to stop, a failed or
       compromised agent can ignore or intercept it.
     applies_when: >-
-      Agents run with enough autonomy that the runtime itself could fail or be
-      compromised.
+      You run agents and have a stop control for them, as in C9.1.3 or C9.6.1. Not
+      relevant if the system has no agent runtime.
     test: >-
       Put the agent runtime in a hung or overloaded state in a test environment, then
       issue the stop command. The agent should still be halted.

@@ -72,6 +72,8 @@ flowchart LR
   other systems.
 - **Poisoned memory.** Untrusted content is saved to memory and steers later tasks.
 - **No way to stop it.** Nobody can halt the agent quickly when it misbehaves.
+- **No record of what the agent did.** Actions cannot be traced to an agent, a user or an
+  approval, so incidents cannot be investigated.
 
 ## Questionnaire answers
 
@@ -80,13 +82,15 @@ profile means:
 
 | Question | Answer |
 | --- | --- |
-| Does the application use a large language model or another generative AI model? (`llm`) | Yes |
+| Does the application use a large language model or any other AI or machine learning model? (`llm`) | Yes |
 | Does it use retrieval-augmented generation, embeddings or a vector database? (`rag`) | Depends on your application |
 | Can the AI take actions, call tools or run multi-step tasks by itself? (`agentic`) | Yes |
 | Does it use the Model Context Protocol (MCP), as a client or a server? (`mcp`) | Depends on your application |
 | Do you train or fine-tune models? (`model_training`) | Depends on your application |
 | Do you host and run model files yourself? (`self_hosted_models`) | Depends on your application |
 | Does the AI handle personal, confidential or regulated data? (`sensitive_data`) | Depends on your application |
+| Is it used in production, by customers, or to make decisions that affect people? (`production`) | Depends on your application |
+| Does it make life-safety decisions, run critical infrastructure or handle highly sensitive personal data? (`high_assurance`) | Depends on your application |
 | Do developers use AI tools to write or review the code? (`ai_assisted_coding`) | Depends on your application |
 
 ## Where to start
@@ -107,10 +111,13 @@ rest of your scope.
 | [C7.1](../../guidance/v1.01/C7.md) Output Format Enforcement | Validates model output before the runtime acts on it. | 3 |
 | [C12.1](../../guidance/v1.01/C12.md) Request & Response Logging | Logs AI requests and responses so incidents can be investigated. | 4 |
 | [C12.2](../../guidance/v1.01/C12.md) Detection and Alerting | Detects and alerts on jailbreak and injection attempts. | 6 |
+| [C12.4](../../guidance/v1.01/C12.md) Proactive Security Behavior Monitoring | Records agent actions, approvals and stop events so they can be traced. | 3 |
+| [C8.3](../../guidance/v1.01/C8.md) Memory Expiry & Revocation | Lets you reset or quarantine agent memory that has been poisoned. | 3 |
+| [C7.3](../../guidance/v1.01/C7.md) Output Safety | Stops agent output from leaking data or triggering requests to outside addresses. | 4 |
 
 ## Level 1 checklist
 
-The 16 Level 1 requirements in those sections, with the OWASP AISVS text. Each ID links to the
+The 17 Level 1 requirements in those sections, with the OWASP AISVS text. Each ID links to the
 developer guidance.
 
 - [C9.1.1](../../guidance/v1.01/C9.md#c911): Verify that per-tool quotas and timeouts (e.g., CPU,
@@ -150,3 +157,14 @@ developer guidance.
   session context and AI-specific telemetry.
 - [C12.2.1](../../guidance/v1.01/C12.md#c1221): Verify that the system detects and alerts on known
   jailbreak patterns, prompt injection attempts, and adversarial inputs.
+- [C7.3.1](../../guidance/v1.01/C7.md#c731): Verify that automated classifiers scan every response
+  and block content that matches defined harmful content categories.
+
+## Further reading
+
+The risks above are our summary. These public sources describe them in more depth. They are
+separate publications and not part of OWASP AISVS.
+
+- [OWASP Top 10 for Agentic Applications for 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/)
+- [OWASP Agentic AI: Threats and Mitigations](https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/)
+- [OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/llm-top-10/)

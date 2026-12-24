@@ -10,6 +10,8 @@ standard:
   id: OWASP-AISVS
   version: "1.01"
 chapter: C11
+review:
+  status: draft
 
 requirements:
   C11.1.1:
@@ -63,8 +65,10 @@ requirements:
       Any application that depends on a model behaving correctly when someone tries to
       mislead it.
     test: >-
-      Run a current set of published attacks for your input type against the deployed
-      model and record the success rate for each technique.
+      Open the latest evaluation report. Check it covers each kind of input the
+      model accepts, uses current published attacks for each, names the model
+      version now deployed and records a success rate per technique. Re-run a sample
+      of the attacks and confirm the results match the report.
     evidence:
       - List of attack techniques tested and why they were chosen
       - Evaluation report with success rates
@@ -80,8 +84,9 @@ requirements:
       Knowing a model can be fooled is not enough. Hardening makes attacks more costly
       and less reliable.
     applies_when: >-
-      Adversarial evaluation shows attacks that succeed, and the model's decisions
-      matter enough to defend.
+      The model takes input that someone could craft to mislead it, such as user
+      prompts, uploaded files or outside content. Use your adversarial evaluation
+      (C11.1.3) to decide where to harden first, not whether this applies.
     test: >-
       Run the same attack set before and after hardening. The success rate should
       fall, and accuracy on normal inputs should stay within your agreed limit.
@@ -99,8 +104,9 @@ requirements:
       Manual review does not scale to every release. An automated measure catches a
       rise in harmful output early.
     applies_when: >-
-      You release model or prompt changes often enough that manual safety review
-      cannot cover each one.
+      The application uses a generative model whose output could include harmful
+      content, and the model, its version or its prompts can change. This applies
+      however often you release.
     test: >-
       Run the evaluator on a model version known to be worse, or with safety
       instructions removed. Confirm the rate rises and the regression is flagged.
@@ -144,6 +150,9 @@ requirements:
       - List of sensitive attributes that must not be returned
       - Output filter or response schema configuration
       - Test results for direct and indirect requests
+    interpretation: >-
+      The phrase could mean attributes of people in the training data or of anyone
+      the model reasons about. We take the broader reading.
 
   C11.2.2:
     build: >-
@@ -158,8 +167,11 @@ requirements:
       You expose a model through an endpoint that outside or untrusted callers can
       query.
     test: >-
-      Send requests above the per-caller limit from one account, then spread a large
-      volume across several accounts. Confirm both limits take effect.
+      Compare the configured limits with the query estimate in the threat model.
+      They should make the attack impractical over the period you set. Then send
+      requests above the per-caller limit from one account, and spread a large
+      volume across several accounts. Both limits should take effect. Confirm the
+      numbers are justified separately from the general capacity limit.
     evidence:
       - Rate limit settings with the reasoning for the numbers
       - Test results for per-caller and global limits
@@ -183,6 +195,10 @@ requirements:
       - Calibration method and settings
       - Calibration error before and after
       - Chart comparing confidence with accuracy for the released model
+    interpretation: >-
+      Calibration fits models that give a probability or score. The requirement does
+      not say how it applies to generated text. This guidance covers models that
+      produce confidence scores.
 
   C11.2.4:
     build: >-
@@ -197,8 +213,10 @@ requirements:
       You train or fine-tune on personal or otherwise sensitive records. Not relevant
       if you only call a model someone else trained.
     test: >-
-      Check the training configuration to confirm private training is enabled, and
-      review the privacy accounting output for the final budget.
+      Check the training configuration to confirm private training was enabled for
+      the released model. Review the privacy accounting output. The final epsilon
+      should be at or below the approved budget, and the accounting should cover
+      every training run on the sensitive data.
     evidence:
       - Training configuration showing the private training settings
       - Privacy budget report for the released model
@@ -211,19 +229,25 @@ requirements:
       Aim for the attack to do no better than guessing, and treat anything above that
       as a finding to fix.
     why: >-
-      This is direct proof of whether the model leaks who was in its training data.
-      Design intentions alone do not show it.
+      It shows whether the attacks you tried can tell who was in the training data.
+      It is evidence, not proof. A stronger attack may still succeed, so use current
+      methods and repeat the test.
     applies_when: >-
       You train on sensitive data and need strong assurance that membership cannot be
       inferred.
     test: >-
       Run established membership-inference attacks against the released model with
       equal numbers of member and non-member records. Accuracy should be about 50
-      percent.
+      percent. Also check how many members the attack finds at a very low
+      false-alarm rate, such as 0.1 percent. That figure should be no better than
+      chance, because average accuracy can hide leaks about a few records.
     evidence:
       - Attack simulation report with accuracy figures
       - Description of the attacks and data used
       - Model version and date of the test
+    interpretation: >-
+      The requirement gives no metric or tolerance for 'random guessing'. The
+      measures suggested here are ours.
 
   C11.3.1:
     build: >-
@@ -380,3 +404,7 @@ requirements:
       - Design of the feedback pipeline showing the screening and review steps
       - Result of the seeded false-report test
       - Approval records for recent changes made from feedback
+    interpretation: >-
+      AISVS does not define the 'safety violation feedback pipeline'. We read it as
+      any loop where reports or flags of violations feed training, filters or
+      policies.

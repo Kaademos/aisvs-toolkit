@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 from aisvs_toolkit.assessment.model import AssessmentError, load_questionnaire
-from aisvs_toolkit.guidance.model import GuidanceError, load_guidance
+from aisvs_toolkit.guidance.model import GuidanceError, load_guidance, load_reviews
 from aisvs_toolkit.guidance.profiles import load_profiles
 from aisvs_toolkit.guidance.render import (
     chapter_page,
@@ -35,13 +35,14 @@ def _outputs(args: argparse.Namespace) -> dict[Path, str]:
     catalog = _catalog(args)
     guidance_dir = args.root / "guidance" / f"v{args.version}"
     guidance = load_guidance(guidance_dir, catalog)
+    reviews = load_reviews(guidance_dir)
     outputs = {
-        guidance_dir / "README.md": index_page(catalog, guidance),
-        guidance_dir / "guidance.json": guidance_json(catalog, guidance),
+        guidance_dir / "README.md": index_page(catalog, guidance, reviews),
+        guidance_dir / "guidance.json": guidance_json(catalog, guidance, reviews),
     }
     for chapter in catalog["chapters"]:
         outputs[guidance_dir / f"{chapter['id']}.md"] = chapter_page(
-            chapter, guidance, args.version
+            chapter, guidance, args.version, reviews.get(chapter["id"])
         )
 
     questionnaire = load_questionnaire(args.root / "profiles" / "applicability.yaml")

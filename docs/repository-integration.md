@@ -67,7 +67,7 @@ architectures: [rag]
 | `application.name`, `application.owner` | Yes | Name of the application and who is accountable for it |
 | `application.team`, `repository`, `environment`, `description` | No | `environment` is `Development`, `Staging` or `Production` |
 | `target_level` | Yes | `1`, `2` or `3` |
-| `capabilities` | Yes | `true` or `false` for each of the eight [questionnaire](../profiles/README.md) questions |
+| `capabilities` | Yes | `true` or `false` for each of the ten [questionnaire](../profiles/README.md) questions |
 | `architectures` | No | Matching [architecture profiles](../profiles/architectures/README.md): `llm-application`, `rag`, `agentic`, `mcp` |
 | `assessment` | No | Path of the assessment file. Default: `security/aisvs-assessment.yml` |
 | `review.appsec_reviewer`, `review.next_review_date` | No | Who reviews it, and when it is next due (`"YYYY-MM-DD"`) |
@@ -103,8 +103,8 @@ aisvs validate
 WARNING security/aisvs-assessment.yml: failed or partial with no ticket, remediation item or exception: C2.1.5, C7.2.1, C8.2.2, C12.2.2, AC.3.1 [gap-without-plan]
 
 Application: customer-support-assistant | OWASP AISVS 1.01 | target level 2
-In scope: 144 | verified: 66 | partial: 5 | failed: 3 | not assessed: 67 | not applicable: 3
-Evidence-backed coverage: 47% (verified / applicable)
+In scope: 172 | verified: 70 | partial: 5 | failed: 3 | not assessed: 67 | not applicable: 27
+Evidence-backed coverage: 48% (verified / applicable)
 Validation passed: 0 error(s), 1 warning(s)
 ```
 
@@ -255,6 +255,8 @@ uv run aisvs-toolbox build \
 
 - There is no CircleCI orb or reusable GitHub workflow yet. The CI files are templates
   to copy.
-- The GitHub Actions template has been checked for syntax only and has not been run on
-  GitHub by this project.
+- The CircleCI template's steps were run in the container image it uses. The GitHub
+  Actions template passes `actionlint` but has not been run on GitHub by this project.
+- Until release tags exist, `@develop` points at a moving branch. Use a commit ID
+  instead, for example `...aisvs-toolkit@<commit>`, when you need repeatable builds.
 - The file formats may still change before v1.0.0.

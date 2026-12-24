@@ -16,6 +16,36 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 No version has been tagged yet. The first tagged release will be v1.0.0. The headings
 below mark completed stages of the [roadmap](ROADMAP.md).
 
+### Review of stages v0.1.0 to v0.5.0
+
+#### Changed
+
+- Developer guidance: all 282 entries checked against the requirement text, and the MCP
+  chapter against MCP specification revision 2026-07-28. 75 entries corrected
+- Applicability questionnaire: ten questions instead of eight. The level hint now
+  follows the typical use AISVS gives for each level and can suggest Level 2 or 3.
+  C9 is suggested for review when MCP is used
+- Architecture profiles: more risks and focus sections, taken from public OWASP and MCP
+  sources
+
+#### Added
+
+- Review status for each guidance chapter (`review` in the chapter file). All chapters
+  are marked Draft until a named practitioner reviews them
+- "How we read the requirement" note (`interpretation`) on 49 entries whose requirement
+  wording is open to more than one reading
+- Requirements that apply to every AI application are named next to a chapter that may
+  not apply as a whole (`check_anyway` in the questionnaire)
+- "Further reading" links on each architecture profile (`references`)
+- Statement of what AISVS itself says about scope, levels and scoring
+
+#### Verified
+
+- Workbook formulas recalculated in LibreOffice Calc: same results, no errors
+- Mermaid diagrams rendered with the Mermaid command line tool
+- Starter kit CircleCI steps run in the CircleCI Python image, installing from GitHub
+- Starter kit GitHub Actions workflow checked with `actionlint`
+
 ### Stage v0.5.0: Security as code
 
 #### Added

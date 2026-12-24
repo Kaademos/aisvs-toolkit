@@ -10,15 +10,17 @@ standard:
   id: OWASP-AISVS
   version: "1.01"
 chapter: C5
+review:
+  status: draft
 
 requirements:
   C5.1.1:
     build: >-
       Ask for a fresh, stronger proof of identity at the moment someone performs a
-      high-risk AI operation. These include deploying a model, exporting weights,
-      reading training data and changing production configuration. A recent
-      multi-factor check is a common form. An existing session alone should not be
-      enough.
+      high-risk AI operation: deploying a model, exporting weights, reading training
+      data or changing production configuration. A recent multi-factor check is a
+      common form. An existing session alone should not be enough. For automated
+      pipelines, have a named person approve with step-up before the step runs.
     why: >-
       A stolen session or token should not be enough to replace a model or copy its
       weights.
@@ -26,12 +28,16 @@ requirements:
       People or services can perform these operations through consoles, APIs or
       pipelines.
     test: >-
-      With a normal signed-in session, attempt each high-risk operation. Each one
-      should prompt for step-up authentication and fail without it.
+      With a normal signed-in session, attempt each high-risk operation. Each should
+      demand step-up authentication and fail without it. Trigger a pipeline
+      deployment without the approval. It should not run.
     evidence:
       - List of operations classed as high risk
       - Access policy requiring step-up authentication
       - Audit log showing the step-up for a recent operation
+    interpretation: >-
+      Step-up authentication is defined for people signing in. Applying it to
+      automated pipelines through a named person's approval is our reading.
 
   C5.1.2:
     build: >-
@@ -45,8 +51,10 @@ requirements:
       Agents call services across organisational or system boundaries, or several
       agent systems work together.
     test: >-
-      Present an expired token, a token for another audience and a token without the
-      needed scope. Each call should be refused. Check the configured token lifetime.
+      Present an expired token, a token with an altered payload or signature, a
+      token for another audience and a token without the needed scope. Each call
+      should be refused. Check that the configured token lifetime matches your
+      stated limit.
     evidence:
       - Token issuance settings showing lifetime and scopes
       - Token validation code in receiving services
@@ -107,6 +115,10 @@ requirements:
       - Design record showing sensitive data is served through retrieval
       - Scan of fine-tuning data for sensitive content
       - Result of the retrieval-off test
+    interpretation: >-
+      Read literally, the requirement tells you to use retrieval for sensitive data.
+      We read the aim as keeping sensitive data out of training and fine-tuning
+      sets, so that it is not stored permanently in a model.
 
   C5.2.4:
     build: >-
@@ -150,21 +162,29 @@ requirements:
 
   C5.2.6:
     build: >-
-      Give no one permanent privileged access to model weights, training pipelines
-      or production AI configuration. Grant it on request for a specific task, with
-      a maximum session length, and remove it automatically when the time is up.
+      Grant privileged access to model weights, training pipelines and production AI
+      configuration only on request, for a specific task. Set a maximum session
+      length and remove the access automatically when it ends. Aim for no permanent
+      privileged access at all. Where a standing grant remains, record it and the
+      reason.
     why: >-
       Standing privileged access is what attackers look for. Short grants shrink the
       window in which a stolen account is useful.
     applies_when: >-
       People or services sometimes need privileged access to these resources.
     test: >-
-      List who holds privileged access now and check each grant has an expiry.
-      Request access in a test, wait past the limit and confirm it stops working.
+      Request privileged access in a test, wait past the maximum session length and
+      confirm it stops working without manual action. List who holds privileged
+      access now. Each grant should have an expiry or be a recorded standing
+      exception.
     evidence:
       - Just-in-time access policy with maximum durations
       - Access grant log with requests, approvals and expiry times
       - Current list of standing privileged roles
+    interpretation: >-
+      The requirement makes just-in-time access mandatory and only encourages having
+      no standing privilege. We keep the two apart: time-limited access is required,
+      and remaining standing grants are recorded exceptions.
 
   C5.2.7:
     build: >-
@@ -221,8 +241,9 @@ requirements:
       or inference.
     test: >-
       Review how workloads are placed and confirm two tenants never share an
-      unpartitioned device. Run a leftover-memory or timing test between two test
-      tenants and confirm nothing leaks.
+      unpartitioned device. As one test tenant, run a job that fills processor and
+      accelerator memory with a known pattern. As a second tenant on the same
+      hardware, read uninitialised memory. The pattern should not be found.
     evidence:
       - Compute allocation or partitioning configuration per tenant
       - Scheduler rules that prevent sharing

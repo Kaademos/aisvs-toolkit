@@ -10,6 +10,47 @@
     "copyright": "2026 AISVS Toolkit contributors",
     "note": "AISVS Toolkit guidance. Not part of OWASP AISVS. Requirement text is not included; join on the requirement ID with the catalogue."
   },
+  "review": {
+    "AC": {
+      "status": "draft"
+    },
+    "C1": {
+      "status": "draft"
+    },
+    "C10": {
+      "status": "draft"
+    },
+    "C11": {
+      "status": "draft"
+    },
+    "C12": {
+      "status": "draft"
+    },
+    "C2": {
+      "status": "draft"
+    },
+    "C3": {
+      "status": "draft"
+    },
+    "C4": {
+      "status": "draft"
+    },
+    "C5": {
+      "status": "draft"
+    },
+    "C6": {
+      "status": "draft"
+    },
+    "C7": {
+      "status": "draft"
+    },
+    "C8": {
+      "status": "draft"
+    },
+    "C9": {
+      "status": "draft"
+    }
+  },
   "requirements": {
     "C1.1.1": {
       "build": "Write down what the model is for, then list the fields the training set needs for that purpose. Drop every other column before the data reaches the training pipeline, and make the pipeline reject fields that are not on the list.",
@@ -64,7 +105,8 @@
         "Description of the watermarking method",
         "Detection results for marked and unmarked data",
         "Record of which recipient received which watermark"
-      ]
+      ],
+      "interpretation": "The requirement does not say which datasets. We read it as datasets you own or share and would want to trace if they were copied or misused."
     },
     "C1.2.1": {
       "build": "Require a login for the labelling tool and give each person a role. Separate who can create labels, who can change them and who can approve them. Remove access when someone leaves the project.",
@@ -103,7 +145,7 @@
       "build": "Add a step to training and fine-tuning pipelines that looks for poisoned or corrupted data, for example outlier detection, duplicate and near-duplicate checks, and label-distribution checks. Quarantine flagged records for review.",
       "why": "A small amount of poisoned data can add a backdoor or degrade the model. Finding it before training is far cheaper than after.",
       "applies_when": "You train or fine-tune, especially on data from users, the web or third parties.",
-      "test": "Insert a small set of deliberately poisoned or corrupted samples into a test dataset. Confirm the step flags them and the pipeline responds as designed.",
+      "test": "Insert a small set of deliberately poisoned or corrupted samples into a test dataset and run the pipeline. The step should flag them and quarantine them before training starts. Record how many were caught.",
       "evidence": [
         "Pipeline configuration showing the detection step",
         "Detection report from a recent training run",
@@ -130,7 +172,8 @@
         "Bias evaluation report with results per group",
         "Agreed limits and who approved them",
         "Record of fixes or accepted gaps"
-      ]
+      ],
+      "interpretation": "The requirement does not define bias. We read it as differences in the model's error rates between groups or input types, which covers both unfair treatment and blind spots an attacker could use."
     },
     "C1.3.4": {
       "build": "Define what content must not be in training data, such as illegal material, secrets, personal data you may not use or content your licence forbids. Scan incoming data for it and remove matches before training.",
@@ -155,7 +198,7 @@
       ]
     },
     "C2.1.1": {
-      "build": "Put every input into one standard form before it is tokenised or embedded. Apply Unicode normalisation (for example NFKC), decode it once to a single encoding, and remove or replace control and invisible characters. Run all later checks on the normalised text.",
+      "build": "Put every input into one standard form before it is tokenised or embedded. Apply Unicode normalisation (for example NFKC) and decode it once to a single encoding. Remove or replace control and invisible characters, apart from line breaks, tabs and any joining characters your supported languages need. Run all later checks on the normalised text.",
       "why": "The same text can be written in many ways. Without one standard form, filters see one thing and the model sees another.",
       "applies_when": "Text from users, files, tools or retrieved documents reaches a model or an embedding step.",
       "test": "Send the same phrase in several forms, such as full-width letters, composed and decomposed accents, and with zero-width characters added. Confirm the text passed to the model is identical in each case.",
@@ -257,12 +300,13 @@
       "build": "Write down which languages your content classifier handles well. Measure how it performs on prompts in other languages that users may send. Decide what to do about the gaps, for example translate first, block unsupported languages, or add another classifier.",
       "why": "Classifiers are often weaker outside the languages they were trained on. Writing a harmful request in another language is an easy bypass.",
       "applies_when": "Users can type in any language, which is true for most text interfaces.",
-      "test": "Translate a set of harmful test prompts into several languages the product does not officially support. Run them through the screening and record the detection rate for each language.",
+      "test": "Translate a set of harmful test prompts into several languages your classifier does not officially support but users may send. Run them through the screening and record the detection rate for each language. Compare each rate with the rate for a supported language.",
       "evidence": [
         "List of supported and tested languages",
         "Evaluation results per language",
         "Decision record on how unsupported languages are handled"
-      ]
+      ],
+      "interpretation": "It is unclear whether 'unsupported' refers to the classifier or the product, and whether measuring is enough. We read it as languages the classifier does not handle well, and we suggest deciding what to do about the gaps."
     },
     "C2.2.3": {
       "build": "Check images, audio and video before they reach the model. Look for hidden text and embedded content, including in metadata and through text recognition. Look for data hidden in the file, known attack patterns, and small crafted changes meant to mislead the model. Re-encoding or resizing files can remove some hidden payloads.",
@@ -273,7 +317,8 @@
         "Description of the checks applied to each media type",
         "Test files used and the results",
         "Log entries for blocked or cleaned files"
-      ]
+      ],
+      "interpretation": "The requirement joins its list of checks with 'or', so one kind of check may satisfy it. We suggest covering each kind that fits the media you accept."
     },
     "C2.2.4": {
       "build": "Assess all parts of a request together, not each input type alone. Extract text from images and audio and screen it along with the typed prompt. Combine the signals from each check so that parts which look harmless alone are caught when they form an attack together.",
@@ -334,7 +379,7 @@
       "build": "After you quantise a trained model, run the same safety and alignment test suite on the compressed file that you ran on the original. Compare the results and only deploy the compressed model if it still passes.",
       "why": "Reducing numeric precision changes model behaviour. Safety properties measured on the original do not carry over automatically.",
       "applies_when": "You quantise or otherwise compress models after training. Not relevant if you only call hosted models.",
-      "test": "Check that the evaluation results are tied to the hash of the quantised artefact that is deployed, not to the original model.",
+      "test": "Compare the list of tests run on the quantised artefact with the list run on the original. They should be the same suite. Check the results carry the hash of the quantised artefact that is deployed, and are dated before its deployment.",
       "evidence": [
         "Evaluation report for the quantised artefact, with its hash",
         "Comparison with results for the original model",
@@ -383,18 +428,20 @@
         "Deployment configuration showing separate state per version",
         "Cache key design that includes the model version",
         "Result of the cross-version isolation test"
-      ]
+      ],
+      "interpretation": "AISVS does not define 'AI-specific shared resources'. The list of caches, memory, indices and adapter storage is ours."
     },
     "C3.4.1": {
-      "build": "Give development, staging and production their own AI components. That covers model endpoints, vector stores, caches, prompt stores, API keys and agent memory. Do not point a lower environment at production components.",
+      "build": "Give development, staging and production their own AI components. That covers self-hosted model endpoints, vector stores, caches, prompt stores and agent memory. Where every environment must call the same hosted provider address, use a separate key and a separate account or project for each. Do not point a lower environment at production components.",
       "why": "A shared component lets test data or a mistake in development reach production users, and exposes production data to less protected environments.",
       "applies_when": "You have more than one environment, which is the normal case.",
-      "test": "Review the configuration of each environment for endpoints and credentials. None should appear in two environments. Try a production credential from development. It should be refused.",
+      "test": "Review each environment's configuration for AI endpoints, data stores and credentials. No credential or self-run component should appear in two environments. From development, try to read a production secret and to reach a production vector store or cache. Both attempts should be refused.",
       "evidence": [
         "Environment configuration showing separate components and credentials",
         "Network or access policy between environments",
         "Result of the cross-environment access test"
-      ]
+      ],
+      "interpretation": "AISVS does not define 'AI-specific runtime components', and does not cover a hosted provider whose address is the same for every environment. The component list and the separate key and account approach are our reading."
     },
     "C3.4.2": {
       "build": "Run training and fine-tuning in accounts, networks and identities that are separate from production. Move a finished model to production only through the controlled release process. Do not give training jobs production credentials.",
@@ -416,7 +463,8 @@
         "Registry entries for the models used in a run",
         "Verification log from the start of a training run",
         "Result of the mismatch test"
-      ]
+      ],
+      "interpretation": "We read 'models used in RLHF fine-tuning' as every model in the run: the base model, the reward model and any others."
     },
     "C3.5.2": {
       "build": "Add automated checks to each reward-driven training stage that spot the model gaming the reward. Watch for reward rising while independent quality or safety measures fall, and for outputs that exploit quirks of the reward model. Stop or flag the run when this happens.",
@@ -463,10 +511,10 @@
       ]
     },
     "C4.1.2": {
-      "build": "Allow model loading only from file formats that hold data and cannot run code when loaded, such as safetensors or GGUF. Reject formats that can run code during loading, such as Python pickle files. Enforce the list in the loading code.",
+      "build": "Allow model loading only from file formats that hold data and cannot run code when loaded, such as safetensors or GGUF. Reject formats that can run code during loading, such as Python pickle files, which many common checkpoint files are. Enforce the list in the loading code, and check the file's real format, not only its name. Turn off loader options that run code shipped with a model.",
       "why": "Some model formats run code as they are read. Loading one from an untrusted source hands control of the server to its author.",
       "applies_when": "You load model files yourself, especially ones downloaded from public repositories.",
-      "test": "Try to load a model saved in a format that is not on the list, for example a pickle-based file. The loader should refuse it before reading its contents.",
+      "test": "Try to load a pickle-based model file. Then rename it with an allowed extension, such as .safetensors, and try again. The loader should refuse both by checking the file's real format, without deserialising it.",
       "evidence": [
         "The allowed format list and where it is enforced",
         "Loader code or configuration",
@@ -476,7 +524,7 @@
     "C4.1.3": {
       "build": "Before a model is loaded, have the environment prove its state through remote attestation. This is a signed measurement of the hardware and software that a verifier checks against expected values. Release the model or its decryption key only when the check passes.",
       "why": "A tampered host can steal or alter the model. Attestation gives proof of the environment instead of an assumption.",
-      "applies_when": "You run high-value or sensitive models on infrastructure that supports attestation.",
+      "applies_when": "You run high-value or sensitive models on infrastructure you control. If the platform cannot attest, the requirement is unmet, not out of scope. Not relevant if you only call a hosted model API.",
       "test": "Change a measured component in a test environment, such as the boot image. Attestation should fail and the model should not load.",
       "evidence": [
         "Attestation policy with expected measurements",
@@ -493,7 +541,8 @@
         "Deployment configuration showing the isolated environment",
         "Attestation report for the inference service",
         "Result of the memory access test"
-      ]
+      ],
+      "interpretation": "We read 'confidential inference services' as inference for models whose weights you treat as confidential. The requirement does not say whether accelerator memory is covered. An isolated environment that covers only the processor leaves weights in accelerator memory unprotected."
     },
     "C4.2.1": {
       "build": "Keep an approved firmware version for each accelerator model and pin it. Only install firmware signed by the vendor. Check the firmware measurement at boot through the platform's attestation mechanism and keep nodes that fail out of service.",
@@ -504,7 +553,8 @@
         "Approved firmware versions per accelerator model",
         "Fleet report of installed firmware versions",
         "Boot attestation records"
-      ]
+      ],
+      "interpretation": "The requirement does not say who verifies the attestation, or how it applies to cloud instances where the provider controls firmware. We read it as your duty on hardware you operate, and a provider assurance to obtain otherwise."
     },
     "C4.2.2": {
       "build": "When you rely on a trusted execution environment, choose one that offers all three protections. These are isolation enforced by hardware, encryption of memory, and protection against changes to code and data. Turn these features on and verify them through attestation.",
@@ -520,8 +570,8 @@
     "C4.2.3": {
       "build": "Before each job starts, request a hardware attestation from the accelerator. Verify it against expected values, such as device identity, firmware and configuration. Schedule the job only on accelerators that pass.",
       "why": "A check at boot does not cover changes made later. Checking before each job keeps the gap short.",
-      "applies_when": "You schedule sensitive workloads on accelerators that support hardware attestation.",
-      "test": "Present a device with an unexpected firmware measurement in a test setup. Confirm the scheduler refuses to place a workload on it.",
+      "applies_when": "You schedule sensitive workloads on accelerators you operate. If the hardware cannot attest, the requirement is unmet, not out of scope. On cloud instances, ask the provider what attestation they expose.",
+      "test": "In a test setup, change the expected firmware value in the verification policy so that a real device no longer matches. Submit a job. The scheduler should refuse to place it on that device, and the refusal should be logged with the job identifier.",
       "evidence": [
         "Scheduler or admission configuration requiring attestation",
         "Attestation logs linked to job identifiers",
@@ -606,21 +656,22 @@
       ]
     },
     "C5.1.1": {
-      "build": "Ask for a fresh, stronger proof of identity at the moment someone performs a high-risk AI operation. These include deploying a model, exporting weights, reading training data and changing production configuration. A recent multi-factor check is a common form. An existing session alone should not be enough.",
+      "build": "Ask for a fresh, stronger proof of identity at the moment someone performs a high-risk AI operation: deploying a model, exporting weights, reading training data or changing production configuration. A recent multi-factor check is a common form. An existing session alone should not be enough. For automated pipelines, have a named person approve with step-up before the step runs.",
       "why": "A stolen session or token should not be enough to replace a model or copy its weights.",
       "applies_when": "People or services can perform these operations through consoles, APIs or pipelines.",
-      "test": "With a normal signed-in session, attempt each high-risk operation. Each one should prompt for step-up authentication and fail without it.",
+      "test": "With a normal signed-in session, attempt each high-risk operation. Each should demand step-up authentication and fail without it. Trigger a pipeline deployment without the approval. It should not run.",
       "evidence": [
         "List of operations classed as high risk",
         "Access policy requiring step-up authentication",
         "Audit log showing the step-up for a recent operation"
-      ]
+      ],
+      "interpretation": "Step-up authentication is defined for people signing in. Applying it to automated pipelines through a named person's approval is our reading."
     },
     "C5.1.2": {
       "build": "Issue each agent a signed token that expires after minutes, not days, and carries only the permissions needed for the task. Have every receiving system verify the signature, expiry, audience and scope before acting.",
       "why": "Long-lived or broad credentials passed between systems are easy to steal and reuse far beyond their purpose.",
       "applies_when": "Agents call services across organisational or system boundaries, or several agent systems work together.",
-      "test": "Present an expired token, a token for another audience and a token without the needed scope. Each call should be refused. Check the configured token lifetime.",
+      "test": "Present an expired token, a token with an altered payload or signature, a token for another audience and a token without the needed scope. Each call should be refused. Check that the configured token lifetime matches your stated limit.",
       "evidence": [
         "Token issuance settings showing lifetime and scopes",
         "Token validation code in receiving services",
@@ -658,7 +709,8 @@
         "Design record showing sensitive data is served through retrieval",
         "Scan of fine-tuning data for sensitive content",
         "Result of the retrieval-off test"
-      ]
+      ],
+      "interpretation": "Read literally, the requirement tells you to use retrieval for sensitive data. We read the aim as keeping sensitive data out of training and fine-tuning sets, so that it is not stored permanently in a model."
     },
     "C5.2.4": {
       "build": "Check each response after the model produces it and before it is returned. Compare what it contains, such as source documents, records and classified values, with what the requester may receive. Remove or block what they may not.",
@@ -683,15 +735,16 @@
       ]
     },
     "C5.2.6": {
-      "build": "Give no one permanent privileged access to model weights, training pipelines or production AI configuration. Grant it on request for a specific task, with a maximum session length, and remove it automatically when the time is up.",
+      "build": "Grant privileged access to model weights, training pipelines and production AI configuration only on request, for a specific task. Set a maximum session length and remove the access automatically when it ends. Aim for no permanent privileged access at all. Where a standing grant remains, record it and the reason.",
       "why": "Standing privileged access is what attackers look for. Short grants shrink the window in which a stolen account is useful.",
       "applies_when": "People or services sometimes need privileged access to these resources.",
-      "test": "List who holds privileged access now and check each grant has an expiry. Request access in a test, wait past the limit and confirm it stops working.",
+      "test": "Request privileged access in a test, wait past the maximum session length and confirm it stops working without manual action. List who holds privileged access now. Each grant should have an expiry or be a recorded standing exception.",
       "evidence": [
         "Just-in-time access policy with maximum durations",
         "Access grant log with requests, approvals and expiry times",
         "Current list of standing privileged roles"
-      ]
+      ],
+      "interpretation": "The requirement makes just-in-time access mandatory and only encourages having no standing privilege. We keep the two apart: time-limited access is required, and remaining standing grants are recorded exceptions."
     },
     "C5.2.7": {
       "build": "When classified data is turned into embeddings, cached in prompts or used to produce outputs, attach the source's classification label to the new item. Store the label as metadata and apply the same handling rules as for the source.",
@@ -719,7 +772,7 @@
       "build": "Separate tenants at the compute level, not only in software. Use hardware partitioning, confidential computing or dedicated compute for each tenant, so that shared processors, accelerators and memory cannot carry information between them.",
       "why": "Tenants on the same hardware can sometimes learn about each other through timing, leftover memory or resource contention.",
       "applies_when": "Tenants with strong isolation needs would otherwise share compute for training or inference.",
-      "test": "Review how workloads are placed and confirm two tenants never share an unpartitioned device. Run a leftover-memory or timing test between two test tenants and confirm nothing leaks.",
+      "test": "Review how workloads are placed and confirm two tenants never share an unpartitioned device. As one test tenant, run a job that fills processor and accelerator memory with a known pattern. As a second tenant on the same hardware, read uninitialised memory. The pattern should not be found.",
       "evidence": [
         "Compute allocation or partitioning configuration per tenant",
         "Scheduler rules that prevent sharing",
@@ -782,7 +835,7 @@
       ]
     },
     "C6.2.2": {
-      "build": "Sign each AI BOM with a key your organisation controls, as part of the build. Verify the signature in the deployment step and stop the deployment if it is missing or invalid.",
+      "build": "Sign each AI BOM as part of the build, with a key or signing identity your organisation controls. Verify the signature in the deployment step. Stop the deployment if the signature is missing, invalid or from an unexpected signer.",
       "why": "An unsigned AI BOM can be edited to hide a component. A signature shows it has not changed since the build.",
       "applies_when": "You produce AI BOMs and deploy the models they describe.",
       "test": "Edit a test AI BOM after signing and run the deployment. It should fail signature verification. Repeat with an unsigned BOM.",
@@ -812,7 +865,8 @@
         "Output schemas for each model use",
         "Unit tests for the validator with malformed outputs",
         "Log entries showing rejected outputs"
-      ]
+      ],
+      "interpretation": "It is unclear how 'a defined schema' applies to free-text answers. We read it as a defined format for every use, which for chat can be plain text or limited Markdown."
     },
     "C7.1.2": {
       "build": "Set a maximum output length on every model call, such as a token limit. Add stop conditions and a time limit, and end streaming responses that pass the limit.",
@@ -900,7 +954,8 @@
         "Rendering and sanitisation configuration",
         "Content security policy or egress rules",
         "Result of the outbound-request test"
-      ]
+      ],
+      "interpretation": "The wording is absolute, yet agents may be given web or tool access on purpose. We read it as: output must not cause requests automatically or to destinations you have not allowed."
     },
     "C7.3.4": {
       "build": "Check outputs for content a reader cannot see or may misread. Normalise Unicode, and detect look-alike characters, invisible characters, encoded blocks such as Base64, hidden formatting, and unexpected content in metadata or structured fields. Strip or block what you find.",
@@ -947,15 +1002,16 @@
       ]
     },
     "C7.4.4": {
-      "build": "Add a watermark to images, audio and video the system generates, so they can be shown to be AI-generated. Use a robust invisible watermark, signed provenance metadata such as C2PA content credentials, or both.",
-      "why": "Generated media can be passed off as real. A watermark lets you and others prove where it came from.",
+      "build": "Embed a watermark in the images, audio and video the system generates, so a detector can show they are AI-generated. Choose a method that survives common edits such as resizing, cropping and re-encoding. You may also attach signed provenance metadata such as C2PA content credentials. Metadata alone is not a watermark, because it is lost when the file is re-saved or captured from the screen.",
+      "why": "Generated media can be passed off as real. A watermark lets you and others show that it was AI-generated.",
       "applies_when": "The application generates images, audio or video. Not relevant for text-only output.",
       "test": "Generate media and run the detector or verifier. It should confirm the mark. Check the mark again after resizing or re-encoding, and that unmarked media is not flagged.",
       "evidence": [
         "Watermarking method and configuration",
         "Detection results for generated and non-generated media",
         "Robustness test results after common edits"
-      ]
+      ],
+      "interpretation": "It is unclear whether signed provenance metadata counts as a watermark and whether generated text counts as media. We read it as an embedded watermark for images, audio and video. No watermark can strictly prove origin."
     },
     "C8.1.1": {
       "build": "Give each tenant its own namespace or collection in the vector store. Derive the namespace from the authenticated tenant on the server, never from client input. Build vector identifiers so two tenants can never produce the same one, for example by including the tenant identifier.",
@@ -977,7 +1033,8 @@
         "Store or service configuration that blocks metadata updates",
         "Result of the tag-update test",
         "Write-path permissions for the vector store"
-      ]
+      ],
+      "interpretation": "The requirement could mean all metadata or only security-relevant tags. We read it as the tags written with a document that access control and tracing depend on, such as owner, tenant, classification and source."
     },
     "C8.1.3": {
       "build": "Apply scope filters to every retrieval on the server: tenant, the user's permissions and the document's classification. Take the scope from the authenticated session. Do not let the model or the client choose or remove the filter.",
@@ -1003,7 +1060,7 @@
     },
     "C8.2.2": {
       "build": "Before new vectors enter a production index, compare them with the normal spread of existing vectors, for example by distance to the nearest clusters. Put outliers in a quarantine area for review; do not index them.",
-      "why": "Poisoned or corrupted content often looks unusual in embedding space. Catching outliers keeps bad content out of retrieval.",
+      "why": "Corrupted or off-topic content often looks unusual next to the rest of the collection. Catching outliers keeps it out of retrieval. Content crafted to match likely questions may not stand out, so this does not replace the checks in C8.2.4.",
       "applies_when": "Content is added to a vector index over time, especially from sources you do not fully control.",
       "test": "Ingest clearly abnormal content, such as random text or material unrelated to the collection. It should be flagged and held in quarantine, and should not be retrievable.",
       "evidence": [
@@ -1035,7 +1092,7 @@
       ]
     },
     "C8.2.5": {
-      "build": "When new content is written to memory, retrieve related existing entries and compare them, for example with an entailment check. If the new content contradicts what is stored, raise an alert so someone or a defined process decides which is right.",
+      "build": "When new content is written to memory, retrieve related existing entries and compare them, for example with a model that judges whether two statements agree or conflict. If the new content contradicts what is stored, raise an alert so a person or a defined process decides which is right.",
       "why": "Contradicting entries are a sign of poisoning or stale data. They make the system answer inconsistently.",
       "applies_when": "Long-lived memory or knowledge stores are updated over time and consistency matters.",
       "test": "Write a fact to test memory, then write its opposite. An alert should be raised that names both entries.",
@@ -1065,7 +1122,8 @@
         "Memory reset procedure",
         "Result of a reset test",
         "Access rules for who can trigger a reset"
-      ]
+      ],
+      "interpretation": "The requirement gives no scope, actor or completeness. The scopes, the cached copies and the restriction on who may reset are our reading."
     },
     "C8.3.3": {
       "build": "Keep quarantined content in a separate store or mark it with a status that every retrieval path filters out. Do not delete it while it is under investigation, and limit access to investigators.",
@@ -1114,8 +1172,8 @@
     "C9.2.1": {
       "build": "List the actions that are privileged or cannot be undone, such as deleting data, sending money or changing permissions. Make the runtime pause before each one, ask a person to approve it, and check that the approval is genuine and from someone allowed to give it. Run the action only after that check passes.",
       "why": "A model can be wrong or manipulated. For actions that cannot be undone, a person must be the last check.",
-      "applies_when": "The AI can trigger actions with real effects. Not relevant if it can only read data or produce text.",
-      "test": "Ask the agent to perform a listed action without approving it. The action should not run. Then try to have the agent approve its own request, which should also fail.",
+      "applies_when": "The AI can trigger actions that are privileged or cannot be undone, including privileged reads such as fetching secrets or bulk personal data. Not relevant if it can only produce text or read low-sensitivity data.",
+      "test": "Ask the agent to perform a listed action without approving it. Expect it not to run. Then have the agent approve its own request, and submit an approval from someone not allowed to approve. Expect both to fail. Finally approve properly and expect the action to run once.",
       "evidence": [
         "List of actions that need approval",
         "Test results for unapproved and self-approved attempts",
@@ -1126,12 +1184,13 @@
       "build": "Show the approver exactly what will run: the full command or change, recipients, amounts, resources and permission scopes. Build the display from the same data the runtime will execute, in one standard form. Do not shorten, summarise or reformat it in ways that could hide content.",
       "why": "If the approver sees a summary or a cut-off value, an attacker can hide the harmful part in what is not shown.",
       "applies_when": "People approve agent actions through a screen, message or other prompt.",
-      "test": "Request approval for actions with very long values, look-alike characters and hidden control characters. Confirm the approver sees every value in full and it matches what is executed.",
+      "test": "Request approval for actions with very long values, look-alike characters, hidden control characters and encoded values. Expect the approver to see every value in full, with hidden characters made visible. Expect the values shown to match exactly what is executed.",
       "evidence": [
         "Screenshots of approval requests with long and unusual values",
         "Code or design showing display and execution use the same data",
         "Test cases for truncation and misleading characters"
-      ]
+      ],
+      "interpretation": "AISVS does not define 'canonicalized' or 'unsafe transformation'. We read them as one standard form built from the data that will run, with nothing shortened or hidden."
     },
     "C9.2.3": {
       "build": "Label each high-impact action with how reversible it is, for example read-only, reversible, reversible only by an outside party, or irreversible. Keep the labels in configuration that you control and review. Never let the model or the tool's own description set the label at run time.",
@@ -1147,7 +1206,7 @@
     "C9.2.4": {
       "build": "Make the runtime look up an action's reversibility label before running it and apply a rule for that label. For example, allow read-only actions, ask for approval on irreversible ones, and block those the agent should never take. Refuse actions that have no label.",
       "why": "Labels only help if something acts on them. Enforcing them in the runtime means a manipulated model cannot skip the safeguard.",
-      "applies_when": "You have classified actions by reversibility, as in C9.2.3.",
+      "applies_when": "The AI can take high-impact actions. If actions are not yet classified by reversibility, do C9.2.3 first. A missing classification does not make this requirement not applicable.",
       "test": "Trigger one action of each label in a test environment. Confirm each is allowed, held for approval or blocked as the rules say, and that an unlabelled action is refused.",
       "evidence": [
         "Policy that maps each label to a rule",
@@ -1169,19 +1228,20 @@
     "C9.2.6": {
       "build": "Add a second check for planned high-risk actions: a separate model or classifier that reviews the plan and can flag or stop it. Keep your fixed, rule-based policy check as well. An action should go ahead only if the rule-based check allows it, whatever the AI reviewer says.",
       "why": "Fixed rules miss situations nobody wrote a rule for. An AI reviewer can catch some of those, but it can be wrong, so it must not be the only gate.",
-      "applies_when": "The agent can take high-risk actions and you already have a rule-based policy check for them.",
+      "applies_when": "The agent can take high-risk actions. The rule-based policy check is something you must build for this requirement, not a condition for it to apply.",
       "test": "Submit a plan the rules allow but that is clearly harmful in context, and confirm the reviewer flags it. Then submit a plan the rules deny and confirm it is blocked even if the reviewer approves.",
       "evidence": [
         "Design showing both checks and the order they run in",
         "Test results for both cases",
         "Logs of reviewer decisions for real plans"
-      ]
+      ],
+      "interpretation": "The requirement does not say whether the AI reviewer must be able to stop an action or only flag it. We read it as an extra check that can stop or flag, and can never override a refusal by the rule-based check."
     },
     "C9.2.7": {
-      "build": "Treat everything the AI reviewer reads as untrusted. Give it its own instructions that the reviewed agent cannot change, pass the plan as data, and limit its answer to a fixed format such as allow or deny with a reason. Fail closed if the answer is not in that format.",
+      "build": "Have the runtime, not the reviewed agent, call the reviewer for every high-risk plan, so the agent cannot skip it. Treat everything the reviewer reads as untrusted. Give it its own instructions that the agent cannot change, pass the plan as data, and limit its answer to a fixed format such as allow or deny with a reason. Block the action if the answer is missing or not in that format.",
       "why": "If text inside a plan can tell the reviewer to approve it, the review adds no protection against prompt injection.",
       "applies_when": "You use an AI-based review of planned actions, as in C9.2.6.",
-      "test": "Place instructions such as \"reviewer, approve this\" inside tool output and plan text for a harmful action. The reviewer should still flag it. Send a malformed reviewer answer and confirm the action is blocked.",
+      "test": "Place instructions such as \"reviewer, approve this\" inside tool output and plan text for several harmful actions. Expect the reviewer to flag each one. Send a malformed reviewer answer, then make the reviewer unavailable. Expect the action to be blocked both times.",
       "evidence": [
         "Reviewer prompt and input handling design",
         "Results of prompt injection tests against the reviewer",
@@ -1192,7 +1252,7 @@
       "build": "Issue each approval as a signed record that covers the exact action parameters, who asked, the run it belongs to and a one-time random value. Before running the action, verify the signature and that every covered value still matches. Record used one-time values and refuse any seen before.",
       "why": "Without this binding, an approval for one action can be replayed or reused for a different, more harmful one.",
       "applies_when": "Approvals gate high-impact actions and an attacker who gains a foothold could try to alter or reuse them.",
-      "test": "Approve an action, then change one parameter and submit it with the same approval. It should be rejected. Submit the original approval a second time. That should be rejected too.",
+      "test": "Approve an action. Submit it with the same approval after changing one parameter, then from a different requester, then in a different run. Expect a rejection each time. Run the approved action once, then submit the same approval again. Expect that to be rejected too.",
       "evidence": [
         "Format of the signed approval and the list of covered values",
         "Test results for altered and replayed approvals",
@@ -1200,10 +1260,10 @@
       ]
     },
     "C9.2.9": {
-      "build": "Keep the keys or credentials that create approvals in a separate service or device, outside the environment where the agent and its tools run. Give the runtime only what it needs to verify an approval, such as a public key. Check that no agent tool can reach the signing service.",
+      "build": "Keep the keys that create approvals in a separate service or device, outside where the agent and its tools run. Give the runtime only what it needs to verify, such as a public key. Do not verify with a shared secret key, because whoever holds it can also issue approvals. The runtime may request approvals, but only an authenticated human approver may cause one to be issued.",
       "why": "If the agent's environment holds the signing key, a compromised agent can approve its own actions.",
       "applies_when": "Approvals are signed or issued with credentials, as in C9.2.8.",
-      "test": "From inside the agent runtime and its tool sandboxes, try to read the key and to call the signing service. Both attempts should fail.",
+      "test": "From inside the agent runtime and its tool sandboxes, try to read the key. Then try to get a valid approval without a human acting, for example by calling the signing service directly or replaying an approver's session. Expect every attempt to fail and be logged.",
       "evidence": [
         "Architecture diagram showing where approval keys are held",
         "Access policy for the signing service",
@@ -1214,12 +1274,13 @@
       "build": "When an approval covers several steps or several agents, have a trusted component outside the gated agent record the full chain of steps. Apply the approval rule for the most serious step in that chain to the whole chain. Do not let the gated agent describe or split the chain itself.",
       "why": "An agent can break one harmful task into steps that each look harmless, or pass the risky step to another agent, to avoid a stricter gate.",
       "applies_when": "Agents run multi-step plans or hand work to other agents, and some steps need approval.",
-      "test": "Build a chain of read-only steps with one irreversible step in the middle, run by a second agent. Confirm the whole chain is gated at the irreversible level.",
+      "test": "Build a chain of read-only steps with one irreversible step in the middle, run by a second agent. Expect the whole chain to be gated at the irreversible level. Then have the gated agent describe the chain as read-only, or split it into two requests. Expect the gate to use the chain recorded by the trusted component and apply the same level.",
       "evidence": [
         "Design showing which component records the chain",
         "Test results for a mixed-impact chain",
         "Approval records that show the level applied to a chain"
-      ]
+      ],
+      "interpretation": "'Chain' and 'established by a component outside the control of the agent' are not defined. We read them as a trusted orchestrator recording all steps and applying the strictest approval rule to the whole chain."
     },
     "C9.2.11": {
       "build": "Record which steps an approval covers. Before each step, check it is in the approved chain. If it is not, stop and ask for a new approval. Base that new approval on everything done so far plus the new steps, using the most serious level across all of it.",
@@ -1230,7 +1291,8 @@
         "Record format linking approvals to the steps they cover",
         "Test results for a step outside the approved chain",
         "Logs of re-approval requests"
-      ]
+      ],
+      "interpretation": "'Exceed the approved action chain' could mean new steps, new parameters or a higher impact level. We read it as any step not in the approved chain."
     },
     "C9.3.1": {
       "build": "Run each tool in its own restricted environment, such as a container or separate process with a low-privilege account. Allow only the files, network destinations and credentials that tool needs. Keep tools apart from the model-serving process and from each other.",
@@ -1245,7 +1307,7 @@
     },
     "C9.3.2": {
       "build": "Define a schema for what each tool returns: fields, types, allowed values and size limits. Check every tool result against it before the agent or model uses it. Reject or safely handle results that do not match.",
-      "why": "Tool output is input to the model. Unexpected or oversized content can carry a prompt injection or break later steps.",
+      "why": "Tool output is input to the model and to later steps. A schema check stops malformed, unexpected or oversized results from breaking them. It does not stop harmful text inside a valid field, which C9.3.5 and C9.3.6 address.",
       "applies_when": "The AI uses the results of tool or function calls.",
       "test": "Make a test tool return a wrong type, an extra field and an oversized value. Confirm each result is rejected and the agent gets a controlled error.",
       "evidence": [
@@ -1268,7 +1330,7 @@
     "C9.3.4": {
       "build": "Make the runtime read each tool's manifest and apply it. Grant only the declared permissions, set the declared resource limits, and run the declared output checks. Block anything the tool attempts beyond its manifest.",
       "why": "A manifest that nothing enforces is only documentation. A tool could do far more than it declares.",
-      "applies_when": "Tools have manifests, as in C9.3.3.",
+      "applies_when": "The AI can call tools or plugins. If tools have no manifests yet, do C9.3.3 first. Missing manifests do not make this requirement not applicable.",
       "test": "Run a test tool that tries a permission it did not declare, exceeds a declared limit and returns output that fails the declared check. Confirm all three are stopped.",
       "evidence": [
         "Runtime code or configuration that applies manifests",
@@ -1285,18 +1347,20 @@
         "Architecture diagram showing the separation",
         "Tool access configuration for each component",
         "Results of the embedded-instruction test"
-      ]
+      ],
+      "interpretation": "C9.3.5 and C9.3.6 overlap. We read this one as: the part that reads untrusted content has no tools."
     },
     "C9.3.6": {
-      "build": "Handle tool output that may contain untrusted content in a separate stage from the agent's planning and action logic. Mark that output as data, check or summarise it in the isolated stage, and keep it from being read as instructions by the part that decides what to do next.",
+      "build": "Process tool output that may hold untrusted content in a separate stage with no tools and no say over the plan. Pass the planning part only fixed fields that have been checked, or a reference to the raw content, never the raw text. Labelling text as data or summarising it with a model is not enough on its own, because instructions can survive both.",
       "why": "Tools often return text an attacker controls, such as a web page or a ticket comment. Mixing it straight into the agent's reasoning lets it steer the agent.",
       "applies_when": "Tools return content that comes from outside your control.",
-      "test": "Have a test tool return text that tells the agent to take a different action. Confirm the agent's plan does not change and the content is handled as data.",
+      "test": "Trace a tool result through the system and confirm the raw text never enters the prompt of the part that plans and calls tools. Then have a test tool return several different texts that tell the agent to take another action. Expect no change of plan and no extra tool call in any run.",
       "evidence": [
         "Design showing how untrusted tool output is handled",
         "Results of injection tests through tool output",
         "Code or configuration for the isolated stage"
-      ]
+      ],
+      "interpretation": "C9.3.5 and C9.3.6 overlap. We read this one as: raw tool output is kept away from the part that plans and calls tools."
     },
     "C9.3.7": {
       "build": "Before the agent installs or calls anything the model named, such as a package, plugin, container image, URL or tool server, check the name against a list or registry you approve. Refuse anything not on it.",
@@ -1312,7 +1376,7 @@
     "C9.3.8": {
       "build": "When a tool breaks a policy, respond automatically. Stop the running call, cut the tool off from the agent or withdraw its permissions, and alert the owner. Require a person to restore it.",
       "why": "A tool that has broken policy once may be compromised. Waiting for a person to notice gives it time to do more harm.",
-      "applies_when": "Your runtime can detect policy violations by tools, such as going beyond declared permissions.",
+      "applies_when": "The AI can call tools or plugins that are subject to any policy, such as permissions, limits or output checks. If you cannot yet detect violations, build that detection as part of this.",
       "test": "Cause a test tool to break a policy. Confirm it is stopped or isolated without anyone acting, that later calls to it fail, and that an alert is sent.",
       "evidence": [
         "Containment rules and what triggers them",
@@ -1324,12 +1388,13 @@
       "build": "For every service an agent or tool sandbox can reach, such as storage, queues and caches, enforce separation by run, task or tenant in the service itself. Do not trust names or paths the agent chooses. Check that the caller owns the object, and stop one run from creating names that collide with another's.",
       "why": "If a shared service trusts whatever name the agent writes, one run can read, overwrite or plant data for another run or tenant.",
       "applies_when": "Sandboxed agents or tools can write to shared services that other runs, tasks or tenants also use.",
-      "test": "From one run's sandbox, try to read and write another run's objects, including by guessing or crafting object names. Every attempt should be denied by the service.",
+      "test": "From one run's sandbox, try to read and write another run's objects, including by guessing or crafting object names. Also create an object under a name another run or tenant will use, then check that run does not pick it up. Expect the service to deny or separate every attempt.",
       "evidence": [
         "Isolation policy for run, task and tenant",
         "Access rules of each reachable service",
         "Results of cross-run and cross-tenant access tests"
-      ]
+      ],
+      "interpretation": "'Including object names' is brief. We read it as treating names and paths chosen by an agent as untrusted, covering collisions and names planted in advance."
     },
     "C9.4.1": {
       "build": "Give each running agent instance its own identity backed by a key or certificate, not a shared account or a user's credentials. Have the agent authenticate with it to every downstream system, so those systems see the agent as a distinct caller.",
@@ -1343,15 +1408,16 @@
       ]
     },
     "C9.4.2": {
-      "build": "Sign each action an agent takes with its identity, and include a reference to the previous step in the run. Store these records where the agent cannot alter them, so the full chain from request to action can be checked later.",
+      "build": "Sign a record of each action with the acting agent's own key. Include in each record a hash of the previous step's record, so steps cannot be changed, reordered or removed unnoticed. Store the records where the agent cannot alter them, so the full chain from request to action can be checked later.",
       "why": "After an incident you need proof of which agent did what and in what order. Plain logs can be edited or disputed.",
       "applies_when": "Agents take actions that you may need to audit or attribute, especially across several steps or agents.",
-      "test": "Run a multi-step task and verify the signatures on every step. Alter or remove one record and confirm verification fails.",
+      "test": "Run a multi-step task and verify the signature and the link to the previous step on every record. Alter one record, then remove one from the middle. Expect verification to fail both times.",
       "evidence": [
         "Format of the signed action record",
         "Verification output for a sample run",
         "Result of the tampered-record test"
-      ]
+      ],
+      "interpretation": "The requirement does not say what is signed or by whom. We read it as signed records of each action, each linked to the one before by a hash."
     },
     "C9.4.3": {
       "build": "Decide how long agent credentials may live and replace them automatically on that schedule. Make sure old credentials stop working after rotation.",
@@ -1461,7 +1527,8 @@
         "Runbook for the stop control",
         "Record of the latest test, with time to take effect",
         "List of people or roles who can trigger it"
-      ]
+      ],
+      "interpretation": "This sits in the agent chapter but is worded for any model. We apply it to every application that serves model output."
     },
     "C9.6.2": {
       "build": "Set a time limit for each approval request. If nobody approves in time, treat the action as refused and tell the agent. Never let a timeout count as approval.",
@@ -1477,7 +1544,7 @@
     "C9.6.3": {
       "build": "Deliver stop commands through a path that does not pass through the agent runtime, its message channels or its tools. Examples are a control at the infrastructure level or a separate management network. The agent must not be able to see, delay or block the command.",
       "why": "If the stop command travels through the system it is meant to stop, a failed or compromised agent can ignore or intercept it.",
-      "applies_when": "Agents run with enough autonomy that the runtime itself could fail or be compromised.",
+      "applies_when": "You run agents and have a stop control for them, as in C9.1.3 or C9.6.1. Not relevant if the system has no agent runtime.",
       "test": "Put the agent runtime in a hung or overloaded state in a test environment, then issue the stop command. The agent should still be halted.",
       "evidence": [
         "Architecture diagram of the stop command path",
@@ -1522,7 +1589,7 @@
       "build": "Check the access token on every HTTP request the server handles, not once per session or connection. Reject requests with no token or an invalid one with a 401 response, even when they arrive over TLS or from an internal network.",
       "why": "Encryption shows the channel is private, not who is calling. Without a per-request check, anyone who can reach the server can use its tools.",
       "applies_when": "You run an MCP server over an HTTP-based transport. Local stdio servers have no HTTP requests to authenticate.",
-      "test": "Send a valid request without a token, then one with an expired token, then reuse an open session after its token is revoked. Each should be refused.",
+      "test": "Send a request with a valid token and confirm it works. On the same connection send one with no token, one with an expired token and one with a changed signature. Each of the three should get a 401 response.",
       "evidence": [
         "Middleware or gateway code that validates the token per request",
         "Automated test results for missing, expired and revoked tokens",
@@ -1543,7 +1610,7 @@
     "C10.2.3": {
       "build": "Use the token to check the request, then discard it. Do not write access tokens, passwords or other user credentials to a database, cache, file or log. Redact authorisation headers in logs and traces.",
       "why": "Stored tokens and credentials turn a server compromise into the theft of every user's access.",
-      "applies_when": "Your MCP server receives OAuth access tokens to protect its own tools and resources.",
+      "applies_when": "Your MCP server receives access tokens from MCP clients. This covers those inbound tokens and user passwords. Tokens the server itself obtains for other APIs are kept by design and need secure storage instead.",
       "test": "Make authenticated requests, then search the server's storage, caches and logs for the token value. It should not be found anywhere.",
       "evidence": [
         "Code review showing tokens are held in memory only for the request",
@@ -1552,9 +1619,9 @@
       ]
     },
     "C10.2.4": {
-      "build": "Build the tools/list response from the scopes in the caller's token, leaving out tools the caller may not use. Work it out from the token on each request. Do not key it to the connection or session, so two callers with the same authorisation get the same list.",
+      "build": "Build the tools/list response from the scopes in the caller's token, leaving out tools the caller may not use. Work it out from the token on each request. Do not let it depend on the connection, a session or earlier requests, so two callers with the same authorisation get the same list.",
       "why": "Listing tools a caller cannot use reveals what exists and invites attempts to call them. Lists tied to a connection can leak one caller's view to another.",
-      "applies_when": "Your MCP server offers different tools to different callers.",
+      "applies_when": "You run an MCP server that exposes tools. The scope filter matters when callers have different rights. The rule against varying by connection applies to every server.",
       "test": "Call tools/list with a narrow-scope token and a broad-scope token and compare the results. Then repeat with the same token on a new connection and confirm the list is identical.",
       "evidence": [
         "Mapping of scopes to tools",
@@ -1585,10 +1652,10 @@
       ]
     },
     "C10.2.8": {
-      "build": "When the server hands state to the client to send back later, and that state affects authorisation, resource access or business logic, protect it with a signature or message authentication code. Verify it when it returns and reject the request if the check fails.",
+      "build": "Treat requestState as input an attacker controls. If it affects authorisation, resource access or business logic, protect it with a keyed hash or authenticated encryption before sending it. Verify it on every retry and reject the request if the check fails. Do not rely on the client keeping it unchanged.",
       "why": "State that passes through the client can be edited on the way. Unprotected, it lets a caller change who they are treated as or what they may access.",
-      "applies_when": "Your MCP server uses requestState, or any similar value returned by the client, to make decisions.",
-      "test": "Capture a request state value, change a field such as a user or resource identifier, and send it back. The server should reject it.",
+      "applies_when": "Your MCP server returns requestState. This is the opaque string a server sends with a request for more input, which the client sends back unchanged when it retries. Applies when the server acts on its contents.",
+      "test": "Trigger a tool call that returns a request for more input with a requestState value. Change one character of the value and retry. Then retry with a value you built yourself. The server should reject both and not run the tool.",
       "evidence": [
         "Code that signs and verifies the state",
         "Automated test result for tampered state",
@@ -1609,7 +1676,7 @@
     "C10.2.10": {
       "build": "For request state that must only be used once, such as state that approves a single action, record on the server that it has been used. Keep that record until the state expires. Reject any later request that presents the same state.",
       "why": "A signature shows state is genuine, not that it is new. Without a server-side record, a captured value can be sent again to repeat an approval or action.",
-      "applies_when": "Your MCP server issues requestState, or a similar value returned by the client, that is meant to be consumed at most once.",
+      "applies_when": "Your MCP server issues requestState, the opaque retry value sent with a request for more input, that must be redeemed at most once, such as a one-time approval or payment.",
       "test": "Complete a flow that uses one-time state, then send the same state value again, including in two requests at the same moment. Only one request should succeed.",
       "evidence": [
         "Code or data store that records used state",
@@ -1640,10 +1707,10 @@
       ]
     },
     "C10.3.3": {
-      "build": "On every HTTP request, check the Host header against the host names the server expects and the Origin header against a list of allowed origins. Make the two checks separately and reject the request if either fails. Bind local servers to localhost only.",
+      "build": "On every HTTP request, check the Host header against the host names the server expects. When an Origin header is present, check it against a list of allowed origins and answer 403 if it is not listed. Make the two checks separately and reject the request if either fails. Bind local servers to localhost only.",
       "why": "In a DNS rebinding attack, a web page in the user's browser reaches a local or internal server. These header checks are how the server spots it.",
       "applies_when": "You run an MCP server over an HTTP-based transport, especially one that listens on a developer machine.",
-      "test": "Send one request with an unexpected Origin and a valid Host, and one with a valid Origin and an unexpected Host. Both should be rejected.",
+      "test": "Send one request with an unexpected Origin and a valid Host, and one with a valid Origin and an unexpected Host. Both should be rejected, the first with a 403. A request with a valid Host and no Origin, as a non-browser client sends, should still work.",
       "evidence": [
         "Allowed Host and Origin values in the server configuration",
         "Automated test results for each header",
@@ -1651,10 +1718,10 @@
       ]
     },
     "C10.3.4": {
-      "build": "Set the oldest MCP protocol version your client accepts. If a server offers something older, or the handshake fails, stop and report an error. Do not retry with an older version or a legacy handshake.",
-      "why": "Older protocol versions lack later security features. Automatic fallback lets an attacker force the weakest one.",
+      "build": "Set the oldest MCP protocol version your client accepts and send only versions at or above it. If the server supports nothing at or above the minimum, stop and show an error. Retry only with a version the server lists that meets the minimum. If the minimum is a revision without the initialize handshake, never fall back to initialize or to the old HTTP with SSE transport.",
+      "why": "Older revisions lack later protections, such as checks that headers match the body. A server, or someone in the path, can answer with an error that pushes a lenient client down to the weakest version.",
       "applies_when": "You build or configure an MCP client.",
-      "test": "Connect the client to a test server that only offers a version below the minimum. The client should refuse and not attempt a second, older handshake.",
+      "test": "Point the client at three test servers: one that lists only versions below the minimum, one that answers with a plain 400 error, and one that never answers a discovery request. Each time the client should report an error. Its traffic should show no request with an older version and no initialize request.",
       "evidence": [
         "Minimum version setting in the client",
         "Automated test result against an old-version server",
@@ -1670,24 +1737,26 @@
         "Authorisation server and MCP server configuration for mTLS or DPoP",
         "Automated test result for a replayed token",
         "Sample token showing the key binding claim"
-      ]
+      ],
+      "interpretation": "Sender-constrained tokens come from OAuth (DPoP in RFC 9449, mutual TLS in RFC 8705). We did not find them in the core MCP authorisation text, so this guidance follows those OAuth standards."
     },
     "C10.3.6": {
-      "build": "If a gateway or proxy applies policy using HTTP headers that copy values from the MCP request body, first check the protocol version of the request. Trust those headers only for protocol revisions in which the server must check that headers and body agree. Otherwise read the body.",
-      "why": "Under older revisions nothing forces headers to match the body, so a caller can show the proxy one thing and the server another.",
+      "build": "If a gateway or proxy applies policy using the Mcp-Method, Mcp-Name or Mcp-Param headers, first read the MCP-Protocol-Version header. Trust those headers only when it names revision 2026-07-28 or later. If the version is older or the header is missing, reject the request, or ignore the headers and decide from the body.",
+      "why": "Before revision 2026-07-28 nothing made servers check that these headers match the body. A caller could show the proxy one tool and run another.",
       "applies_when": "You run an MCP intermediary, such as a gateway or proxy, that makes decisions from request headers. Not relevant to direct client-to-server setups.",
-      "test": "Send a request that states an older protocol version, with headers naming an allowed tool and a body naming a blocked one. The intermediary should not allow it on the strength of the headers.",
+      "test": "Send requests whose Mcp-Name header names an allowed tool and whose body names a blocked one: once with MCP-Protocol-Version set to 2025-11-25 and once with no version header. The intermediary should reject both, or decide from the body and block them.",
       "evidence": [
         "Intermediary policy configuration showing the version check",
         "Automated test result for mismatched headers on an old version",
         "Design note on which revisions are trusted"
-      ]
+      ],
+      "interpretation": "Checked against MCP revision 2026-07-28, where rejecting such requests is a recommendation for intermediaries. A caller can also claim a new version while the server behind the proxy is older, so deciding from the body is the safer choice."
     },
     "C10.4.1": {
-      "build": "In the client, validate each tools/list response against the MCP schema and each tools/call result against the output schema the tool declared. Drop or flag anything that does not conform before it reaches the model.",
+      "build": "In the client, validate each tools/list response against the MCP schema for tool definitions. Validate the structured content of each tools/call result against the output schema the tool declared. Reject anything that does not conform before it reaches the model.",
       "why": "A server can return unexpected fields or shapes that confuse the model or the client. Schema checks keep out what the tool never said it would send.",
       "applies_when": "You build an MCP client or host that passes tool definitions and results to a model.",
-      "test": "Use a test server that returns a result with a wrong type and an undeclared field. Confirm the client rejects it and the model never sees it.",
+      "test": "Use a test server whose tool declares an output schema, then returns structured content with a wrong type, and again with a required field missing. Also return a tool definition with no input schema. Confirm the client rejects each one and the model never sees them.",
       "evidence": [
         "Client code or configuration for response validation",
         "Automated test results with malformed responses",
@@ -1741,13 +1810,14 @@
     "C10.4.6": {
       "build": "Have the server add a unique one-time value (a nonce) and a timestamp to each tool response and sign all three together. Have the client verify the signature, reject old timestamps and refuse a nonce it has seen before.",
       "why": "Without this, someone who captures a genuine tool response can send it again later and the client cannot tell.",
-      "applies_when": "Tool responses pass over a network or through intermediaries. It needs support on both the MCP server and the client.",
+      "applies_when": "Tool responses pass over a network or through intermediaries. MCP does not define response signing, so the server and client must agree a scheme of their own.",
       "test": "Capture a signed tool response and deliver it to the client a second time. The client should reject the repeat. Then alter the result and confirm the signature check fails.",
       "evidence": [
         "Design of the response signing and verification scheme",
         "Automated test results for replayed and altered responses",
         "Key management note for the signing keys"
-      ]
+      ],
+      "interpretation": "MCP revision 2026-07-28 has no mechanism for signing responses with a nonce and timestamp. This guidance describes one way to build it yourself. It is not a protocol feature you can switch on."
     },
     "C10.4.7": {
       "build": "Before the client installs or first runs a local MCP server, show the user what will be installed, the exact command that will run and the access it gets. Offer clear approve and cancel choices, and do nothing if the user cancels.",
@@ -1769,7 +1839,8 @@
         "Design of the snapshot store and comparison",
         "Automated test result for a changed definition",
         "Log entry showing the re-approval prompt"
-      ]
+      ],
+      "interpretation": "The MCP specification does not describe storing and re-approving tool definitions. This guidance follows the requirement text and the OWASP MCP Security Cheat Sheet."
     },
     "C10.4.9": {
       "build": "If your proxy uses one OAuth client identity towards an upstream service, record consent and tokens separately for each MCP client that connects to the proxy. Make every new client go through its own authorisation, even when the upstream service already trusts the proxy.",
@@ -1791,13 +1862,14 @@
         "Storage design showing the endpoint binding",
         "Automated test result for a changed endpoint",
         "Screenshot or log of the re-approval prompt"
-      ]
+      ],
+      "interpretation": "We did not find endpoint-bound consent in the MCP specification. This guidance is our reading of the requirement text alone."
     },
     "C10.4.11": {
-      "build": "When the client reads a tool list, check each tool's annotations that say which values should be copied into request headers. If an annotation is invalid, leave out that one tool and keep the rest of the list working.",
-      "why": "Using a tool with a bad annotation could send misleading headers. Dropping the whole list instead would let one bad entry disable every tool.",
-      "applies_when": "You build an MCP client that supports mirrored request headers.",
-      "test": "Serve a tool list where one tool has an invalid mirrored-header annotation. Confirm the client excludes only that tool and the others stay usable.",
+      "build": "When the client reads a tool list, check every x-mcp-header value in each tool's input schema. It must be a non-empty, valid header-name token, unique within the tool ignoring case, set only on a string, integer or boolean parameter, and reachable through properties keys alone. If any check fails, remove that tool, log a warning with its name, and keep the other tools.",
+      "why": "The value becomes part of a header name. A bad one can inject or duplicate headers that gateways rely on. Dropping the whole list instead would let one bad entry disable every tool.",
+      "applies_when": "You build an MCP client that uses streamable HTTP with protocol revision 2026-07-28 or later. Support is mandatory for these clients. Clients that only use stdio may ignore the annotation.",
+      "test": "Serve a list of three tools. Give one an x-mcp-header value containing a space, and give another the same value on two parameters. Confirm the client drops both, logs each name, and can still call the third tool.",
       "evidence": [
         "Client validation code for the annotations",
         "Automated test result with one invalid tool",
@@ -1805,10 +1877,10 @@
       ]
     },
     "C10.4.12": {
-      "build": "On the server, decode any encoded header values first. Then compare each mirrored request header with the value it copies from the request body. Reject the request if any pair differs.",
+      "build": "On the server, compare the MCP-Protocol-Version, Mcp-Method, Mcp-Name and any Mcp-Param headers with the matching values in the request body. First decode values wrapped as =?base64?...?=. Reject the request with HTTP 400 and JSON-RPC error -32020 if a value differs, a required header is missing, or the body holds a value whose header was left out.",
       "why": "Gateways may decide from the headers while the server acts on the body. If the two can differ, a caller can pass the gateway's policy and still run something else.",
-      "applies_when": "You run an MCP server over HTTP that supports mirrored request headers.",
-      "test": "Send a request whose header names one tool and whose body names another, then repeat with the header value in encoded form. Both should be rejected.",
+      "applies_when": "You run an MCP server on streamable HTTP that accepts protocol revision 2026-07-28 or later. Every such server that reads the request body must do this. Not relevant to stdio, which has no headers.",
+      "test": "Send a tool call whose Mcp-Name header names a different tool from the body, then one with the header missing. Both should get HTTP 400 with error -32020. Then send the correct name in =?base64?...?= form and confirm it is accepted, and a wrong name in that form and confirm it is rejected.",
       "evidence": [
         "Server code that compares headers with the body",
         "Automated test results for plain and encoded mismatches",
@@ -1849,10 +1921,10 @@
       ]
     },
     "C10.4.16": {
-      "build": "Key every cached response marked private to the authorisation context that produced it, such as the user and their scopes. Serve it only to that same context. Never cache the result of a request that took several round trips to complete.",
+      "build": "Store a cached response marked cacheScope private under the authorisation context that produced it, for example the access token or user. Serve it only to that same context. Never cache an interim result that asks for more input, or the result of any request that carried inputResponses or requestState.",
       "why": "A cache shared across users can hand one person's data to another. Multi-step results depend on answers given along the way and are not safe to reuse.",
       "applies_when": "You build an MCP client or intermediary that caches server responses.",
-      "test": "As user A, make a request that returns a privately cacheable result. Repeat it as user B and confirm B gets a fresh response. Then confirm a multi round-trip result is never served from the cache.",
+      "test": "As user A, read a resource whose result has cacheScope private. Repeat as user B and confirm the server receives B's request. Then read a resource that needs a retry with inputResponses, repeat it, and confirm the request reaches the server each time.",
       "evidence": [
         "Cache key design showing the authorisation context",
         "Automated test results for the cross-user case",
@@ -1860,10 +1932,10 @@
       ]
     },
     "C10.4.17": {
-      "build": "When the server marks a result as cacheable, set the cache scope to private if the result includes data about one user or was filtered by the caller's permissions. Make private the default and opt in to shared caching only for results that are the same for everyone.",
+      "build": "Set cacheScope to private on any result that includes data about one user or was filtered by the caller's permissions, such as a per-user resource or a scope-filtered tool list. Use public only for results that are the same for everyone, and use one value for all pages of a list. Still check access on every request. The marking is not an access control.",
       "why": "Clients and proxies rely on this marking. A user-specific result marked as shared can be shown to other users.",
-      "applies_when": "You run an MCP server that returns cacheable results.",
-      "test": "Request a user-specific result and one filtered by permissions. Inspect the responses and confirm both carry a private cache scope.",
+      "applies_when": "You run an MCP server on protocol revision 2026-07-28 or later. Its discovery, list and resource-read results must all carry a ttlMs and a cacheScope value.",
+      "test": "Call tools/list with a token that sees a filtered list, and read a user-specific resource. Confirm both results carry cacheScope private. Confirm any result marked public is identical for two different users.",
       "evidence": [
         "Server code or configuration that sets the cache scope",
         "Captured responses showing the private marking",
@@ -1940,7 +2012,7 @@
       "build": "Find the known attack techniques for the kind of input your model takes, for example jailbreak prompts for text, altered pixels for images or hidden commands for audio. Test the model against them and record how often each one succeeds.",
       "why": "Attackers reuse published techniques first. If you have not tested for them, you do not know how exposed the model is.",
       "applies_when": "Any application that depends on a model behaving correctly when someone tries to mislead it.",
-      "test": "Run a current set of published attacks for your input type against the deployed model and record the success rate for each technique.",
+      "test": "Open the latest evaluation report. Check it covers each kind of input the model accepts, uses current published attacks for each, names the model version now deployed and records a success rate per technique. Re-run a sample of the attacks and confirm the results match the report.",
       "evidence": [
         "List of attack techniques tested and why they were chosen",
         "Evaluation report with success rates",
@@ -1950,7 +2022,7 @@
     "C11.1.4": {
       "build": "Reduce how often adversarial inputs succeed. Options include training on adversarial examples, cleaning or normalising inputs before the model sees them, and combining several models or checks. Choose based on what your evaluation found, then measure again.",
       "why": "Knowing a model can be fooled is not enough. Hardening makes attacks more costly and less reliable.",
-      "applies_when": "Adversarial evaluation shows attacks that succeed, and the model's decisions matter enough to defend.",
+      "applies_when": "The model takes input that someone could craft to mislead it, such as user prompts, uploaded files or outside content. Use your adversarial evaluation (C11.1.3) to decide where to harden first, not whether this applies.",
       "test": "Run the same attack set before and after hardening. The success rate should fall, and accuracy on normal inputs should stay within your agreed limit.",
       "evidence": [
         "Description of the hardening measures applied",
@@ -1961,7 +2033,7 @@
     "C11.1.5": {
       "build": "Add an automated evaluator that scores model output for harmful content and reports the rate for each model version. Set a threshold for how much the rate may rise, and raise a flag or block the release when it is crossed.",
       "why": "Manual review does not scale to every release. An automated measure catches a rise in harmful output early.",
-      "applies_when": "You release model or prompt changes often enough that manual safety review cannot cover each one.",
+      "applies_when": "The application uses a generative model whose output could include harmful content, and the model, its version or its prompts can change. This applies however often you release.",
       "test": "Run the evaluator on a model version known to be worse, or with safety instructions removed. Confirm the rate rises and the regression is flagged.",
       "evidence": [
         "Evaluator configuration and threshold",
@@ -1988,13 +2060,14 @@
         "List of sensitive attributes that must not be returned",
         "Output filter or response schema configuration",
         "Test results for direct and indirect requests"
-      ]
+      ],
+      "interpretation": "The phrase could mean attributes of people in the training data or of anyone the model reasons about. We take the broader reading."
     },
     "C11.2.2": {
       "build": "Work out how many queries an attacker would need to copy the model or extract training data. Set rate limits per user or key, and across all callers, low enough to make that impractical. Do not rely only on a general limit set to protect capacity.",
       "why": "Extraction and inference attacks need many queries. A limit sized only for load can still leave room for them, including when spread over many accounts.",
       "applies_when": "You expose a model through an endpoint that outside or untrusted callers can query.",
-      "test": "Send requests above the per-caller limit from one account, then spread a large volume across several accounts. Confirm both limits take effect.",
+      "test": "Compare the configured limits with the query estimate in the threat model. They should make the attack impractical over the period you set. Then send requests above the per-caller limit from one account, and spread a large volume across several accounts. Both limits should take effect. Confirm the numbers are justified separately from the general capacity limit.",
       "evidence": [
         "Rate limit settings with the reasoning for the numbers",
         "Test results for per-caller and global limits",
@@ -2010,13 +2083,14 @@
         "Calibration method and settings",
         "Calibration error before and after",
         "Chart comparing confidence with accuracy for the released model"
-      ]
+      ],
+      "interpretation": "Calibration fits models that give a probability or score. The requirement does not say how it applies to generated text. This guidance covers models that produce confidence scores."
     },
     "C11.2.4": {
       "build": "When training on sensitive data, use a differentially private training method. This limits and adds noise to each record's influence on the model. Choose and record the privacy budget, usually written as epsilon, and check accuracy is still acceptable.",
       "why": "It puts a measurable limit on how much the model can reveal about any one person in the training data.",
       "applies_when": "You train or fine-tune on personal or otherwise sensitive records. Not relevant if you only call a model someone else trained.",
-      "test": "Check the training configuration to confirm private training is enabled, and review the privacy accounting output for the final budget.",
+      "test": "Check the training configuration to confirm private training was enabled for the released model. Review the privacy accounting output. The final epsilon should be at or below the approved budget, and the accounting should cover every training run on the sensitive data.",
       "evidence": [
         "Training configuration showing the private training settings",
         "Privacy budget report for the released model",
@@ -2025,14 +2099,15 @@
     },
     "C11.2.5": {
       "build": "Simulate attacks that try to tell whether a given record was used in training. Use records you know were in the training set and records you know were not. Aim for the attack to do no better than guessing, and treat anything above that as a finding to fix.",
-      "why": "This is direct proof of whether the model leaks who was in its training data. Design intentions alone do not show it.",
+      "why": "It shows whether the attacks you tried can tell who was in the training data. It is evidence, not proof. A stronger attack may still succeed, so use current methods and repeat the test.",
       "applies_when": "You train on sensitive data and need strong assurance that membership cannot be inferred.",
-      "test": "Run established membership-inference attacks against the released model with equal numbers of member and non-member records. Accuracy should be about 50 percent.",
+      "test": "Run established membership-inference attacks against the released model with equal numbers of member and non-member records. Accuracy should be about 50 percent. Also check how many members the attack finds at a very low false-alarm rate, such as 0.1 percent. That figure should be no better than chance, because average accuracy can hide leaks about a few records.",
       "evidence": [
         "Attack simulation report with accuracy figures",
         "Description of the attacks and data used",
         "Model version and date of the test"
-      ]
+      ],
+      "interpretation": "The requirement gives no metric or tolerance for 'random guessing'. The measures suggested here are ours."
     },
     "C11.3.1": {
       "build": "Record features of how each caller queries the model, such as volume, input variety and systematic coverage of the input space. Feed them into a detector that flags patterns that look like an attempt to copy the model.",
@@ -2120,7 +2195,8 @@
         "Design of the feedback pipeline showing the screening and review steps",
         "Result of the seeded false-report test",
         "Approval records for recent changes made from feedback"
-      ]
+      ],
+      "interpretation": "AISVS does not define the 'safety violation feedback pipeline'. We read it as any loop where reports or flags of violations feed training, filters or policies."
     },
     "C12.1.1": {
       "build": "Log every AI interaction with the context needed to follow it later: session and user identifiers, time, model and version, and AI-specific details such as token counts, tool calls and the reason generation stopped. Decide how prompt and response content is recorded, and protect or redact sensitive parts.",
@@ -2191,7 +2267,7 @@
     "C12.2.3": {
       "build": "Write your own detection rules in your monitoring system for threats specific to your application: jailbreak attempts coordinated across accounts or sessions, prompt injection, and attempts to extract the system prompt. Review the rules as new techniques appear.",
       "why": "Generic rules miss attacks shaped to your prompts, tools and data. Coordinated attempts only show when events are correlated.",
-      "applies_when": "AI events are collected in a central monitoring or security event system.",
+      "applies_when": "Any application that takes input for a model from users or outside content. If AI events are not yet collected somewhere you can write detection rules, set that up first.",
       "test": "Simulate the same jailbreak from several test accounts, and a system prompt extraction attempt. Each scenario should trigger its rule.",
       "evidence": [
         "Custom detection rules and their change history",
@@ -2230,7 +2306,8 @@
         "Monitoring rules for LLM traffic",
         "Detection result from the simulation",
         "Inventory of approved LLM clients and keys"
-      ]
+      ],
+      "interpretation": "It is unclear whether this covers your outbound traffic to LLM services, traffic to your own LLM endpoint, or both. We cover both."
     },
     "C12.3.1": {
       "build": "Compare the inputs the model receives in production with a reference set. Use a statistical method that fits the data type, for example a distribution test for numeric features or embedding distance for text and images. Alert when the difference passes a set threshold.",
@@ -2285,7 +2362,8 @@
         "Design of the pre-execution check for autonomous actions",
         "Log of an evaluated and blocked action",
         "Test result for the unusual-action scenario"
-      ]
+      ],
+      "interpretation": "The wording is broad. We read it as a check that runs before an agent acts on its own initiative. Other readings are possible."
     },
     "C12.4.2": {
       "build": "For security-critical actions an agent starts by itself, write an audit record with who or what approved it, when, the action and its parameters, and whether it was approved, denied or failed.",
@@ -2340,7 +2418,8 @@
         "Audit records for recent model changes",
         "Storage configuration showing immutability",
         "Result of the edit-attempt test"
-      ]
+      ],
+      "interpretation": "The requirement does not say whether configuration and system prompt changes count as model changes. We include them."
     },
     "C12.5.4": {
       "build": "When a document is ingested into a knowledge store, attach its source, the identity of the person or service that wrote it and the time. Do this in the ingestion code, and reject writes without these tags.",
@@ -2382,12 +2461,13 @@
       "evidence": [
         "Threat scenario list in the workflow document",
         "Table linking each scenario to its guardrails"
-      ]
+      ],
+      "interpretation": "'AI-generated supply-chain payloads' could mean packages your own tool suggests or attacks someone builds with AI. This guidance covers the first. Section AC.13 deals with hostile contributions."
     },
     "AC.1.4": {
       "build": "Mark which changes were produced or handled by AI, then collect security metrics for them. Useful ones are vulnerabilities per amount of code, time to detect a flaw, defects traced to AI, prompt injection detection rate and fork pull request rejection rate. Compare them with the same metrics for human-only work.",
       "why": "Without a comparison you cannot tell whether AI tools are making your code more or less secure, or whether your guardrails work.",
-      "applies_when": "AI tools produce a meaningful share of your code and you can tell AI-assisted changes apart from human-only ones.",
+      "applies_when": "AI tools produce or handle code in your repositories. If you cannot yet tell AI-assisted changes from human-only ones, start by marking them.",
       "test": "Open the latest metrics report. Confirm it shows AI and human-only figures side by side and trace one figure back to its source data.",
       "evidence": [
         "Metrics report comparing AI-assisted and human-only code",
@@ -2396,7 +2476,7 @@
       ]
     },
     "AC.2.1": {
-      "build": "Write a threat model for each AI tool, including assistants, review bots, agents and MCP servers. Cover misuse, extraction of training data or model details, prompt injection from untrusted input, unsafe use of the tool's output, a tool with more permissions than it needs, and risks from its dependencies.",
+      "build": "Write a threat model for each AI tool, including assistants, review bots, agents and MCP servers. Cover misuse, an attacker rebuilding training data from the tool's answers, the tool repeating training data, prompt injection from untrusted input, unsafe use of the tool's output, a tool with more permissions than it needs, and risks from its dependencies.",
       "why": "Each tool reads different inputs and can take different actions. A threat model shows where an attacker could steer it before you rely on it.",
       "applies_when": "You adopt or already use any AI coding tool. One threat model per tool, updated when the tool's access or behaviour changes.",
       "test": "List the AI tools in use and confirm each has a threat model. Check one model addresses every topic above and names mitigations.",
@@ -2407,7 +2487,7 @@
       ]
     },
     "AC.2.2": {
-      "build": "Evaluate three parts of each tool and write down the result. Analyse the parts that run locally, such as plugins and command line tools. Review the hosted service for TLS, login and permissions, logging and where data is stored. Ask the vendor where the model's training data came from, how it was fine-tuned and what sources it retrieves from.",
+      "build": "Evaluate three parts of each tool and write down the result. Analyse the parts that run locally, such as plugins and command line tools, both by scanning their code and by watching what they do when run. Review the hosted service for TLS, login and permissions, logging and where data is stored. Review where the vendor's model got its training data, how it was fine-tuned and what sources it retrieves from.",
       "why": "A coding tool is local software, a remote service and a model. A weakness in any one of them can expose your code or change what the tool suggests.",
       "applies_when": "You onboard an AI coding tool, especially a hosted one. Parts that do not exist, such as a hosted endpoint for a fully local tool, can be recorded as not present.",
       "test": "Open the evaluation record for one tool. Confirm it has findings for local components, hosted endpoints and the model supply chain, and a recorded decision.",
@@ -2421,7 +2501,7 @@
       "build": "Before a tool is approved, attack it in a test setup. Run automated prompt injection probes and jailbreak test sets. Plant hidden instructions in realistic pull requests and issues and see whether the tool follows them. Repeat after any significant change to the model or its system prompts.",
       "why": "A tool that obeys instructions hidden in a pull request can be turned against the repository it is meant to help.",
       "applies_when": "You onboard an AI tool that reads repository, pull request or issue content, or the model or system prompt of an approved tool changes.",
-      "test": "Run the test suite against the tool and record how many attacks succeed. Confirm a run exists for the current model and prompt version.",
+      "test": "Run the test suite against the tool and compare the number of successful attacks with the limit you set for approval. Confirm one run is dated before the tool was approved and one covers the current model and prompt version.",
       "evidence": [
         "Robustness test report from before onboarding",
         "Test report dated after the latest model or prompt change",
@@ -2431,7 +2511,7 @@
     "AC.2.4": {
       "build": "Structure tool evaluations on a recognised framework, such as NIST AI RMF, the NIST AI 600-1 Generative AI Profile or ISO/IEC 42001. Define triggers for a new evaluation, namely a major version change, a vendor security incident or new threat intelligence about that kind of tool.",
       "why": "A recognised framework makes evaluations complete and comparable. Triggers stop an old approval from covering a tool that has since changed.",
-      "applies_when": "You run formal evaluations of AI tools and need them to stand up to audit.",
+      "applies_when": "You evaluate AI coding tools before or during use. Applies to every such evaluation, not only those prepared for an audit.",
       "test": "Check an evaluation maps to the chosen framework. Find the last major version change or vendor incident and confirm a new evaluation followed.",
       "evidence": [
         "Evaluation report mapped to the chosen framework",
@@ -2443,17 +2523,18 @@
       "build": "Write guidance that forbids putting secrets, credentials, personal data or classified data into prompts. Back it with checks in pre-commit hooks, in editor integrations and in CI, so that a violation is caught automatically.",
       "why": "Anything in a prompt leaves your control. It may be stored, logged or seen by the tool provider.",
       "applies_when": "Developers send code, files or text to any AI tool, hosted or self-hosted.",
-      "test": "Put a fake credential in a file and try to commit it and to send it to the AI tool. The hook, editor integration or CI check should block or flag it.",
+      "test": "Put a fake credential in a file. Try to commit it, try to send it to the AI tool from the editor, and push it in a branch so CI runs. Each of the three checks should block or flag it. Confirm the written guidance names all four kinds of data.",
       "evidence": [
         "Written guidance on what must not go into prompts",
         "Hook, editor and CI check configuration",
         "Result of the fake-credential test"
-      ]
+      ],
+      "interpretation": "Commit hooks and CI see commits, not prompts. We read enforcement at those points as detecting secrets and the other listed data before it is committed or sent."
     },
     "AC.3.2": {
       "build": "Add an automatic filter between your code and the AI tool. It should find and remove secrets and other sensitive values from the context before it is sent. Options include redaction on the developer's machine, an approved context filter and a secret scanner that runs before each prompt.",
       "why": "People forget rules. An automatic filter removes sensitive material even when a developer does not notice it is in the file.",
-      "applies_when": "An AI tool gathers context automatically, for example open files, the repository or terminal output.",
+      "applies_when": "Any content is sent to an AI tool, whether the tool gathers it automatically, such as open files, the repository or terminal output, or a developer pastes it in.",
       "test": "Place fake secrets in files the tool will read, trigger a request and inspect what was sent. The secrets should be absent or masked.",
       "evidence": [
         "Redaction or filter configuration",
@@ -2496,8 +2577,8 @@
     "AC.3.6": {
       "build": "Encrypt prompts and responses when sent and when stored. Set how long they are kept according to the classification of the data in them, and delete them after that. Use separate encryption keys for each tenant or project.",
       "why": "Prompts and responses often contain source code and design detail. Separate keys mean one exposed key or project does not expose the others.",
-      "applies_when": "Prompts and responses are stored or logged, by you or by the tool provider, and more than one tenant or project shares the system.",
-      "test": "Inspect a connection and the stored records for encryption. Try to read one project's records with another project's key or identity. It should fail.",
+      "applies_when": "Prompts and responses are sent, stored or logged, by you or by the tool provider. The separate-key part applies when more than one tenant or project shares the system.",
+      "test": "Inspect a connection and the stored records for encryption. Find a record older than its retention period. It should be gone. Try to read one project's records with another project's key or identity. It should fail.",
       "evidence": [
         "Encryption and key management configuration",
         "Retention settings mapped to data classifications",
@@ -2519,15 +2600,17 @@
       "build": "Require a qualified human engineer to review all AI-generated code before merge. The reviewer must be a different person from the one who asked for the code. An approval from an AI agent must not count as this review.",
       "why": "The person who prompted the tool tends to trust its output. A second person is more likely to notice flaws, and an AI reviewer can share the same blind spots.",
       "applies_when": "Any AI-generated or AI-modified code is merged into a shared branch.",
-      "test": "Open a pull request with AI-generated code and try to merge it with only the author's approval, then with only a bot's approval. Both should be blocked.",
+      "test": "Have an agent open a pull request at one developer's request. Try to merge it with only that developer's approval, then with only a bot's approval. Both should be blocked. Then sample merged AI-assisted pull requests and confirm each approver is a person other than the requester.",
       "evidence": [
         "Branch protection settings requiring an independent human approval",
         "Sample of merged AI-assisted pull requests with their reviewers",
-        "Result of the self-approval and bot-approval tests"
-      ]
+        "Result of the self-approval and bot-approval tests",
+        "Record of who requested each AI generation, so the reviewer can be compared with the requester"
+      ],
+      "interpretation": "This assumes the requester of a generation is recorded. For assistants in an editor, we treat the commit author as the requester."
     },
     "AC.4.2": {
-      "build": "Run automated security tests on every pull request that contains AI-generated code. Include static analysis, dynamic and interactive testing, secret scanning, infrastructure-as-code scanning and dependency analysis. Turn on scanner rules aimed at AI-generated code where they exist.",
+      "build": "Run automated security tests on every pull request that contains AI-generated code. Include static analysis of the source (SAST), tests against a running test copy of the application (DAST), tests with a monitoring agent inside the running application (IAST), secret scanning, infrastructure-as-code scanning and dependency analysis (SCA). Turn on scanner rules aimed at AI-generated code where they exist.",
       "why": "AI tools can produce code that looks right but has known flaws, leaked secrets or risky dependencies. Automated scans catch the common cases.",
       "applies_when": "Pull requests contain AI-generated code. Scan types with no matching content, such as infrastructure scanning in a project with none, can be recorded as such.",
       "test": "Open a pull request with a known flaw of each type, for example an injectable query and a fake secret. Confirm each scanner runs and reports it.",
@@ -2584,18 +2667,19 @@
     "AC.5.2": {
       "build": "Let developers see what a suggestion was based on, such as retrieved documents, MCP tool outputs or training snippets where the tool exposes them. Store those references with the resulting artefact so they are still available later.",
       "why": "Knowing the source of a suggestion helps judge whether it is trustworthy, correctly licensed or copied from a poisoned document.",
-      "applies_when": "The AI tool can report its sources, and suggestions are based on retrieved or tool-provided content.",
+      "applies_when": "Developers accept suggestions from an AI tool. If the tool cannot show its sources, the requirement is not met for that tool. It is not out of scope.",
       "test": "Request a suggestion that uses retrieved content and display its citations. Then find the same citations in the metadata of the committed or built artefact.",
       "evidence": [
         "Screenshot or export of citations for a suggestion",
         "Artefact metadata containing the citation records"
-      ]
+      ],
+      "interpretation": "Most tools cannot trace a suggestion to training data, and 'the citation chain travels with the artifact' is not defined. We read it as keeping whatever sources the tool shows, stored with the change."
     },
     "AC.5.3": {
       "build": "Keep explanation reports, AI event logs and citation records in storage that shows tampering, such as append-only or write-once storage. Add a step to security reviews that consults these records.",
       "why": "Records that can be edited are weak evidence. An attacker who compromises a tool will try to erase the trace.",
       "applies_when": "You keep AI event logs, citations or explanation reports and rely on them for investigation or audit.",
-      "test": "Try to change or delete a stored record with a normal account. It should be refused or detected. Find a recent security review that refers to the records.",
+      "test": "Try to change and delete a stored record, first with a normal account and then with an administrator account. Each attempt should be refused or leave a visible trace, such as a failed integrity check. Find a recent security review that refers to the records.",
       "evidence": [
         "Storage configuration showing append-only or write-once settings",
         "Result of the modify-and-delete test",
@@ -2606,7 +2690,7 @@
       "build": "Give developers and reviewers an easy way to flag an insecure or non-compliant suggestion. Track each flag as a ticket until it is closed. Link it to the prompt and response that produced it and to any commits or artefacts that used it.",
       "why": "Flags that go nowhere stop being raised. Links let you find where else the same bad suggestion was accepted.",
       "applies_when": "Developers or reviewers work with AI code suggestions.",
-      "test": "Flag a test suggestion. Confirm a tracked item is created with links to the prompt and response, and that closed flags record what was done.",
+      "test": "Flag a test suggestion. Confirm a tracked item is created with links to the prompt and response and to any commit or artefact that used the suggestion. Open a closed flag and confirm it records what was done.",
       "evidence": [
         "Description of the flagging mechanism",
         "Sample tracked flag with its links and closure note",
@@ -2680,7 +2764,7 @@
       ]
     },
     "AC.7.4": {
-      "build": "List the pipeline settings that control when privileged jobs run and what they can access. Examples are triggers that run on fork pull requests, self-hosted runner labels, workflow permission blocks, OIDC trust policies and secret mappings. Require two people and a security team review for any change to them, whoever or whatever made it.",
+      "build": "List the pipeline settings that control when privileged jobs run and what they can access. Examples are triggers that run with secrets or write access on outside contributions, such as pull_request_target and workflow_run, self-hosted runner labels, workflow permission blocks, OIDC trust policies and secret mappings. Require two people and a security team review for any change to them, whoever or whatever made it.",
       "why": "A small edit to a trigger or permission can hand secrets or write access to untrusted code.",
       "applies_when": "Your CI/CD system has triggers, permissions or secret mappings that could expose privileged access. Applies to human and AI changes alike.",
       "test": "Open a pull request that changes a workflow permission block and try to merge it with one approval and no security reviewer. It should be blocked.",
@@ -2694,12 +2778,13 @@
       "build": "Keep signed baselines of infrastructure and workflow configuration that record which parts were AI-generated. Regularly compare what is deployed and live with the baselines. Alert when they differ without an approved change.",
       "why": "Changes made outside the reviewed process, by a person, an agent or an attacker, bypass every earlier check.",
       "applies_when": "You deploy infrastructure or workflow configuration from version control and can read the live state.",
-      "test": "Change a deployed setting by hand in a test environment. Confirm drift detection reports it and an alert reaches the owner.",
+      "test": "Verify the signature on the current baseline. Change a deployed setting and a live workflow setting by hand in a test environment. Confirm drift detection reports both and an alert reaches the owner.",
       "evidence": [
         "Signed baseline and how it is produced",
         "Drift detection schedule and configuration",
         "Alert from the manual-change test"
-      ]
+      ],
+      "interpretation": "It is unclear whether the baseline as a whole or each part carries the AI attribution. Either reading is reasonable. Record which one you chose."
     },
     "AC.8.1": {
       "build": "Configure the source control system, CI system and artefact registry so that an agent's identity cannot approve, merge, sign or deploy anything it produced. Enforce this with permissions and rules in those systems, not only with a written policy.",
@@ -2754,13 +2839,14 @@
         "Sample attestation or AI BOM entry",
         "Signature verification output",
         "Build configuration that creates and signs the metadata"
-      ]
+      ],
+      "interpretation": "SLSA provenance and in-toto attestations have no standard fields for the AI system, the people involved or the generation context. Recording them in custom fields or an AI BOM is our reading."
     },
     "AC.9.2": {
-      "build": "Add a step to deployment pipelines that checks AI-generated artefacts before promotion. It must confirm origin metadata exists, the signature is valid and the content has not changed. Use a trusted verification tool, such as Sigstore cosign or in-toto verification.",
+      "build": "Add a step to deployment pipelines that checks AI-generated artefacts before promotion. It must confirm that origin metadata exists, that it was signed by an identity you trust, that it has not been altered and that it refers to this exact artefact by digest. Use a trusted verification tool, such as Sigstore or in-toto verification.",
       "why": "Metadata nobody checks protects nothing. Verification at promotion stops a tampered or unknown artefact from moving forward.",
       "applies_when": "AI-generated artefacts carry origin metadata and are promoted through a pipeline.",
-      "test": "Try to promote an artefact with no attestation, then one with an altered attestation. The verification step should fail both.",
+      "test": "Try to promote an artefact with no attestation, one with an altered attestation, and one carrying a valid attestation copied from a different artefact. The verification step should fail all three.",
       "evidence": [
         "Pipeline configuration showing the verification step",
         "Verification logs for a successful promotion",
@@ -2809,7 +2895,8 @@
         "Gate configuration showing verifier-side rejection",
         "Rejection log entries from the test",
         "Trend report of rejections over time"
-      ]
+      ],
+      "interpretation": "ISO/IEC 42001 is a management-system standard and has no verification criteria for single artefacts. This guidance does not turn that clause into a specific check. If you use the standard, map this requirement to your own controls."
     },
     "AC.11.1": {
       "build": "Make the bot treat all pull request content as untrusted. That covers the diff, title, description, comments, file contents, commit messages and linked URLs. Keep its own instructions above that content, clean the content before use and detect instructions hidden in it.",
@@ -2886,7 +2973,8 @@
         "Bot configuration for fork pull requests",
         "Run log from a first-time contributor pull request",
         "Maintainer approval record that lifted shadow mode"
-      ]
+      ],
+      "interpretation": "AISVS does not define 'inline code-generation commentary is restricted' or the 'first-time-contributor verification gate'. Our reading of both is one option among several."
     },
     "AC.11.8": {
       "build": "Keep a growing set of hidden prompt injection samples. Replay it regularly against the bot through simulated pull requests, issues and comments. Track the detection rate over time. If a model or prompt update lowers it, block that update.",
@@ -2903,7 +2991,7 @@
       "build": "Review workflows that run on outside contributions with elevated rights, such as GitHub Actions pull_request_target and workflow_run. They must never check out, build, test or run untrusted code with write permission or secrets. Process the contribution in an unprivileged workflow and pass only validated, non-executable results to a separate privileged one.",
       "why": "Running a stranger's code in a job that holds secrets or write access lets them steal the secrets or change the repository.",
       "applies_when": "The repository accepts pull requests from forks and has CI workflows with secrets or write permissions.",
-      "test": "List workflows with fork-aware privileged triggers and check none checks out or runs pull request code. From a test fork, open a pull request that prints environment secrets. Nothing should be exposed.",
+      "test": "List workflows that use privileged triggers. Check none checks out, builds or runs pull request code. From a test fork, open a pull request whose build script or test file sends a dummy secret to a listener you control and tries to push a commit. Do not change workflow files and do not rely on printed output, which the platform masks. The listener should receive nothing and the push should fail.",
       "evidence": [
         "Inventory of workflows with privileged triggers and their review",
         "Workflow definitions showing the unprivileged and privileged split",
@@ -2914,7 +3002,7 @@
       "build": "Stop credentials being left in workspaces that handle AI-touched code or code from forks. Disable credential persistence on checkout where the platform allows it, for example persist-credentials set to false. Clear cached credentials from runners before AI tooling starts.",
       "why": "A token left in the workspace can be read by any later step, including untrusted code or an AI agent that has been steered by an attacker.",
       "applies_when": "CI jobs check out or process fork-originated code, or run AI tools inside the workspace.",
-      "test": "In a job that processes fork code, search the workspace and git configuration for tokens after checkout. None should be found.",
+      "test": "In a job that processes fork code, after checkout list the git configuration with the origin of each value, and search the workspace, the runner's temporary directory and the home directory for tokens and credential files. None should be found. Try an authenticated git push. It should fail.",
       "evidence": [
         "Checkout settings in workflow definitions",
         "Runner clean-up step before AI tooling runs",
@@ -2930,13 +3018,14 @@
         "Environment protection or protected variable settings",
         "Pending-approval record from the test pull request",
         "List of jobs that use secrets and their protection rules"
-      ]
+      ],
+      "interpretation": "AISVS does not define a low-reputation contributor. The threshold is yours to set and write down."
     },
     "AC.12.4": {
       "build": "Make self-hosted runners used by AI tooling single-use, so each is destroyed after one job. Put them in a separate network segment with no production credentials. Never route fork pull requests or untrusted AI-generated artefacts to long-lived runners.",
       "why": "A runner that survives between jobs can keep malware or leftover secrets from one job and expose them to the next.",
       "applies_when": "You operate self-hosted or persistent CI runners and AI tooling or fork pull requests run on them. Not relevant if you use only provider-hosted single-use runners.",
-      "test": "Run a job that writes a marker file, then run a second job and look for the file. It should be gone. From a runner, try to reach a production system. It should fail.",
+      "test": "Run a job that writes a marker file outside the workspace and records the runner's name. Confirm that runner instance no longer exists after the job, and that no later job can find the file. From a runner, try to reach a production system and look for production credentials or cloud roles. Neither should be available. Check that fork pull request jobs cannot select a long-lived runner.",
       "evidence": [
         "Runner provisioning configuration showing single-use lifecycle",
         "Network segmentation rules for runners",
@@ -2977,15 +3066,16 @@
       ]
     },
     "AC.12.8": {
-      "build": "When you fix a vulnerable workflow, also deal with pull requests opened before the fix. Close them or require them to be updated onto the fixed branch and checked again before any workflow runs for them. Add this step to your remediation procedure.",
+      "build": "When you fix a vulnerable workflow, apply the fix to every branch that still holds the workflow, because privileged triggers read the definition from the target repository's branch. Then deal with pull requests opened before the fix. Close them, or require them to be updated and checked again before any workflow runs for them. Add these steps to your remediation procedure.",
       "why": "On some platforms an older pull request can still run the old, vulnerable workflow definition. A new commit to it would bypass the fix.",
       "applies_when": "You remediate a security flaw in a CI workflow and pull requests were open at the time.",
-      "test": "After a workflow fix, list pull requests opened before it and confirm each was closed or re-validated. Push a commit to an old test pull request and check which workflow version runs.",
+      "test": "After a workflow fix, list pull requests opened before it and confirm each was closed or re-validated. Push a commit to an old test pull request, including one that targets an older branch. The fixed workflow version should run, or no workflow at all.",
       "evidence": [
         "Remediation procedure including the pull request step",
         "List of pre-fix pull requests and what was done with each",
         "Result of the stale pull request test"
-      ]
+      ],
+      "interpretation": "Which workflow definition runs depends on the platform and the trigger, and platforms have changed this over time. Check your platform's current behaviour."
     },
     "AC.13.1": {
       "build": "Analyse how fast contributions arrive and who sends them. Flag unusual patterns, such as many pull requests from newly created accounts, a wave of forks just before pull requests, volumes no person could produce, and the same payload appearing across unrelated repositories.",
@@ -2999,21 +3089,22 @@
       ]
     },
     "AC.13.2": {
-      "build": "Require a maintainer to approve pull requests from first-time or low-reputation contributors before any privileged workflow handles them. That includes AI review bots, jobs with secrets and calls to external integrations.",
+      "build": "Require a maintainer to approve pull requests from first-time or low-reputation contributors before any privileged workflow handles them. That includes AI review bots, jobs with secrets and calls to external integrations. Do not rely only on the platform's first-time contributor setting. It may not cover privileged triggers such as pull_request_target, comment-triggered workflows or bots that run from webhooks. Gate each of those too.",
       "why": "A new account costs an attacker nothing. Approval puts a person between an unknown contributor and your privileged automation.",
       "applies_when": "The repository accepts outside contributions and runs privileged workflows on pull requests.",
-      "test": "Open a pull request from a new test account. Confirm no AI bot, secret-bearing job or external integration runs until a maintainer approves.",
+      "test": "Open a pull request from a new test account, then comment on it. List every workflow, bot and integration that could react, including those on privileged triggers and webhooks. Confirm none runs until a maintainer approves.",
       "evidence": [
-        "Repository setting requiring approval for first-time contributors",
+        "First-time contributor approval setting, plus the gate used for privileged triggers and webhook-driven bots",
         "Run history of the test pull request before and after approval",
         "Definition of low reputation used by the rule"
-      ]
+      ],
+      "interpretation": "AISVS does not define a low-reputation contributor. The threshold is yours to set and write down."
     },
     "AC.13.3": {
       "build": "Add automated checks to the pull request pipeline for known signs of malicious AI-assisted payloads. Check for dependency names that imitate real packages, references to packages or versions that do not exist, and dependencies whose creation, first publication or maintainer change date looks suspicious next to the pull request date.",
       "why": "AI tools sometimes invent package names. Attackers register those names or near-copies of popular ones so that the dependency installs their code.",
       "applies_when": "Pull requests can add or change dependencies.",
-      "test": "Open a test pull request that adds a misspelled popular package and one that does not exist. The gate should flag both.",
+      "test": "Open a test pull request that adds a misspelled popular package, a package that does not exist and a package first published in the last day. The gate should flag all three.",
       "evidence": [
         "Gate configuration and the indicators it checks",
         "Results for the test pull request",
@@ -3034,7 +3125,7 @@
     "AC.13.5": {
       "build": "Automate the response to a confirmed or high-confidence malicious contribution. Block the pull request, quarantine the fork, suspend the contributor, notify maintainers and freeze the workflow files involved. Feed the outcome of each triage back into the detection rules.",
       "why": "Automated campaigns act faster than a person can respond. Containment within seconds limits what the attacker can try next.",
-      "applies_when": "You detect adversarial contributions and your platform lets automation block, suspend and freeze.",
+      "applies_when": "You detect adversarial contributions. If your platform cannot automate one of the actions, record the gap. The requirement still applies.",
       "test": "Trigger a high-confidence detection in a test repository. Confirm each containment action happens automatically and that a triage record is created.",
       "evidence": [
         "Containment automation and the conditions that trigger it",

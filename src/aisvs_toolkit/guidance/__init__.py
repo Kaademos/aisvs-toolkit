@@ -7,8 +7,10 @@
 from aisvs_toolkit.guidance.model import (
     Guidance,
     GuidanceError,
+    Review,
     load_chapter,
     load_guidance,
+    load_reviews,
 )
 
-__all__ = ["Guidance", "GuidanceError", "load_chapter", "load_guidance"]
+__all__ = ["Guidance", "GuidanceError", "Review", "load_chapter", "load_guidance", "load_reviews"]

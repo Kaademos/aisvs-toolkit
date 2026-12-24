@@ -42,6 +42,10 @@ Run these before you open a pull request. CI runs the same checks on
 [CircleCI](https://circleci.com/); the configuration is in
 [`.circleci/config.yml`](.circleci/config.yml).
 
+GitHub Actions is turned off for this repository, so do not add workflows under
+`.github/workflows/`. The workflow in [`starter-kit/`](starter-kit/README.md) is a
+template for adopters who use GitHub Actions in their own repositories.
+
 ```bash
 uv run ruff format .          # format the code
 uv run ruff check .           # lint
@@ -123,9 +127,22 @@ YAML file per chapter. Each requirement has five fields: `build`, `why`,
 - **Stay vendor-neutral.** Name open standards and formats where they help. Do not name
   commercial products.
 - **Make `test` something a person can do**, with the result they should expect.
+- **Do not let a missing prerequisite make a requirement "not applicable".** If a team
+  has not built something the requirement depends on, the requirement is unmet.
+  `applies_when` describes the application, not the team's progress.
+- **Say when you are interpreting.** If the requirement wording can be read in more
+  than one way, add an `interpretation` field that says how the guidance reads it.
+- **Check protocol details against the specification**, and name the revision you
+  checked, as the MCP chapter does.
+
 - **Make `evidence` concrete**: two or three artefacts a reviewer could open.
 - **Be accurate.** If you are not sure what a requirement means, say so in the pull
   request so a reviewer can check.
+
+Each chapter file has a `review` block. It stays `status: draft` until a security
+practitioner has reviewed the whole chapter. To record a review, set
+`status: reviewed` and add `reviewed_by` and `reviewed_on`. See
+[how the guidance is written and reviewed](docs/developer-guidance.md#how-the-guidance-is-written-and-reviewed).
 
 Length limits are in the
 [schema](src/aisvs_toolkit/guidance/guidance.schema.json). After editing, run:

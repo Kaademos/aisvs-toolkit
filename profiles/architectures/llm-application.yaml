@@ -59,6 +59,12 @@ risks:
     description: A new model version behaves differently and nobody tested it before it reached production.
   - title: No visibility
     description: Attacks and misuse go unnoticed because AI interactions are not logged or monitored.
+  - title: Sensitive information disclosure
+    description: The model reveals personal data, secrets or confidential content in its answers.
+  - title: Runaway cost and overload
+    description: Someone sends very many or very large requests to run up cost, slow the service or copy the model's behaviour.
+  - title: Untrusted models and libraries
+    description: A model or AI library from an unexpected source carries hidden behaviour or malicious code.
 focus:
   - section: C2.1
     reason: The first line of defence against prompt injection.
@@ -80,3 +86,10 @@ focus:
     reason: Logs AI requests and responses so incidents can be investigated.
   - section: C12.2
     reason: Detects and alerts on jailbreak and injection attempts.
+  - section: C11.2
+    reason: Limits what the model reveals about people and how fast one caller can query it.
+references:
+  - title: "OWASP Top 10 for LLM Applications 2025"
+    url: https://genai.owasp.org/llm-top-10/
+  - title: "OWASP LLM Prompt Injection Prevention Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html

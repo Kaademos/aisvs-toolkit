@@ -67,6 +67,8 @@ risks:
     description: Untrusted content is saved to memory and steers later tasks.
   - title: No way to stop it
     description: Nobody can halt the agent quickly when it misbehaves.
+  - title: No record of what the agent did
+    description: Actions cannot be traced to an agent, a user or an approval, so incidents cannot be investigated.
 focus:
   - section: C9.1
     reason: Limits steps, time, tokens and spend so the agent cannot run away.
@@ -90,3 +92,16 @@ focus:
     reason: Logs AI requests and responses so incidents can be investigated.
   - section: C12.2
     reason: Detects and alerts on jailbreak and injection attempts.
+  - section: C12.4
+    reason: Records agent actions, approvals and stop events so they can be traced.
+  - section: C8.3
+    reason: Lets you reset or quarantine agent memory that has been poisoned.
+  - section: C7.3
+    reason: Stops agent output from leaking data or triggering requests to outside addresses.
+references:
+  - title: "OWASP Top 10 for Agentic Applications for 2026"
+    url: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+  - title: "OWASP Agentic AI: Threats and Mitigations"
+    url: https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/
+  - title: "OWASP Top 10 for LLM Applications 2025"
+    url: https://genai.owasp.org/llm-top-10/

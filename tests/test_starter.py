@@ -31,6 +31,8 @@ CAPABILITIES = {
     "model_training": False,
     "self_hosted_models": False,
     "sensitive_data": False,
+    "production": False,
+    "high_assurance": False,
     "ai_assisted_coding": False,
 }
 
@@ -229,7 +231,7 @@ def test_worked_example_validates(capsys):
     args = ["validate", "--profile", str(EXAMPLE_PROFILE), "--repository", str(EXAMPLE.parent)]
     assert main([*args, "--today", "2026-12-24"]) == 0
     out = capsys.readouterr().out
-    assert "Evidence-backed coverage: 47%" in out
+    assert "Evidence-backed coverage: 48%" in out
     assert "Validation passed: 0 error(s), 1 warning(s)" in out
     # The same files fail once the accepted risk has expired, and in strict mode.
     assert main([*args, "--today", "2027-03-02"]) == 1

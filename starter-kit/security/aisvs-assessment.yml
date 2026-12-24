@@ -21,6 +21,8 @@ capabilities:
   model_training: false
   self_hosted_models: false
   sensitive_data: false
+  production: false
+  high_assurance: false
   ai_assisted_coding: false
 
 # Chapters you exclude. Each exclusion needs a justification.

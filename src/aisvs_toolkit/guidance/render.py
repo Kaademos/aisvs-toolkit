@@ -10,7 +10,7 @@ import json
 import textwrap
 from typing import Any
 
-from aisvs_toolkit.guidance.model import LABELS, Guidance, GuidanceError
+from aisvs_toolkit.guidance.model import LABELS, Guidance, GuidanceError, Review
 from aisvs_toolkit.guidance.profiles import ArchitectureProfile
 
 WIDTH = 98
@@ -37,6 +37,15 @@ _DISCLAIMER = (
     "part of the standard and not a replacement for it."
 )
 
+_REVIEW_DOC = "../../docs/developer-guidance.md#how-the-guidance-is-written-and-reviewed"
+_REVIEW_NOTE = {
+    "draft": (
+        "The text was checked against the requirement wording and public sources. Treat it "
+        "as a starting point and tell us what is wrong."
+    ),
+    "reviewed": "Corrections are still welcome.",
+}
+
 
 def _wrap(text: str, initial: str = "", subsequent: str = "") -> str:
     return textwrap.fill(
@@ -61,8 +70,14 @@ def anchor(requirement_id: str) -> str:
     return requirement_id.lower().replace(".", "")
 
 
-def chapter_page(chapter: dict[str, Any], guidance: dict[str, Guidance], version: str) -> str:
+def chapter_page(
+    chapter: dict[str, Any],
+    guidance: dict[str, Guidance],
+    version: str,
+    review: Review | None = None,
+) -> str:
     """Markdown page for one chapter."""
+    review = review or Review()
     lines = [
         _HEADER.format(source=f"`{chapter['id']}.yaml`"),
         f"# {chapter['id']}: {_escape(chapter['title'])}",
@@ -70,6 +85,8 @@ def chapter_page(chapter: dict[str, Any], guidance: dict[str, Guidance], version
         _wrap(_escape(chapter["objective"])),
         "",
         _wrap(_DISCLAIMER.format(version=version)),
+        "",
+        _wrap(f"**Review status.** {review.label}. {_REVIEW_NOTE[review.status]}"),
         "",
         "[Back to the chapter list](README.md)",
     ]
@@ -92,11 +109,18 @@ def chapter_page(chapter: dict[str, Any], guidance: dict[str, Guidance], version
                 lines += ["", _wrap(f"**{LABELS[key]}.** {getattr(entry, key)}")]
             lines += ["", f"**{LABELS['evidence']}.**", ""]
             lines += [_wrap(item, "- ", "  ") for item in entry.evidence]
+            if entry.interpretation:
+                lines += ["", _wrap(f"**{LABELS['interpretation']}.** {entry.interpretation}")]
     return "\n".join(lines) + "\n"
 
 
-def index_page(catalog: dict[str, Any], guidance: dict[str, Guidance]) -> str:
+def index_page(
+    catalog: dict[str, Any],
+    guidance: dict[str, Guidance],
+    reviews: dict[str, Review] | None = None,
+) -> str:
     """Markdown index of the chapter pages."""
+    reviews = reviews or {}
     version = catalog["standard"]["version"]
     lines = [
         _HEADER.format(source="the chapter `.yaml` files"),
@@ -113,8 +137,15 @@ def index_page(catalog: dict[str, Any], guidance: dict[str, Guidance]) -> str:
             "(../../docs/developer-guidance.md)."
         ),
         "",
-        "| Chapter | Title | Requirements | Level 1 | Level 2 | Level 3 |",
-        "| --- | --- | --- | --- | --- | --- |",
+        _wrap(
+            "The review column shows whether a security practitioner has checked a chapter. "
+            "Draft chapters have been checked against the requirement text and public "
+            "sources, but not yet signed off by a named reviewer. See [how the guidance is "
+            f"written and reviewed]({_REVIEW_DOC})."
+        ),
+        "",
+        "| Chapter | Title | Requirements | Level 1 | Level 2 | Level 3 | Review |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for chapter in catalog["chapters"]:
         active = [
@@ -123,7 +154,8 @@ def index_page(catalog: dict[str, Any], guidance: dict[str, Guidance]) -> str:
         levels = [sum(1 for r in active if r["level"] == level) for level in (1, 2, 3)]
         lines.append(
             f"| [{chapter['id']}]({chapter['id']}.md) | {_escape(chapter['title'])} "
-            f"| {len(active)} | {levels[0]} | {levels[1]} | {levels[2]} |"
+            f"| {len(active)} | {levels[0]} | {levels[1]} | {levels[2]} "
+            f"| {reviews.get(chapter['id'], Review()).status.capitalize()} |"
         )
     lines += [
         "",
@@ -136,7 +168,11 @@ def index_page(catalog: dict[str, Any], guidance: dict[str, Guidance]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def guidance_json(catalog: dict[str, Any], guidance: dict[str, Guidance]) -> str:
+def guidance_json(
+    catalog: dict[str, Any],
+    guidance: dict[str, Guidance],
+    reviews: dict[str, Review] | None = None,
+) -> str:
     """All guidance in one JSON document, keyed by requirement ID."""
     data = {
         "schema_version": SCHEMA_VERSION,
@@ -148,6 +184,14 @@ def guidance_json(catalog: dict[str, Any], guidance: dict[str, Guidance]) -> str
                 "AISVS Toolkit guidance. Not part of OWASP AISVS. Requirement text is not "
                 "included; join on the requirement ID with the catalogue."
             ),
+        },
+        "review": {
+            chapter: {
+                "status": review.status,
+                **({"reviewed_by": list(review.reviewed_by)} if review.reviewed_by else {}),
+                **({"reviewed_on": review.reviewed_on} if review.reviewed_on else {}),
+            }
+            for chapter, review in (reviews or {}).items()
         },
         "requirements": {rid: entry.to_dict() for rid, entry in guidance.items()},
     }
@@ -242,6 +286,17 @@ def profile_page(
             f"[{requirement['id']}]({guidance_dir}/{chapter['id']}.md#{anchor(requirement['id'])})"
         )
         lines.append(_wrap(f"{link}: {_escape(requirement['description'])}", "- ", "  "))
+    lines += [
+        "",
+        "## Further reading",
+        "",
+        _wrap(
+            "The risks above are our summary. These public sources describe them in more "
+            "depth. They are separate publications and not part of OWASP AISVS."
+        ),
+        "",
+    ]
+    lines += [f"- [{title}]({url})" for title, url in profile.references]
     return "\n".join(lines) + "\n"
 
 
@@ -272,4 +327,6 @@ def requirement_text(
         textwrap.fill(item, width=88, initial_indent="  - ", subsequent_indent="    ")
         for item in entry.evidence
     ]
+    if entry.interpretation:
+        lines += block(f"{LABELS['interpretation']} (toolkit guidance)", entry.interpretation)
     return "\n".join(lines)

@@ -68,6 +68,8 @@ risks:
     description: Someone adds content designed to be retrieved and to mislead the answer.
   - title: Made-up sources
     description: The model invents citations, so users trust an answer that has no basis in the documents.
+  - title: Data sent out through the answer
+    description: Injected content makes the answer carry data to an outside address, for example in a link or image that loads automatically.
 focus:
   - section: C8.1
     reason: Keeps each tenant's and user's content separate in the vector database.
@@ -89,3 +91,10 @@ focus:
     reason: Logs AI requests and responses so incidents can be investigated.
   - section: C12.2
     reason: Detects and alerts on jailbreak and injection attempts.
+  - section: C7.3
+    reason: Stops answers from leaking data or triggering requests to outside addresses.
+references:
+  - title: "OWASP Top 10 for LLM Applications 2025"
+    url: https://genai.owasp.org/llm-top-10/
+  - title: "OWASP LLM Prompt Injection Prevention Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html
