@@ -51,6 +51,7 @@ path = [
     "src/aisvs_toolkit/assessment/assessment.schema.json",
     "src/aisvs_toolkit/guidance/*.schema.json",
     "src/aisvs_toolkit/starter/profile.schema.json",
+    "src/aisvs_toolkit/evidence.schema.json",
     "uv.lock",
     "NOTICE",
 ]

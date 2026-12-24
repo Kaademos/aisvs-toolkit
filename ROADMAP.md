@@ -22,8 +22,8 @@ release will be v1.0.0; until then, the version numbers below mark stages of wor
 | v0.2.0 | Assessment toolbox | Complete |
 | v0.3.0 | Developer enablement | Complete |
 | v0.4.0 | Repository integration | Complete |
-| v0.5.0 | Security as code | Next |
-| v0.6.0 | Self-service portal | Planned |
+| v0.5.0 | Security as code | Complete |
+| v0.6.0 | Self-service portal | Next |
 | v1.0.0 | First stable release | Planned |
 
 ## Releases in detail
@@ -91,10 +91,18 @@ an account and are candidates for v1.0.0, when release tags exist to pin to.
 
 ### v0.5.0: Security as code
 
-- [ ] More `aisvs` commands: `init`, `scope`, `assess`, `report`, `export`, `diff`
-      (`validate` and `issues` arrived in v0.4.0)
-- [ ] Clear separation of automated evidence and manually reviewed evidence
-- [ ] Mapping of example tests to exact requirements
+- [x] `aisvs` commands: `init`, `scope`, `show`, `assess`, `report`, `export` and
+      `diff`, next to `validate` and `issues` from v0.4.0
+- [x] Automated evidence kept apart from reviewed status: test results live in an
+      evidence file, a passing test never changes a status, a failing test contradicts
+      "verified"
+- [x] Tests mapped to exact requirements with a pytest marker that ships with the
+      package and rejects unknown or retired IDs
+- [x] Evidence file format with a JSON Schema, so other test runners can write it
+
+Not included: a command that runs your tests for you. Your test runner does that; the
+evidence file is the interface. Ready-made adapters for other tools are not included
+either.
 
 ### v0.6.0: Self-service portal
 

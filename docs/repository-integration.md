@@ -26,7 +26,9 @@ your-application/
     └── pull_request_template.md
 ```
 
-All of these are in the [starter kit](../starter-kit/README.md), ready to copy.
+All of these are in the [starter kit](../starter-kit/README.md), ready to copy. The
+two files under `security/` can also be created with `aisvs init`; see the
+[command reference](cli.md).
 
 ## 1. Describe the application
 
@@ -141,6 +143,10 @@ Errors fail the check. Warnings are printed and do not fail it, unless you add
 | `gap-without-plan` | Warning | A failed or partial requirement has no ticket, remediation item or accepted risk |
 | `remediation-overdue` | Warning | A remediation item is past its due date and not done |
 | `review-overdue` | Warning | The next review date has passed |
+| `automated-test-failing` | Error | With `--evidence`: a requirement is marked verified but a linked test is failing |
+| `automated-evidence-missing` | Warning | With `--evidence`: verified by automated test, but no linked test ran |
+| `evidence-invalid`, `evidence-version` | Error | With `--evidence`: the evidence file is unreadable or for another AISVS version |
+| `evidence-unknown` | Warning | With `--evidence`: a test is linked to an ID that is not an active requirement |
 | `profile-unanswered` | Warning | A capability question has no answer in the profile |
 | `profile-level` | Warning | The target level is lower than the questionnaire suggests |
 
@@ -153,8 +159,9 @@ runs weekly for this reason; on CircleCI, add a
 
 - It does not require a minimum coverage. A new assessment with nothing verified
   passes. The aim is honest records, and a pass mark would reward ticking boxes.
-- It does not test your application. Link your own tests as evidence; see the
-  [verification examples](../examples/verification/README.md).
+- It does not test your application. Run your own tests, link them to requirements and
+  pass the results with `--evidence`; see
+  [automated and reviewed evidence](cli.md#automated-and-reviewed-evidence).
 - It does not replace review. A person still decides whether the evidence is enough.
 
 ### Options
@@ -164,6 +171,7 @@ runs weekly for this reason; on CircleCI, add a
 | `--repository DIR` | Root of the application repository. Default: current folder |
 | `--profile FILE` | Default: `security/aisvs-profile.yml` |
 | `--assessment FILE` | Default: the path in the profile, or `security/aisvs-assessment.yml` |
+| `--evidence FILE` | Compare the assessment with automated test results. See [automated and reviewed evidence](cli.md#automated-and-reviewed-evidence) |
 | `--strict` | Treat warnings as errors |
 | `--format github` | Also print annotations for GitHub Actions |
 | `--today YYYY-MM-DD` | Date used for expiry checks. Default: today |
@@ -245,8 +253,6 @@ uv run aisvs-toolbox build \
 
 ## Limits
 
-- The `aisvs` command has two subcommands today, `validate` and `issues`. More are
-  planned for v0.5.0; see the [roadmap](../ROADMAP.md).
 - There is no CircleCI orb or reusable GitHub workflow yet. The CI files are templates
   to copy.
 - The GitHub Actions template has been checked for syntax only and has not been run on

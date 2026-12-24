@@ -21,6 +21,7 @@ Start here to find the right guide.
 | [Verification examples](../examples/verification/README.md) | Automated tests linked to requirements, to copy and adapt |
 | [Repository integration](repository-integration.md) | Keeping the profile and assessment in your repository, checking them in CI and turning gaps into issues |
 | [Starter kit](../starter-kit/README.md) | The files to copy into your repository |
+| [The `aisvs` command](cli.md) | Every command, linking tests to requirements, automated and reviewed evidence, reports and exports |
 | [Assessment file format](assessment-file.md) | Keeping an assessment as a YAML file and turning it into a workbook |
 | [Getting started with the catalogue](getting-started.md) | Using the requirements as data in a spreadsheet, on the command line and in code |
 | [Catalogue format](catalogue-format.md) | Every field in the JSON, YAML and CSV files |
@@ -39,5 +40,4 @@ Start here to find the right guide.
 
 ## Coming later
 
-Guides for further command line features and the portal will be added here as those
-modules are released. See the [roadmap](../ROADMAP.md).
+A guide for the self-service portal will be added here when it is released. See the [roadmap](../ROADMAP.md).

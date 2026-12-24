@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 [![CircleCI](https://dl.circleci.com/status-badge/img/gh/Kaademos/aisvs-toolkit/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/Kaademos/aisvs-toolkit/tree/main)
 [![AISVS version](https://img.shields.io/badge/OWASP%20AISVS-v1.01-blue)](https://github.com/OWASP/AISVS/tree/v1.01/1.01/en)
-[![Status](https://img.shields.io/badge/status-early%20development%20(v0.4.0)-orange)](ROADMAP.md)
+[![Status](https://img.shields.io/badge/status-early%20development%20(v0.5.0)-orange)](ROADMAP.md)
 [![Code licence](https://img.shields.io/badge/code%20licence-Apache%202.0-blue)](LICENSES/Apache-2.0.txt)
 [![Content licence](https://img.shields.io/badge/content%20licence-CC%20BY--SA%204.0-green)](LICENSES/CC-BY-SA-4.0.txt)
 [![REUSE 3.3](https://img.shields.io/badge/REUSE-3.3%20checked%20in%20CI-brightgreen)](LICENSING.md#how-licences-are-recorded)
@@ -35,7 +35,7 @@ The project is built in stages. Only the items marked **Available** exist right 
 | [Requirements catalogue](catalog/README.md) | Every AISVS v1.01 requirement as JSON, YAML and CSV | **Available** |
 | [Developer guidance](docs/developer-guidance.md) | For each requirement: what to build, why, how to test it and what evidence to keep. Plus architecture profiles and verification examples | **Available** |
 | [Starter kit for your repository](docs/repository-integration.md) | Application profile, a CI check for CircleCI and GitHub Actions, issue drafts for gaps, and a pull request checklist | **Available** |
-| CLI | More `aisvs` commands: create, scope, report on and compare assessments | Planned for v0.5.0 |
+| [`aisvs` command line tool](docs/cli.md) | Create, scope, record, check, report on and export an assessment, and compare AISVS versions. Keeps automated test results apart from reviewed status | **Available** |
 | Self-service portal | Browser-based assessment and portfolio view | Planned for v0.6.0 |
 
 See the [roadmap](ROADMAP.md) for details.
@@ -92,6 +92,23 @@ Once the first assessment is done, keep it next to the code so it stays current.
 
 The [repository integration guide](docs/repository-integration.md) walks through each
 step. The check looks at the integrity of your records. It does not set a pass mark.
+
+## Work from the command line
+
+```bash
+pipx install "git+https://github.com/Kaademos/aisvs-toolkit@develop"
+
+aisvs init --name my-app --owner "My team" --architecture rag   # create the files
+aisvs scope --level 1                                           # what to review first
+aisvs show C2.1.4                                               # what a requirement means
+aisvs assess C2.1.4 --status verified --evidence tests/test_limits.py
+aisvs validate                                                  # the check CI runs
+aisvs report --output aisvs-report.md
+```
+
+Link your tests to requirements with `@pytest.mark.aisvs("C2.1.4")` and the report shows
+test results next to the status a person recorded. A passing test never marks a
+requirement as verified by itself. See the [command reference](docs/cli.md).
 
 ## Use the requirements catalogue
 
@@ -155,6 +172,7 @@ Two points that often cause confusion:
 | Write an automated test for a requirement | [Verification examples](examples/verification/README.md) |
 | Keep an assessment in my repository and check it in CI | [Repository integration](docs/repository-integration.md) |
 | Copy the profile, CI and issue templates | [Starter kit](starter-kit/README.md) |
+| Use the `aisvs` command, link tests to requirements, write a report | [Command reference](docs/cli.md) |
 | Know every field of the assessment file | [Assessment file format](docs/assessment-file.md) |
 | Use the requirements as data | [Getting started with the catalogue](docs/getting-started.md) |
 | Understand every field in the data files | [Catalogue format](docs/catalogue-format.md) |

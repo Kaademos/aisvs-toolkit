@@ -41,6 +41,9 @@ uv run pytest --aisvs-evidence aisvs-evidence.json
 
 ```json
 {
+  "schema_version": "1.0.0",
+  "standard": { "id": "OWASP-AISVS", "version": "1.01" },
+  "tool": "pytest",
   "note": "Automated test results. A passing test is evidence for the behaviour it checks, not proof that the whole requirement is met.",
   "requirements": {
     "C9.2.1": [
@@ -62,15 +65,16 @@ uv run pytest --aisvs-evidence aisvs-evidence.json
    the control must hold even when the model misbehaves, so do not rely on a real model
    behaving well during the test.
 2. **A marker links the test to the requirement.** `@pytest.mark.aisvs("C9.2.1")` says
-   which requirement the test helps to verify. [`conftest.py`](conftest.py) defines the
-   marker and refuses anything that is not a requirement ID.
-3. **The result becomes evidence.** The `--aisvs-evidence` file, or your normal CI test
-   report, is what you link in the assessment.
+   which requirement the test helps to verify. The marker comes with AISVS Toolkit and
+   refuses anything that is not an active requirement.
+3. **The result becomes evidence.** `aisvs validate --evidence` and `aisvs report
+   --evidence` read the file and compare it with your assessment. See
+   [automated and reviewed evidence](../../docs/cli.md#automated-and-reviewed-evidence).
 
 ## Use the pattern in your project
 
-1. Copy [`conftest.py`](conftest.py) next to your tests. If you already have one, copy
-   its contents into yours.
+1. Install AISVS Toolkit in your test environment. The marker and the
+   `--aisvs-evidence` option are then available; see [install](../../docs/cli.md#install).
 2. Find the place in your code where the control sits: the input check, the output
    parser, the retriever, the agent loop.
 3. Replace your model client with a fake that returns the bad case you want to test.

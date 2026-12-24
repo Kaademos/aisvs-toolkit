@@ -10,7 +10,7 @@ import json
 import textwrap
 from typing import Any
 
-from aisvs_toolkit.guidance.model import LABELS, Guidance
+from aisvs_toolkit.guidance.model import LABELS, Guidance, GuidanceError
 from aisvs_toolkit.guidance.profiles import ArchitectureProfile
 
 WIDTH = 98
@@ -243,3 +243,33 @@ def profile_page(
         )
         lines.append(_wrap(f"{link}: {_escape(requirement['description'])}", "- ", "  "))
     return "\n".join(lines) + "\n"
+
+
+def requirement_text(
+    catalog: dict[str, Any], guidance: dict[str, Guidance], requirement_id: str
+) -> str:
+    """One requirement and its guidance as plain text, for a terminal."""
+    version = catalog["standard"]["version"]
+    requirement_id = requirement_id.removeprefix(f"v{version}-")
+    requirements = {
+        r["id"]: r for c in catalog["chapters"] for s in c["sections"] for r in s["requirements"]
+    }
+    if requirement_id not in guidance:
+        known = "it was removed from AISVS" if requirement_id in requirements else "unknown ID"
+        raise GuidanceError(f"no guidance for {requirement_id} ({known})")
+    requirement, entry = requirements[requirement_id], guidance[requirement_id]
+
+    def block(label: str, text: str) -> list[str]:
+        body = textwrap.fill(text, width=88, initial_indent="  ", subsequent_indent="  ")
+        return ["", label, body]
+
+    lines = [f"{requirement_id} (Level {requirement['level']}, OWASP AISVS {version})"]
+    lines += block("Requirement (OWASP AISVS text)", requirement["description"])
+    for key in ("build", "why", "applies_when", "test"):
+        lines += block(f"{LABELS[key]} (toolkit guidance)", getattr(entry, key))
+    lines += ["", f"{LABELS['evidence']} (toolkit guidance)"]
+    lines += [
+        textwrap.fill(item, width=88, initial_indent="  - ", subsequent_indent="    ")
+        for item in entry.evidence
+    ]
+    return "\n".join(lines)

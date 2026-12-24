@@ -11,6 +11,8 @@ import sys
 
 from conftest import ROOT
 
+from aisvs_toolkit.evidence import load_evidence
+
 EXAMPLES = ROOT / "examples" / "verification"
 
 
@@ -46,12 +48,35 @@ def test_readme_lists_exactly_the_requirements_the_examples_cover():
     assert listed == marked
 
 
-def test_marker_rejects_something_that_is_not_a_requirement_id(tmp_path):
-    for name in ("conftest.py", "toy_assistant.py"):
-        (tmp_path / name).write_text((EXAMPLES / name).read_text("utf-8"), "utf-8")
-    (tmp_path / "test_bad.py").write_text(
-        'import pytest\n\n@pytest.mark.aisvs("nine point one")\ndef test_x():\n    pass\n', "utf-8"
+def test_marker_rejects_ids_that_are_not_active_requirements(tmp_path):
+    test = "import pytest\n\n@pytest.mark.aisvs({id!r})\ndef test_x():\n    pass\n"
+    for requirement_id, message in [
+        ("nine point one", "is not in OWASP AISVS 1.01"),
+        ("C99.1.1", "is not in OWASP AISVS 1.01"),
+        ("C10.2.6", "was removed from OWASP AISVS 1.01"),
+    ]:
+        (tmp_path / "test_bad.py").write_text(test.format(id=requirement_id), "utf-8")
+        result = _run(cwd=tmp_path)
+        assert result.returncode != 0
+        assert message in result.stdout + result.stderr
+
+
+def test_failed_and_skipped_tests_are_recorded(tmp_path):
+    (tmp_path / "test_mixed.py").write_text(
+        "import pytest\n\n"
+        "@pytest.mark.aisvs('C2.1.4', 'C7.1.1')\ndef test_ok():\n    pass\n\n"
+        "@pytest.mark.aisvs('C2.1.4')\ndef test_bad():\n    assert False\n\n"
+        "@pytest.mark.aisvs('C9.1.2')\n@pytest.mark.skip\ndef test_later():\n    pass\n\n"
+        "def test_unrelated():\n    pass\n",
+        "utf-8",
     )
-    result = _run(cwd=tmp_path)
-    assert result.returncode != 0
-    assert "is not an AISVS requirement ID" in result.stdout + result.stderr
+    target = tmp_path / "evidence.json"
+    assert _run("--aisvs-evidence", str(target), cwd=tmp_path).returncode == 1
+    evidence = load_evidence(target)
+    assert evidence.tool == "pytest" and evidence.version == "1.01"
+    assert evidence.state("C2.1.4") == "failing" and evidence.summary("C2.1.4") == (
+        "1 passed, 1 failed"
+    )
+    assert evidence.state("C7.1.1") == "passing"
+    assert evidence.state("C9.1.2") == "not run" and evidence.summary("C9.1.2") == "1 skipped"
+    assert evidence.state("C1.1.1") == "none" and evidence.summary("C1.1.1") == ""

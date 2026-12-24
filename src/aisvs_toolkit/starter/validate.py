@@ -27,6 +27,7 @@ from aisvs_toolkit.assessment.model import (
     load_assessment,
 )
 from aisvs_toolkit.assessment.scoring import Scorecard, score
+from aisvs_toolkit.evidence import AUTOMATED_METHODS, Evidence, EvidenceError, load_evidence
 from aisvs_toolkit.starter.profile import DEFAULT_ASSESSMENT, Profile, ProfileError, load_profile
 
 ERROR, WARNING = "error", "warning"
@@ -47,6 +48,7 @@ class Report:
     profile: Profile | None = None
     assessment: Assessment | None = None
     scorecard: Scorecard | None = None
+    evidence: Evidence | None = None
 
     def add(self, level: str, code: str, message: str, file: Path | str = "") -> None:
         self.findings.append(Finding(level, code, message, str(file)))
@@ -240,16 +242,79 @@ def _check_assessment(
         report.add(WARNING, "review-overdue", f"next review date {review} has passed", path)
 
 
+def _check_evidence(
+    report: Report,
+    assessment: Assessment,
+    evidence: Evidence,
+    catalog: dict[str, Any],
+    path: Path,
+    evidence_path: Path,
+) -> None:
+    """Compare what the assessment claims with what the automated tests showed.
+
+    A passing test never changes a status. A failing test contradicts "verified".
+    """
+    if evidence.version != assessment.version:
+        report.add(
+            ERROR,
+            "evidence-version",
+            f"evidence is for AISVS {evidence.version} but the assessment is for "
+            f"{assessment.version}",
+            evidence_path,
+        )
+        return
+    active = {
+        r["id"]
+        for c in catalog["chapters"]
+        for s in c["sections"]
+        for r in s["requirements"]
+        if r["status"] == "active"
+    }
+    if unknown := sorted(set(evidence.requirements) - active):
+        report.add(
+            WARNING,
+            "evidence-unknown",
+            f"tests are linked to IDs that are not active requirements: {_ids(unknown)}",
+            evidence_path,
+        )
+    verified = {
+        rid: result for rid, result in assessment.results.items() if result.status == "verified"
+    }
+    failing = [rid for rid in verified if evidence.state(rid) == "failing"]
+    if failing:
+        report.add(
+            ERROR,
+            "automated-test-failing",
+            f"marked verified but an automated test for it is failing: {_ids(failing)}",
+            path,
+        )
+    missing = [
+        rid
+        for rid, result in verified.items()
+        if result.method in AUTOMATED_METHODS and evidence.state(rid) in ("none", "not run")
+    ]
+    if missing:
+        report.add(
+            WARNING,
+            "automated-evidence-missing",
+            "verified by automated test, but no linked test ran in the evidence file: "
+            f"{_ids(missing)}",
+            path,
+        )
+
+
 def validate(
     repository: Path,
     profile_path: Path,
     assessment_path: Path | None = None,
     today: dt.date | None = None,
+    evidence_path: Path | None = None,
 ) -> Report:
     """Check the profile and, when there is one, the assessment.
 
     ``assessment_path`` overrides the path named in the profile. Paths in the profile
-    are relative to ``repository``.
+    are relative to ``repository``. With ``evidence_path``, automated test results are
+    compared with the assessment.
     """
     today = today or dt.date.today()
     report = Report()
@@ -289,4 +354,11 @@ def validate(
         return report
     _check_consistency(report, profile, assessment, path)
     _check_assessment(report, assessment, catalog, path, today)
+    if evidence_path is not None:
+        try:
+            report.evidence = load_evidence(evidence_path)
+        except (EvidenceError, OSError) as exc:
+            report.add(ERROR, "evidence-invalid", str(exc), evidence_path)
+        else:
+            _check_evidence(report, assessment, report.evidence, catalog, path, evidence_path)
     return report

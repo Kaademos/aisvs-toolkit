@@ -20,7 +20,9 @@ next to the code and is checked on every change.
 
 ## Set it up
 
-1. **Copy the files** you want into your repository, keeping the folder names. Use one
+1. **Copy the files** you want into your repository, keeping the folder names. You can
+   create the two `security/` files with [`aisvs init`](../docs/cli.md#aisvs-init)
+   instead of copying them. Use one
    CI file, not both. If you already have a CI configuration or a pull request
    template, merge the contents into yours.
 2. **Fill in `security/aisvs-profile.yml`.** Change the name and owner, choose the

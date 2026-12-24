@@ -16,6 +16,35 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 No version has been tagged yet. The first tagged release will be v1.0.0. The headings
 below mark completed stages of the [roadmap](ROADMAP.md).
 
+### Stage v0.5.0: Security as code
+
+#### Added
+
+- `aisvs init`: create the profile and assessment files, from options or by answering
+  questions in a terminal.
+- `aisvs scope`: list the requirements in scope, with the architecture profile's focus
+  sections first.
+- `aisvs show`: explain one requirement using the developer guidance.
+- `aisvs assess`: record results in the assessment file while keeping its comments and
+  layout.
+- `aisvs report`: Markdown report with coverage, verification methods, automated test
+  results, gaps, accepted risks and validation findings.
+- `aisvs export`: CSV, JSON or the Excel workbook.
+- `aisvs diff`: compare two catalogue versions and mark requirements already assessed.
+- pytest plugin shipped with the package: the `aisvs` marker links a test to
+  requirements and `--aisvs-evidence` writes results per requirement.
+- Evidence file format with a JSON Schema.
+- `aisvs validate --evidence`: fails when a requirement is marked verified but a linked
+  test is failing, and warns when a claimed automated test did not run.
+- Documentation: command reference (`docs/cli.md`).
+
+#### Changed
+
+- The verification examples use the packaged pytest plugin. Their local `conftest.py`
+  is removed.
+- The marker now rejects IDs that are not active requirements, including retired ones.
+- The evidence file has `schema_version`, `standard` and `tool` fields.
+
 ### Stage v0.4.0: Repository integration
 
 #### Added

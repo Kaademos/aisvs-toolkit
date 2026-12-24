@@ -9,13 +9,18 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import textwrap
 from pathlib import Path
 
 from aisvs_toolkit.assessment.model import AssessmentError, load_questionnaire
-from aisvs_toolkit.guidance.model import LABELS, GuidanceError, load_guidance
+from aisvs_toolkit.guidance.model import GuidanceError, load_guidance
 from aisvs_toolkit.guidance.profiles import load_profiles
-from aisvs_toolkit.guidance.render import chapter_page, guidance_json, index_page, profile_page
+from aisvs_toolkit.guidance.render import (
+    chapter_page,
+    guidance_json,
+    index_page,
+    profile_page,
+    requirement_text,
+)
 
 DEFAULT_VERSION = "1.01"
 
@@ -72,27 +77,7 @@ def cmd_check(args: argparse.Namespace) -> int:
 def cmd_show(args: argparse.Namespace) -> int:
     catalog = _catalog(args)
     guidance = load_guidance(args.root / "guidance" / f"v{args.version}", catalog)
-    requirement_id = args.requirement.removeprefix(f"v{args.version}-")
-    requirements = {
-        r["id"]: r for c in catalog["chapters"] for s in c["sections"] for r in s["requirements"]
-    }
-    if requirement_id not in guidance:
-        known = "it was removed from AISVS" if requirement_id in requirements else "unknown ID"
-        print(f"error: no guidance for {requirement_id} ({known})", file=sys.stderr)
-        return 2
-    requirement, entry = requirements[requirement_id], guidance[requirement_id]
-
-    def block(label: str, text: str) -> None:
-        print(f"\n{label}")
-        print(textwrap.fill(text, width=88, initial_indent="  ", subsequent_indent="  "))
-
-    print(f"{requirement_id} (Level {requirement['level']}, OWASP AISVS {args.version})")
-    block("Requirement (OWASP AISVS text)", requirement["description"])
-    for key in ("build", "why", "applies_when", "test"):
-        block(f"{LABELS[key]} (toolkit guidance)", getattr(entry, key))
-    print(f"\n{LABELS['evidence']} (toolkit guidance)")
-    for item in entry.evidence:
-        print(textwrap.fill(item, width=88, initial_indent="  - ", subsequent_indent="    "))
+    print(requirement_text(catalog, guidance, args.requirement))
     return 0
 
 

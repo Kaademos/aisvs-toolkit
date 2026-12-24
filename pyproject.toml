@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aisvs-toolkit"
-version = "0.4.0"
+version = "0.5.0"
 description = "Tools that help development teams adopt the OWASP AI Security Verification Standard (AISVS)."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -22,7 +22,12 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Topic :: Security",
 ]
-dependencies = ["PyYAML>=6.0", "jsonschema>=4.21", "openpyxl>=3.1"]
+dependencies = [
+    "PyYAML>=6.0",
+    "jsonschema>=4.21",
+    "openpyxl>=3.1",
+    "ruamel-yaml>=0.18",
+]
 
 [project.urls]
 Repository = "https://github.com/Kaademos/aisvs-toolkit"
@@ -33,6 +38,10 @@ aisvs = "aisvs_toolkit.cli:main"
 aisvs-catalog = "aisvs_toolkit.catalog.cli:main"
 aisvs-guidance = "aisvs_toolkit.guidance.cli:main"
 aisvs-toolbox = "aisvs_toolkit.toolbox.cli:main"
+
+# Loaded by pytest automatically: the `aisvs` marker and `--aisvs-evidence`.
+[project.entry-points.pytest11]
+aisvs = "aisvs_toolkit.pytest_plugin"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.8", "formulas>=1.2", "reuse[charset-normalizer]>=6"]
