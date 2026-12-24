@@ -39,10 +39,8 @@ chooses **File → Make a copy** to start an assessment.
 - Colours and column widths can look slightly different from Excel.
 - The chart on the Scorecard is converted by Google Sheets and may need resizing.
 
-The workbook is tested automatically with a formula engine, and its formulas were
-recalculated in LibreOffice Calc with the same results and no errors. It is built from
-functions that Excel and Google Sheets share. It has not been opened by this project in
-Google Sheets or Microsoft Excel themselves. If something does not work, please
+The workbook is tested, and its formulas were recalculated in LibreOffice Calc with the same results and no errors. It is built from
+functions that Excel and Google Sheets share. It has been opened by this project in Google Sheets and Microsoft Excel. If something does not work, please
 [open an issue](https://github.com/Kaademos/aisvs-toolkit/issues/new/choose).
 
 ## Sharing and licence
