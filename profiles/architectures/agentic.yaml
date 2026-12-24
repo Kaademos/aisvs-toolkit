@@ -1,0 +1,107 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+# Architecture profile for OWASP AISVS 1.01.
+# AISVS Toolkit guidance, not part of the standard. A profile shows where to start.
+# It never takes a requirement out of scope.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+id: agentic
+title: Agentic application
+summary: >-
+  An application where the model decides what to do next and acts through tools, such as
+  calling APIs, running code, reading and writing files or sending messages. It often
+  runs several steps without a person checking each one, and may keep memory between
+  tasks or work with other agents.
+use_cases:
+  - An assistant that books, buys, sends or changes things for a user
+  - A coding or operations agent that runs commands and edits files
+  - A workflow where several agents hand tasks to each other
+capabilities:
+  llm: true
+  agentic: true
+diagram: |
+  flowchart LR
+    user([User]) --> runtime[Agent runtime]
+    runtime --> model[[Language model]]
+    model --> runtime
+    runtime --> policy{Policy and approval}
+    policy -->|allowed| tools[Tools in sandboxes]
+    policy -->|needs approval| human([Human approver])
+    human --> policy
+    tools --> systems[(External systems)]
+    tools --> runtime
+    runtime --> memory[(Agent memory)]
+    runtime --> logs[(Logs and monitoring)]
+components:
+  - name: Agent runtime
+    description: The loop that sends context to the model, reads the action it proposes and runs it. Budgets and limits are enforced here, not by the model.
+  - name: Language model
+    description: Proposes the next step. Its proposals are untrusted until checked.
+  - name: Policy and approval
+    description: Decides whether a proposed action is allowed for this user and task, and stops high-impact actions until a person approves them.
+  - name: Tools in sandboxes
+    description: The functions the agent can call, each isolated and given only the access it needs.
+  - name: External systems
+    description: The APIs, databases, files and services the tools act on.
+  - name: Agent memory
+    description: State kept between steps or tasks. Whatever is written here can influence later behaviour.
+trust_boundaries:
+  - Between the model and the runtime. The model proposes; the runtime decides. Never let model output be executed without a check outside the model.
+  - Between tool output and the agent. Web pages, files and API responses can carry instructions, so treat tool results as untrusted input.
+  - Between the agent and the systems it acts on. The agent should act with the user's permissions or less, never with a broad service account.
+  - Between agents, and between an agent and its memory. One compromised agent or one poisoned memory entry should not spread.
+risks:
+  - title: Hijacked actions
+    description: Injected instructions in a tool result or document make the agent perform an action the user never asked for.
+  - title: Too much authority
+    description: The agent can reach more tools, data or permissions than the task needs, so one mistake has a large effect.
+  - title: Irreversible actions without approval
+    description: The agent deletes, pays, sends or deploys without a person confirming.
+  - title: Runaway execution
+    description: Loops, recursion or repeated tool calls burn money and resources or flood other systems.
+  - title: Poisoned memory
+    description: Untrusted content is saved to memory and steers later tasks.
+  - title: No way to stop it
+    description: Nobody can halt the agent quickly when it misbehaves.
+  - title: No record of what the agent did
+    description: Actions cannot be traced to an agent, a user or an approval, so incidents cannot be investigated.
+focus:
+  - section: C9.1
+    reason: Limits steps, time, tokens and spend so the agent cannot run away.
+  - section: C9.2
+    reason: Requires human approval before high-impact or irreversible actions.
+  - section: C9.3
+    reason: Isolates tools and checks what they return.
+  - section: C9.6
+    reason: Gives you a way to stop the agent immediately.
+  - section: C9.5
+    reason: Keeps the agent within the permissions of the user it acts for.
+  - section: C9.4
+    reason: Gives each agent its own identity so actions can be attributed.
+  - section: C2.1
+    reason: Treats user input, documents and tool results as untrusted.
+  - section: C8.2
+    reason: Controls what may be written to agent memory.
+  - section: C7.1
+    reason: Validates model output before the runtime acts on it.
+  - section: C12.1
+    reason: Logs AI requests and responses so incidents can be investigated.
+  - section: C12.2
+    reason: Detects and alerts on jailbreak and injection attempts.
+  - section: C12.4
+    reason: Records agent actions, approvals and stop events so they can be traced.
+  - section: C8.3
+    reason: Lets you reset or quarantine agent memory that has been poisoned.
+  - section: C7.3
+    reason: Stops agent output from leaking data or triggering requests to outside addresses.
+references:
+  - title: "OWASP Top 10 for Agentic Applications for 2026"
+    url: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+  - title: "OWASP Agentic AI: Threats and Mitigations"
+    url: https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/
+  - title: "OWASP Top 10 for LLM Applications 2025"
+    url: https://genai.owasp.org/llm-top-10/

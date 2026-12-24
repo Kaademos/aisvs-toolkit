@@ -1,0 +1,61 @@
+# AISVS assessment: the result for each requirement, with evidence.
+# Format: https://github.com/Kaademos/aisvs-toolkit/blob/main/docs/assessment-file.md
+#
+# The standard version, target level, capabilities and application name must match
+# security/aisvs-profile.yml. `aisvs validate` checks that.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+
+application:
+  name: my-application # CHANGE ME
+
+target_level: 1
+
+capabilities:
+  llm: true
+  rag: false
+  agentic: false
+  mcp: false
+  model_training: false
+  self_hosted_models: false
+  sensitive_data: false
+  production: false
+  high_assurance: false
+  ai_assisted_coding: false
+
+# Chapters you exclude. Each exclusion needs a justification.
+# scope:
+#   C1:
+#     in_scope: false
+#     justification: We do not train or fine-tune models.
+
+# One entry per requirement you have assessed. Anything not listed is "not_assessed".
+# status: verified, partial, failed, not_assessed or not_applicable.
+# "verified" needs evidence. "not_applicable" needs a reason in notes.
+results: {}
+#   C2.1.4:
+#     status: verified
+#     method: Automated test
+#     evidence: tests/ai-security/test_input_limits.py
+#   C2.1.5:
+#     status: failed
+#     ticket: "123"
+#     notes: No character allow-list yet.
+
+# Planned work for failed and partial requirements.
+# remediation:
+#   - requirement: C2.1.5
+#     action: Add a character allow-list to the input validator.
+#     owner: my-team
+#     ticket: "123"
+#     due_date: "2027-03-31"
+
+# Risks that were formally accepted. They never turn a failed requirement into a pass.
+# exceptions:
+#   - id: EX-001
+#     requirement: C2.1.5
+#     risk: What could happen while this is not fixed.
+#     approved_by: Name of the risk owner
+#     expires_on: "2027-03-31"

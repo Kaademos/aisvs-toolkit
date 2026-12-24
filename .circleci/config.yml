@@ -1,0 +1,176 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Continuous integration for AISVS Toolkit.
+# Every job can be reproduced locally with the commands in CONTRIBUTING.md.
+version: 2.1
+
+parameters:
+  uv-version:
+    type: string
+    default: "0.13.6"
+  markdownlint-version:
+    type: string
+    default: "0.25.0"
+  playwright-version:
+    type: string
+    default: "1.66.1"
+
+commands:
+  install-dependencies:
+    description: Install uv and the locked project dependencies
+    steps:
+      - run:
+          name: Install uv
+          command: pip install --user "uv==<< pipeline.parameters.uv-version >>"
+      - restore_cache:
+          keys:
+            - uv-{{ .Environment.CIRCLE_JOB }}-{{ checksum "uv.lock" }}
+      - run:
+          name: Install dependencies
+          # Use the Python that ships with the image; never download another one.
+          command: uv sync --locked --no-python-downloads
+      - save_cache:
+          key: uv-{{ .Environment.CIRCLE_JOB }}-{{ checksum "uv.lock" }}
+          paths:
+            - ~/.cache/uv
+
+jobs:
+  test:
+    description: Lint, format check, tests and freshness checks for generated files
+    parameters:
+      python-version:
+        type: string
+    docker:
+      - image: cimg/python:<< parameters.python-version >>
+    resource_class: small
+    steps:
+      - checkout
+      - install-dependencies
+      - run:
+          name: Check formatting
+          command: uv run ruff format --check .
+      - run:
+          name: Lint
+          command: uv run ruff check .
+      - run:
+          name: Run tests
+          command: |
+            mkdir -p test-results
+            uv run pytest --junitxml=test-results/junit.xml
+      - store_test_results:
+          path: test-results
+      - run:
+          name: Check the catalogue matches the vendored AISVS sources
+          command: uv run aisvs-catalog check
+      - run:
+          name: Check the guidance is complete and its pages are up to date
+          command: uv run aisvs-guidance check
+      - run:
+          name: Check the workbooks match the catalogue, guidance and examples
+          command: uv run aisvs-toolbox check
+      - run:
+          name: Check the portal file is up to date
+          command: uv run aisvs-portal check
+
+  portal:
+    description: Compare the portal's JavaScript logic with the Python implementation
+    docker:
+      - image: cimg/python:3.13-node
+    resource_class: small
+    steps:
+      - checkout
+      - install-dependencies
+      - run:
+          name: Run the portal tests with Node.js
+          # Without Node.js these tests are skipped. Here they must run.
+          command: AISVS_REQUIRE_NODE=1 uv run pytest tests/test_portal.py
+
+  portal-browser:
+    description: Drive the portal in a real browser
+    docker:
+      # Official Playwright image: Chromium and its system libraries are preinstalled.
+      - image: mcr.microsoft.com/playwright:v<< pipeline.parameters.playwright-version >>-noble
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: Install the Playwright library
+          # The browser is already in the image, so no install scripts are needed.
+          command: >-
+            npm install --no-save --ignore-scripts
+            "playwright@<< pipeline.parameters.playwright-version >>"
+      - run:
+          name: Run the end-to-end test
+          command: PORTAL_OUT=portal-test-output node tests/portal/e2e.js
+      - store_artifacts:
+          path: portal-test-output
+
+  package:
+    description: Build the package and use it from a clean install
+    docker:
+      - image: cimg/python:3.13
+    resource_class: small
+    steps:
+      - checkout
+      - install-dependencies
+      - run:
+          name: Build the source archive, and the wheel from that archive
+          command: uv build --out-dir dist
+      - run:
+          name: Install the wheel on its own and run it outside the repository
+          command: |
+            uv venv /tmp/clean
+            uv pip install --python /tmp/clean/bin/python dist/*.whl
+            repo="$PWD"
+            mkdir /tmp/app && cd /tmp/app
+            /tmp/clean/bin/aisvs --version
+            /tmp/clean/bin/aisvs schema
+            /tmp/clean/bin/aisvs schema catalog --output catalog.schema.json
+            /tmp/clean/bin/aisvs init --name ci-app --owner "CI" --architecture rag
+            /tmp/clean/bin/aisvs show C2.1.1
+            /tmp/clean/bin/aisvs validate
+            /tmp/clean/bin/aisvs export --format xlsx --output ci-app.xlsx
+            /tmp/clean/bin/aisvs portal --output portal.html
+            cmp portal.html "$repo/portal/aisvs-portal-v1.01.html"
+      - store_artifacts:
+          path: dist
+
+  licensing:
+    description: Check that every file states its licence (REUSE)
+    docker:
+      - image: cimg/python:3.13
+    resource_class: small
+    steps:
+      - checkout
+      - install-dependencies
+      - run:
+          name: Run reuse lint
+          # Checks licence metadata only. It does not assess legal compatibility.
+          command: uv run reuse lint
+
+  docs:
+    description: Lint Markdown
+    docker:
+      - image: cimg/python:3.13-node
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Run markdownlint
+          command: npx --yes "markdownlint-cli2@<< pipeline.parameters.markdownlint-version >>"
+
+workflows:
+  ci:
+    jobs:
+      - test:
+          name: test-python-<< matrix.python-version >>
+          matrix:
+            parameters:
+              python-version: ["3.11", "3.13"]
+      - portal
+      - portal-browser
+      - package
+      - licensing
+      - docs

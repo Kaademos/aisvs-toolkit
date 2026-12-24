@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aisvs-toolkit"
+version = "1.0.0"
+description = "Tools that help development teams adopt the OWASP AI Security Verification Standard (AISVS)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSES/Apache-2.0.txt", "NOTICE"]
+keywords = ["aisvs", "owasp", "ai-security", "appsec", "verification"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+]
+dependencies = [
+    "PyYAML>=6.0",
+    "jsonschema>=4.21",
+    "openpyxl>=3.1",
+    "ruamel-yaml>=0.18",
+]
+
+[project.urls]
+Repository = "https://github.com/Kaademos/aisvs-toolkit"
+Changelog = "https://github.com/Kaademos/aisvs-toolkit/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/Kaademos/aisvs-toolkit/blob/main/docs/README.md"
+Issues = "https://github.com/Kaademos/aisvs-toolkit/issues"
+
+[project.scripts]
+aisvs = "aisvs_toolkit.cli:main"
+aisvs-catalog = "aisvs_toolkit.catalog.cli:main"
+aisvs-guidance = "aisvs_toolkit.guidance.cli:main"
+aisvs-toolbox = "aisvs_toolkit.toolbox.cli:main"
+aisvs-portal = "aisvs_toolkit.portal.cli:main"
+
+# Loaded by pytest automatically: the `aisvs` marker and `--aisvs-evidence`.
+[project.entry-points.pytest11]
+aisvs = "aisvs_toolkit.pytest_plugin"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8", "formulas>=1.2", "reuse[charset-normalizer]>=6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aisvs_toolkit"]
+
+# Ship the data the `aisvs` command needs, so it works when installed outside a clone.
+# The layout under `_data` mirrors the repository. See src/aisvs_toolkit/data.py.
+[tool.hatch.build.targets.wheel.force-include]
+"catalog/json" = "aisvs_toolkit/_data/catalog/json"
+"catalog/schema" = "aisvs_toolkit/_data/catalog/schema"
+"profiles" = "aisvs_toolkit/_data/profiles"
+"guidance" = "aisvs_toolkit/_data/guidance"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "PTH", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+"examples/verification/*" = ["S101"]

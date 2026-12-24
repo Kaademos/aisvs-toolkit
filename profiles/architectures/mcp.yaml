@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+# Architecture profile for OWASP AISVS 1.01.
+# AISVS Toolkit guidance, not part of the standard. A profile shows where to start.
+# It never takes a requirement out of scope.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+id: mcp
+title: MCP integration
+summary: >-
+  An application that connects a model to tools and data through the Model Context
+  Protocol (MCP). An MCP client inside the AI application talks to one or more MCP
+  servers, which expose tools, resources and prompts. You may build the client, run
+  servers, or both.
+use_cases:
+  - An AI assistant or IDE that connects to third-party MCP servers
+  - An MCP server that exposes your product's API to AI clients
+  - Internal MCP servers that give agents access to company systems
+capabilities:
+  llm: true
+  agentic: true
+  mcp: true
+diagram: |
+  flowchart LR
+    user([User]) --> host[AI application with MCP client]
+    host --> model[[Language model]]
+    model --> host
+    host -->|stdio| local[Local MCP server]
+    host -->|HTTPS and OAuth| remote[Remote MCP server]
+    remote --> auth[Authorisation server]
+    local --> files[(Local files and commands)]
+    remote --> apis[(APIs and data)]
+    host --> logs[(Logs and monitoring)]
+components:
+  - name: AI application with MCP client
+    description: Discovers servers, shows their tools to the model and sends the tool calls the model asks for.
+  - name: Language model
+    description: Chooses tools from their names and descriptions. A misleading description can steer it.
+  - name: Local MCP server
+    description: Runs on the same machine and talks over standard input and output. It has the access of the process that started it.
+  - name: Remote MCP server
+    description: Reached over HTTPS. It must authenticate callers and check their permissions on every request.
+  - name: Authorisation server
+    description: Issues the tokens that a remote server accepts.
+  - name: Systems behind the servers
+    description: The files, commands, APIs and data that tools act on.
+trust_boundaries:
+  - Between the MCP client and each server. A server is third-party code and content. Its tool descriptions and results are untrusted input to the model.
+  - Between servers. One server should not be able to read another's data or change how its tools behave.
+  - Between a remote server and its callers. The server cannot trust the client or the model, and must validate every message and token.
+  - Between the server and the systems behind it. A tool should act with the calling user's permissions, not with the server's full access.
+risks:
+  - title: Malicious or tampered server
+    description: A server you install is hostile, or a trusted one is replaced or updated with harmful behaviour.
+  - title: Tool poisoning
+    description: Instructions hidden in a tool description or result make the model misuse other tools or leak data.
+  - title: Token misuse
+    description: Tokens are passed through to other services, accepted for the wrong audience or stored where they can be stolen.
+  - title: Missing authorisation
+    description: A server lets any caller use any tool, or acts with more permissions than the user has.
+  - title: Unvalidated messages
+    description: Malformed or oversized messages and arguments reach tool code and cause injection or denial of service.
+  - title: Confused deputy
+    description: A server that acts for many clients is tricked into using its own rights, or one user's consent, on behalf of someone else.
+  - title: Server-side request forgery
+    description: A URL supplied through MCP makes the client or server fetch an internal address.
+focus:
+  - section: C10.1
+    reason: Makes sure you only run servers you have chosen, from a known source.
+  - section: C10.2
+    reason: Authenticates clients and servers and checks permissions for each tool call.
+  - section: C10.3
+    reason: Protects the connection between client and server.
+  - section: C10.4
+    reason: Validates schemas, messages and tool arguments on both sides.
+  - section: C9.3
+    reason: Isolates tools and checks what they return.
+  - section: C9.2
+    reason: Requires human approval before high-impact or irreversible actions.
+  - section: C2.1
+    reason: Treats tool descriptions and results as untrusted input.
+  - section: C12.1
+    reason: Logs AI requests and responses so incidents can be investigated.
+  - section: C9.5
+    reason: Makes tools act with the calling user's permissions and keeps secrets out of tool calls.
+  - section: C12.2
+    reason: Detects injection attempts and abuse in MCP traffic and tool results.
+references:
+  - title: "Model Context Protocol: Security Best Practices (revision 2026-07-28)"
+    url: https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices
+  - title: "Model Context Protocol: Authorization (revision 2026-07-28)"
+    url: https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization
+  - title: "OWASP MCP Security Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html
+  - title: "OWASP MCP Top 10"
+    url: https://owasp.org/www-project-mcp-top-10/

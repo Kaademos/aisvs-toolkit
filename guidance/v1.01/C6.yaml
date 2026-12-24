@@ -1,0 +1,147 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+# Developer guidance for OWASP AISVS 1.01, chapter C6.
+# AISVS Toolkit guidance, not part of the standard. The requirement text is in the
+# catalogue; this file only adds help for meeting it.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+chapter: C6
+review:
+  status: draft
+
+requirements:
+  C6.1.1:
+    build: >-
+      Scan every model file before it is loaded or imported. Use a scanner that
+      understands model formats and flags code that runs on load, such as unsafe
+      pickle instructions. Prefer formats that hold only weights, and block the import
+      when the scan fails.
+    why: >-
+      Some model formats can run code the moment they are loaded. A booby-trapped model
+      can take over the machine that opens it.
+    applies_when: >-
+      You download or receive model files and load them yourself. Not relevant if you
+      only call a hosted model through an API.
+    test: >-
+      Put a harmless test model that contains a code-execution payload through the
+      import process. The scan should flag it and the import should stop.
+    evidence:
+      - Scanner configuration in the import or build pipeline
+      - Scan report for a model currently in use
+      - Result of the malicious-test-model check
+
+  C6.1.2:
+    build: >-
+      Keep a list of approved places to get model weights, datasets and fine-tuning
+      adapters, such as an internal registry or named publisher accounts. Configure
+      tools and build systems to download only from that list and block other sources.
+    why: >-
+      Public model hubs contain look-alike and tampered uploads. Limiting sources
+      reduces the chance of pulling in a backdoored artefact.
+    applies_when: >-
+      Your code, pipelines or developers download models, datasets or adapters.
+    test: >-
+      Try to download an artefact from a source that is not on the list, from a build
+      job and from a training environment. Both attempts should be blocked. Check where
+      the artefacts in use came from.
+    evidence:
+      - Approved source list and who maintains it
+      - Network or tool configuration that enforces the list
+      - Result of the blocked-download test
+
+  C6.1.3:
+    build: >-
+      For every third-party model artefact, record a trusted hash or the publisher's
+      signature, and pin the exact version you use. Verify the hash or signature when
+      the artefact is downloaded and again before it is loaded.
+    why: >-
+      Without a check you cannot tell whether a file was swapped or altered between the
+      publisher and your system.
+    applies_when: >-
+      You use model files, adapters or datasets that someone outside your team produced.
+    test: >-
+      Change one byte in a test copy of an artefact and try to load it through the
+      normal path. Verification should fail and the load should be refused.
+    evidence:
+      - Hash or signature record for each third-party artefact
+      - Log of a verification step before loading
+      - Result of the tamper test
+
+  C6.1.4:
+    build: >-
+      Write a set of tests that check how a model behaves: expected answers on normal
+      tasks, refusals for content it must not produce, and probes for known backdoor
+      triggers or odd behaviour. Run the set before a model moves to staging or
+      production, and block promotion if it fails.
+    why: >-
+      A file can be intact and still behave badly. A hidden backdoor or a weakened
+      safety behaviour only shows when you exercise the model.
+    applies_when: >-
+      You adopt a new model or model version, including a new version of a hosted model.
+    test: >-
+      Run the pipeline with a model that is known to fail one of the tests. Promotion
+      should be blocked. Confirm the model now in staging has a passing run on record.
+    evidence:
+      - The acceptance test suite and its pass criteria
+      - Test run result for the current model version
+      - Pipeline rule that blocks promotion on failure
+
+  C6.2.1:
+    build: >-
+      Produce an AI bill of materials (AI BOM) for each model artefact in a standard
+      machine-readable format such as CycloneDX or SPDX. List the datasets, weights,
+      licences and statements of where the data came from. Keep it in version control
+      and publish it alongside the model.
+    why: >-
+      When a dataset or base model is found to be compromised or wrongly licensed, the
+      AI BOM tells you which of your models are affected.
+    applies_when: >-
+      You build, fine-tune or package models. For hosted models, record what the
+      provider discloses.
+    test: >-
+      Open the AI BOM for a deployed model. Check it parses with a standard tool and
+      that the datasets, weights and licences listed match what was really used.
+    evidence:
+      - AI BOM file for a deployed model and its version history
+      - Validation output from a BOM tool
+      - Build step that generates the AI BOM
+
+  C6.2.2:
+    build: >-
+      Sign each AI BOM as part of the build, with a key or signing identity your
+      organisation controls. Verify the signature in the deployment step. Stop the
+      deployment if the signature is missing, invalid or from an unexpected signer.
+    why: >-
+      An unsigned AI BOM can be edited to hide a component. A signature shows it has not
+      changed since the build.
+    applies_when: >-
+      You produce AI BOMs and deploy the models they describe.
+    test: >-
+      Edit a test AI BOM after signing and run the deployment. It should fail signature
+      verification. Repeat with an unsigned BOM.
+    evidence:
+      - Signing step in the build pipeline
+      - Signature verification log from a deployment
+      - Result of the altered-BOM test
+
+  C6.2.3:
+    build: >-
+      Add a build step that checks the AI BOM for required details on every component,
+      such as name, version, source, licence and hash. Make the build fail when any of
+      them is missing.
+    why: >-
+      A BOM with gaps gives false comfort. Failing the build keeps unknown components
+      from reaching production.
+    applies_when: >-
+      You generate AI BOMs in a build pipeline.
+    test: >-
+      Remove the licence or source of one component in a test build. The build should
+      fail and name the incomplete component.
+    evidence:
+      - List of required AI BOM fields
+      - Completeness check configuration in the pipeline
+      - Failed build log from the missing-metadata test

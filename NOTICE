@@ -1,0 +1,48 @@
+AISVS Toolkit
+Copyright 2026 AISVS Toolkit contributors
+
+This project includes independently authored software licensed under the
+Apache License, Version 2.0 (LICENSES/Apache-2.0.txt).
+
+This project also incorporates and adapts material from:
+
+  OWASP Artificial Intelligence Security Verification Standard (AISVS)
+  Version 1.01
+  Copyright (c) 2025-2026 The AISVS Project.
+
+  Upstream source:
+    https://github.com/OWASP/AISVS
+    tag v1.01, commit 3ae3af45c363467b8ad823ef79219236e67ca22f
+
+  Upstream licence:
+    Creative Commons Attribution-ShareAlike 4.0 International
+    https://creativecommons.org/licenses/by-sa/4.0/
+    (LICENSES/CC-BY-SA-4.0.txt)
+
+  Modifications:
+    catalog/sources/ holds unmodified copies of the upstream Markdown
+    chapters and Appendix C. The files in catalog/json, catalog/yaml and
+    catalog/csv are generated from those copies: Markdown tables were
+    converted to structured data and the bold markup around "Verify that"
+    was removed. Requirement wording and levels are unchanged.
+
+That material, and the project's own documentation and content, is licensed
+under CC BY-SA 4.0. It is not licensed under the Apache License.
+
+The templates under starter-kit/ (other than its README) are dedicated to the
+public domain under CC0 1.0 Universal (LICENSES/CC0-1.0.txt). They may be
+copied and changed without attribution.
+
+The portal (portal/*.html) includes js-yaml 4.3.3
+(https://github.com/nodeca/js-yaml), Copyright (C) 2011-2015 by Vitaly Puzrin,
+licensed under the MIT License (LICENSES/MIT.txt). The unmodified file is in
+src/aisvs_toolkit/portal/assets/vendor/.
+
+CODE_OF_CONDUCT.md is the Contributor Covenant, version 2.1
+(https://www.contributor-covenant.org/), licensed under CC BY 4.0
+(LICENSES/CC-BY-4.0.txt).
+
+AISVS Toolkit is an independent initiative. It is not an official OWASP
+project and does not imply endorsement by or affiliation with OWASP.
+
+See LICENSING.md and the LICENSES directory for the applicable terms.

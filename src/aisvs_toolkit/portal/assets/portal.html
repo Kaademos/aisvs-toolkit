@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>AISVS Toolkit portal</title>
+<!--
+{{NOTICE}}
+-->
+<style>{{CSS}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <a class="brand" href="#/">AISVS Toolkit portal</a>
+  <span class="version">OWASP AISVS {{VERSION}}</span>
+  <nav aria-label="Main">
+    <a href="#/">Applications</a>
+    <a href="#/about">About and your data</a>
+  </nav>
+</header>
+<p class="private">Everything stays in this browser. Nothing is uploaded.</p>
+<main id="main" tabindex="-1">
+  <noscript><p>This portal needs JavaScript. It runs entirely in your browser and sends nothing anywhere.</p></noscript>
+</main>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+<footer class="site">
+  Requirement text: OWASP AISVS {{VERSION}}, &copy; 2025-2026 The AISVS Project, CC BY-SA 4.0.
+  Guidance, scoring and checks: AISVS Toolkit, an independent community project. Not part of the standard.
+</footer>
+<script type="application/json" id="aisvs-data">{{DATA}}</script>
+<script>{{VENDOR}}</script>
+<script>{{CORE}}</script>
+<script>{{APP}}</script>
+</body>
+</html>

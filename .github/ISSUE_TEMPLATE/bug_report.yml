@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+name: Bug report
+description: Something is wrong or does not work as documented.
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Requirements catalogue (data files)
+        - Assessment workbook (Excel or Google Sheets)
+        - Catalogue build tooling
+        - Documentation
+        - CI or repository setup
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem. For catalogue issues, include the requirement ID, for example v1.01-C9.1.1.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Commands, file names or links that show the problem.
+  - type: input
+    id: version
+    attributes:
+      label: Toolkit version or commit
+      placeholder: "0.1.0 or a commit hash"

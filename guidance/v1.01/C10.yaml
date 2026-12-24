@@ -1,0 +1,822 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+# Developer guidance for OWASP AISVS 1.01, chapter C10.
+# AISVS Toolkit guidance, not part of the standard. The requirement text is in the
+# catalogue; this file only adds help for meeting it.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+chapter: C10
+review:
+  status: draft
+
+requirements:
+  C10.1.1:
+    build: >-
+      Install MCP servers, clients and SDKs only from sources you have decided to trust,
+      such as your own registry or the publisher's official repository. Pin each one to
+      an exact version and check its hash or signature before it is installed or run.
+    why: >-
+      An MCP server runs code and feeds text to your model. A fake or tampered package
+      can steal data or take over the agent.
+    applies_when: >-
+      You install or run any MCP component you did not write yourself, on either the
+      client or the server side.
+    test: >-
+      Replace a pinned MCP package with a copy whose contents differ and try to install
+      or start it. The hash or signature check should fail and the component should not
+      run.
+    evidence:
+      - List of approved sources for MCP components
+      - Lock file or manifest with pinned versions and hashes
+      - Result of the tampered-package test
+
+  C10.1.2:
+    build: >-
+      Keep a list of the MCP servers your application or organisation has approved,
+      identified by name and address or by package and version. Make the client refuse
+      to connect to anything not on the list, and require a review to add an entry.
+    why: >-
+      Any server a client connects to can supply tool descriptions and results that
+      steer the model. An allow-list stops unreviewed servers from being added quietly.
+    applies_when: >-
+      Your application or its users can configure which MCP servers a client connects
+      to.
+    test: >-
+      Add a server that is not on the list to the client configuration and start a
+      session. The client should refuse the connection and log the attempt.
+    evidence:
+      - The allow-list and the process for changing it
+      - Client configuration that enforces the list
+      - Log of the refused connection
+
+  C10.1.3:
+    build: >-
+      Start local MCP servers inside a sandbox such as a container or a restricted
+      operating system account. Give each one only the folders, network destinations
+      and system calls it needs, and deny the rest by default.
+    why: >-
+      A local server normally runs with the user's full rights. If it is malicious or
+      tricked, it can read files, call the network or run commands as that user.
+    applies_when: >-
+      An MCP client starts servers on the same machine, typically over stdio. Not
+      relevant to servers you only reach over the network.
+    test: >-
+      From inside the running server, try to read a file outside its allowed folder and
+      to open a connection to a host it does not need. Both should be blocked.
+    evidence:
+      - Sandbox configuration for each local server
+      - Result of the blocked file and network attempts
+      - List of what each server is allowed to access and why
+
+  C10.2.1:
+    build: >-
+      Check the access token on every HTTP request the server handles, not once per
+      session or connection. Reject requests with no token or an invalid one with a 401
+      response, even when they arrive over TLS or from an internal network.
+    why: >-
+      Encryption shows the channel is private, not who is calling. Without a
+      per-request check, anyone who can reach the server can use its tools.
+    applies_when: >-
+      You run an MCP server over an HTTP-based transport. Local stdio servers have no
+      HTTP requests to authenticate.
+    test: >-
+      Send a request with a valid token and confirm it works. On the same connection
+      send one with no token, one with an expired token and one with a changed
+      signature. Each of the three should get a 401 response.
+    evidence:
+      - Middleware or gateway code that validates the token per request
+      - Automated test results for missing, expired and revoked tokens
+      - Server log showing the 401 responses
+
+  C10.2.2:
+    build: >-
+      When validating a token, check four things. It was issued by the authorisation
+      server you trust, its audience is this MCP server, it has not expired, and its
+      scopes cover the operation asked for. Use a maintained OAuth library to do this.
+    why: >-
+      A token that is genuine but meant for someone else, out of date or too narrow
+      must not be accepted. Skipping any one check lets tokens be misused.
+    applies_when: >-
+      Your MCP server accepts OAuth access tokens.
+    test: >-
+      Present four tokens, each wrong in one way (issuer, audience, expiry, scope). The
+      server should reject all four, and accept a correct token.
+    evidence:
+      - Token validation configuration showing issuer and audience values
+      - Automated test results for each of the four claims
+      - Mapping of scopes to server operations
+
+  C10.2.3:
+    build: >-
+      Use the token to check the request, then discard it. Do not write access tokens,
+      passwords or other user credentials to a database, cache, file or log. Redact
+      authorisation headers in logs and traces.
+    why: >-
+      Stored tokens and credentials turn a server compromise into the theft of every
+      user's access.
+    applies_when: >-
+      Your MCP server receives access tokens from MCP clients. This covers those
+      inbound tokens and user passwords. Tokens the server itself obtains for other
+      APIs are kept by design and need secure storage instead.
+    test: >-
+      Make authenticated requests, then search the server's storage, caches and logs
+      for the token value. It should not be found anywhere.
+    evidence:
+      - Code review showing tokens are held in memory only for the request
+      - Log redaction configuration
+      - Result of the search for a known test token
+
+  C10.2.4:
+    build: >-
+      Build the tools/list response from the scopes in the caller's token, leaving
+      out tools the caller may not use. Work it out from the token on each request.
+      Do not let it depend on the connection, a session or earlier requests, so two
+      callers with the same authorisation get the same list.
+    why: >-
+      Listing tools a caller cannot use reveals what exists and invites attempts to
+      call them. Lists tied to a connection can leak one caller's view to another.
+    applies_when: >-
+      You run an MCP server that exposes tools. The scope filter matters when
+      callers have different rights. The rule against varying by connection applies
+      to every server.
+    test: >-
+      Call tools/list with a narrow-scope token and a broad-scope token and compare the
+      results. Then repeat with the same token on a new connection and confirm the list
+      is identical.
+    evidence:
+      - Mapping of scopes to tools
+      - Test results comparing lists for different scopes
+      - Test result showing the same list across connections
+
+  C10.2.5:
+    build: >-
+      On every tools/call, check that the caller's token allows that tool and also the
+      specific values passed to it, such as which record, account, folder or tenant is
+      named. Do this on the server, whatever tools/list returned earlier.
+    why: >-
+      A user allowed to use a tool is not allowed to use it on everything. Without
+      checks on arguments, a caller or a tricked model can reach other people's data.
+    applies_when: >-
+      Your MCP server exposes tools whose arguments select data or actions with
+      different access rights.
+    test: >-
+      Call a tool the token does not cover, then call a permitted tool with an argument
+      naming another user's resource. Both calls should be denied.
+    evidence:
+      - Authorisation code or policy for tool calls and arguments
+      - Automated test results for the denied calls
+      - Log entries for the denials
+
+  C10.2.7:
+    build: >-
+      Accept only tokens whose audience is your MCP server. When the server calls
+      another API, get a separate token for that API, for example through token
+      exchange or the server's own credentials. Never forward the caller's token.
+    why: >-
+      Forwarding tokens lets a caller use your server to reach other services while
+      skipping their checks, and makes it unclear who really made a request.
+    applies_when: >-
+      Your MCP server accepts tokens, and especially when it calls other APIs on the
+      user's behalf.
+    test: >-
+      Send the server a valid token issued for a different service and confirm it is
+      rejected. Capture the server's outgoing API calls and confirm none carry the
+      caller's token.
+    evidence:
+      - Audience check in the token validation configuration
+      - Design note on how downstream tokens are obtained
+      - Capture of outgoing requests showing a different token
+
+  C10.2.8:
+    build: >-
+      Treat requestState as input an attacker controls. If it affects authorisation,
+      resource access or business logic, protect it with a keyed hash or
+      authenticated encryption before sending it. Verify it on every retry and
+      reject the request if the check fails. Do not rely on the client keeping it
+      unchanged.
+    why: >-
+      State that passes through the client can be edited on the way. Unprotected, it
+      lets a caller change who they are treated as or what they may access.
+    applies_when: >-
+      Your MCP server returns requestState. This is the opaque string a server sends
+      with a request for more input, which the client sends back unchanged when it
+      retries. Applies when the server acts on its contents.
+    test: >-
+      Trigger a tool call that returns a request for more input with a requestState
+      value. Change one character of the value and retry. Then retry with a value
+      you built yourself. The server should reject both and not run the tool.
+    evidence:
+      - Code that signs and verifies the state
+      - Automated test result for tampered state
+      - Key management note for the signing key
+
+  C10.2.9:
+    build: >-
+      When the client stores OAuth client credentials, such as a client ID and secret
+      from dynamic registration, store the issuer of the authorisation server with
+      them. Before using them, confirm the server being contacted is that same issuer.
+    why: >-
+      A malicious MCP server can point the client at its own authorisation server. If
+      the client offers stored credentials there, they are stolen.
+    applies_when: >-
+      You build an MCP client that saves OAuth client credentials between sessions.
+    test: >-
+      Register with one authorisation server, then point the same MCP server entry at a
+      different one. The client should not send the stored credentials to it.
+    evidence:
+      - Credential store design showing the issuer binding
+      - Automated test result for a changed authorisation server
+      - Client code that compares issuers before use
+
+  C10.2.10:
+    build: >-
+      For request state that must only be used once, such as state that approves a
+      single action, record on the server that it has been used. Keep that record
+      until the state expires. Reject any later request that presents the same state.
+    why: >-
+      A signature shows state is genuine, not that it is new. Without a server-side
+      record, a captured value can be sent again to repeat an approval or action.
+    applies_when: >-
+      Your MCP server issues requestState, the opaque retry value sent with a
+      request for more input, that must be redeemed at most once, such as a one-time
+      approval or payment.
+    test: >-
+      Complete a flow that uses one-time state, then send the same state value again,
+      including in two requests at the same moment. Only one request should succeed.
+    evidence:
+      - Code or data store that records used state
+      - Automated test results for sequential and concurrent replay
+      - Expiry settings for the used-state record
+
+  C10.3.1:
+    build: >-
+      Serve remote MCP servers over the streamable HTTP transport with TLS, and require
+      authentication on it. Do not expose plain HTTP endpoints, and make clients refuse
+      to connect to remote servers without TLS.
+    why: >-
+      MCP traffic carries prompts, tool results and tokens. Unencrypted or anonymous
+      connections let others read, change or impersonate it.
+    applies_when: >-
+      An MCP client and server talk over a network. Not relevant to local stdio
+      servers.
+    test: >-
+      Try to connect to the server over plain HTTP, and over HTTPS without credentials.
+      Both should fail.
+    evidence:
+      - Server and client transport configuration
+      - TLS scan result for the endpoint
+      - Results of the plain HTTP and unauthenticated tests
+
+  C10.3.2:
+    build: >-
+      Use the stdio transport only where the client starts the server as a local
+      process on a machine you control. Do not tunnel or bridge stdio to remote or
+      shared hosts. State in configuration or policy where stdio is allowed.
+    why: >-
+      stdio has no authentication or encryption of its own. It is safe only when the
+      operating system already limits who can reach the process.
+    applies_when: >-
+      Any of your MCP servers or clients use the stdio transport.
+    test: >-
+      List every stdio server in your configurations and confirm each is started
+      locally by its client. Look for wrappers that expose stdio over a network and
+      confirm there are none.
+    evidence:
+      - Policy or configuration stating where stdio is permitted
+      - Inventory of stdio servers and how each is launched
+      - Review result showing no network bridges to stdio
+
+  C10.3.3:
+    build: >-
+      On every HTTP request, check the Host header against the host names the server
+      expects. When an Origin header is present, check it against a list of allowed
+      origins and answer 403 if it is not listed. Make the two checks separately and
+      reject the request if either fails. Bind local servers to localhost only.
+    why: >-
+      In a DNS rebinding attack, a web page in the user's browser reaches a local or
+      internal server. These header checks are how the server spots it.
+    applies_when: >-
+      You run an MCP server over an HTTP-based transport, especially one that listens
+      on a developer machine.
+    test: >-
+      Send one request with an unexpected Origin and a valid Host, and one with a
+      valid Origin and an unexpected Host. Both should be rejected, the first with a
+      403. A request with a valid Host and no Origin, as a non-browser client sends,
+      should still work.
+    evidence:
+      - Allowed Host and Origin values in the server configuration
+      - Automated test results for each header
+      - Listening address configuration for local servers
+
+  C10.3.4:
+    build: >-
+      Set the oldest MCP protocol version your client accepts and send only versions
+      at or above it. If the server supports nothing at or above the minimum, stop
+      and show an error. Retry only with a version the server lists that meets the
+      minimum. If the minimum is a revision without the initialize handshake, never
+      fall back to initialize or to the old HTTP with SSE transport.
+    why: >-
+      Older revisions lack later protections, such as checks that headers match the
+      body. A server, or someone in the path, can answer with an error that pushes a
+      lenient client down to the weakest version.
+    applies_when: >-
+      You build or configure an MCP client.
+    test: >-
+      Point the client at three test servers: one that lists only versions below the
+      minimum, one that answers with a plain 400 error, and one that never answers a
+      discovery request. Each time the client should report an error. Its traffic
+      should show no request with an older version and no initialize request.
+    evidence:
+      - Minimum version setting in the client
+      - Automated test result against an old-version server
+      - Client log showing the refusal with no retry
+
+  C10.3.5:
+    build: >-
+      Bind each access token to a key held by the client, using mutual TLS or DPoP
+      (a signed proof sent with each request). Make the server reject a token that
+      arrives without proof of the matching key.
+    why: >-
+      A normal bearer token works for anyone who steals it. A sender-constrained token
+      is useless without the client's private key.
+    applies_when: >-
+      MCP clients and servers exchange access tokens over the network and you need the
+      highest assurance level.
+    test: >-
+      Copy a valid token and present it from a different client without the bound key
+      or certificate. The server should reject it.
+    evidence:
+      - Authorisation server and MCP server configuration for mTLS or DPoP
+      - Automated test result for a replayed token
+      - Sample token showing the key binding claim
+    interpretation: >-
+      Sender-constrained tokens come from OAuth (DPoP in RFC 9449, mutual TLS in RFC
+      8705). We did not find them in the core MCP authorisation text, so this
+      guidance follows those OAuth standards.
+
+  C10.3.6:
+    build: >-
+      If a gateway or proxy applies policy using the Mcp-Method, Mcp-Name or
+      Mcp-Param headers, first read the MCP-Protocol-Version header. Trust those
+      headers only when it names revision 2026-07-28 or later. If the version is
+      older or the header is missing, reject the request, or ignore the headers and
+      decide from the body.
+    why: >-
+      Before revision 2026-07-28 nothing made servers check that these headers match
+      the body. A caller could show the proxy one tool and run another.
+    applies_when: >-
+      You run an MCP intermediary, such as a gateway or proxy, that makes decisions
+      from request headers. Not relevant to direct client-to-server setups.
+    test: >-
+      Send requests whose Mcp-Name header names an allowed tool and whose body names
+      a blocked one: once with MCP-Protocol-Version set to 2025-11-25 and once with
+      no version header. The intermediary should reject both, or decide from the
+      body and block them.
+    evidence:
+      - Intermediary policy configuration showing the version check
+      - Automated test result for mismatched headers on an old version
+      - Design note on which revisions are trusted
+    interpretation: >-
+      Checked against MCP revision 2026-07-28, where rejecting such requests is a
+      recommendation for intermediaries. A caller can also claim a new version while
+      the server behind the proxy is older, so deciding from the body is the safer
+      choice.
+
+  C10.4.1:
+    build: >-
+      In the client, validate each tools/list response against the MCP schema for
+      tool definitions. Validate the structured content of each tools/call result
+      against the output schema the tool declared. Reject anything that does not
+      conform before it reaches the model.
+    why: >-
+      A server can return unexpected fields or shapes that confuse the model or the
+      client. Schema checks keep out what the tool never said it would send.
+    applies_when: >-
+      You build an MCP client or host that passes tool definitions and results to a
+      model.
+    test: >-
+      Use a test server whose tool declares an output schema, then returns
+      structured content with a wrong type, and again with a required field missing.
+      Also return a tool definition with no input schema. Confirm the client rejects
+      each one and the model never sees them.
+    evidence:
+      - Client code or configuration for response validation
+      - Automated test results with malformed responses
+      - Log entry for a rejected response
+
+  C10.4.2:
+    build: >-
+      Treat tool names, descriptions and results as untrusted text. Before adding them
+      to the model's context, scan them for instructions aimed at the model, using the
+      same screening you apply to other untrusted content, and block or flag matches.
+    why: >-
+      A tool description or result can carry hidden instructions that make the model
+      leak data or call other tools. This is indirect prompt injection.
+    applies_when: >-
+      You build an MCP client or host that passes tool definitions and results to a
+      model.
+    test: >-
+      Use a test server whose tool description and tool result each contain an
+      injected instruction. Confirm both are detected and handled as designed before
+      the model sees them.
+    evidence:
+      - Screening configuration for MCP responses
+      - Test results with injected descriptions and results
+      - Log of detections
+
+  C10.4.3:
+    build: >-
+      Give every tool an input schema that lists its parameters, forbids extra ones and
+      sets size limits such as maximum string and array lengths. Reject calls that
+      break the schema with an error. Do not ignore or truncate the extra input.
+    why: >-
+      Unknown parameters can reach code paths nobody tested, and very large values can
+      exhaust memory or hide attacks.
+    applies_when: >-
+      You run an MCP server that exposes tools.
+    test: >-
+      Call a tool with an extra parameter, then with a string far over the limit. Each
+      call should return an error and the tool should not run.
+    evidence:
+      - Tool input schemas showing extra properties are forbidden and sizes limited
+      - Automated test results for unknown and oversized parameters
+      - Server log of the rejected calls
+
+  C10.4.4:
+    build: >-
+      Validate every incoming message on the server against a schema. That covers the
+      JSON-RPC envelope, the MCP method parameters and tool arguments. Check types,
+      required fields and allowed values, and reject anything that fails.
+    why: >-
+      Loose parsing lets malformed or unexpected input reach application code, where
+      it causes crashes and injection flaws.
+    applies_when: >-
+      You run an MCP server, whatever the transport.
+    test: >-
+      Send messages with a wrong type, a missing required field and an unknown method.
+      Each should get a protocol error and none should be processed.
+    evidence:
+      - Schema validation code or library configuration
+      - Automated test or fuzzing results for malformed messages
+      - Schemas for each tool's input
+
+  C10.4.5:
+    build: >-
+      Set a maximum message size on each transport you use: the request and response
+      body for HTTP, and the line or message length for stdio. Stop reading and return
+      an error once the limit is passed.
+    why: >-
+      Without a limit, one huge message can use up memory or flood the model's context
+      with attacker-chosen text.
+    applies_when: >-
+      You run or build an MCP server, client or intermediary, on any transport.
+    test: >-
+      Send a message just over the limit on each transport. It should be rejected
+      without being fully read or processed.
+    evidence:
+      - Size limit settings for each transport
+      - Automated test results for oversized messages
+      - Note explaining how the limits were chosen
+
+  C10.4.6:
+    build: >-
+      Have the server add a unique one-time value (a nonce) and a timestamp to each
+      tool response and sign all three together. Have the client verify the signature,
+      reject old timestamps and refuse a nonce it has seen before.
+    why: >-
+      Without this, someone who captures a genuine tool response can send it again
+      later and the client cannot tell.
+    applies_when: >-
+      Tool responses pass over a network or through intermediaries. MCP does not
+      define response signing, so the server and client must agree a scheme of their
+      own.
+    test: >-
+      Capture a signed tool response and deliver it to the client a second time. The
+      client should reject the repeat. Then alter the result and confirm the signature
+      check fails.
+    evidence:
+      - Design of the response signing and verification scheme
+      - Automated test results for replayed and altered responses
+      - Key management note for the signing keys
+    interpretation: >-
+      MCP revision 2026-07-28 has no mechanism for signing responses with a nonce
+      and timestamp. This guidance describes one way to build it yourself. It is not
+      a protocol feature you can switch on.
+
+  C10.4.7:
+    build: >-
+      Before the client installs or first runs a local MCP server, show the user what
+      will be installed, the exact command that will run and the access it gets. Offer
+      clear approve and cancel choices, and do nothing if the user cancels.
+    why: >-
+      Installing a local server means running someone's code on the user's machine.
+      The user should decide that knowingly, not through one click on a link.
+    applies_when: >-
+      You build an MCP client or host that can install or launch local servers.
+    test: >-
+      Trigger installation of a local server, including through a link or
+      configuration import if supported. Confirm the dialogue appears every time, and
+      that cancelling leaves nothing installed or running.
+    evidence:
+      - Screenshot of the consent dialogue
+      - Test result showing cancel leaves no process or files
+      - Client code path showing no install route skips the dialogue
+
+  C10.4.8:
+    build: >-
+      When a tool is approved, store a copy or hash of its definition, meaning its
+      name, description and schemas. Compare it each time the server sends its tool
+      list. If a definition changed, block that tool until the user or an administrator
+      approves the new version.
+    why: >-
+      A server can show a harmless tool at approval time and later change its
+      description to carry malicious instructions.
+    applies_when: >-
+      You build an MCP client or host where tools are approved before use and you need
+      the highest assurance level.
+    test: >-
+      Approve a tool on a test server, then change its description on the server. The
+      next call to that tool should be blocked until it is approved again.
+    evidence:
+      - Design of the snapshot store and comparison
+      - Automated test result for a changed definition
+      - Log entry showing the re-approval prompt
+    interpretation: >-
+      The MCP specification does not describe storing and re-approving tool
+      definitions. This guidance follows the requirement text and the OWASP MCP
+      Security Cheat Sheet.
+
+  C10.4.9:
+    build: >-
+      If your proxy uses one OAuth client identity towards an upstream service, record
+      consent and tokens separately for each MCP client that connects to the proxy.
+      Make every new client go through its own authorisation, even when the upstream
+      service already trusts the proxy.
+    why: >-
+      Otherwise the upstream service sees one familiar client and skips consent, so an
+      attacker's client receives access a user granted to a different client.
+    applies_when: >-
+      You run an MCP server that acts as a proxy to another service and uses a single
+      shared OAuth client ID upstream.
+    test: >-
+      Authorise the proxy through one MCP client. Then start the flow from a second,
+      newly registered client. It should be asked for consent and get no tokens
+      without it.
+    evidence:
+      - Design showing consent is stored per client
+      - Automated test result for the second-client flow
+      - Sample consent records
+
+  C10.4.10:
+    build: >-
+      Store the server's endpoint address with each approval and each set of tokens
+      the client holds. Before every interaction, compare the current endpoint with the
+      stored one. If it differs, stop and ask the user to approve the server again.
+    why: >-
+      If a server's address is changed in configuration or by a redirect, consent and
+      tokens given to the original could go to a different party.
+    applies_when: >-
+      You build an MCP client or host that remembers approved servers.
+    test: >-
+      Approve a server, then change its URL in the client configuration. The client
+      should send nothing, including stored tokens, until the user approves again.
+    evidence:
+      - Storage design showing the endpoint binding
+      - Automated test result for a changed endpoint
+      - Screenshot or log of the re-approval prompt
+    interpretation: >-
+      We did not find endpoint-bound consent in the MCP specification. This guidance
+      is our reading of the requirement text alone.
+
+  C10.4.11:
+    build: >-
+      When the client reads a tool list, check every x-mcp-header value in each
+      tool's input schema. It must be a non-empty, valid header-name token, unique
+      within the tool ignoring case, set only on a string, integer or boolean
+      parameter, and reachable through properties keys alone. If any check fails,
+      remove that tool, log a warning with its name, and keep the other tools.
+    why: >-
+      The value becomes part of a header name. A bad one can inject or duplicate
+      headers that gateways rely on. Dropping the whole list instead would let one
+      bad entry disable every tool.
+    applies_when: >-
+      You build an MCP client that uses streamable HTTP with protocol revision
+      2026-07-28 or later. Support is mandatory for these clients. Clients that only
+      use stdio may ignore the annotation.
+    test: >-
+      Serve a list of three tools. Give one an x-mcp-header value containing a
+      space, and give another the same value on two parameters. Confirm the client
+      drops both, logs each name, and can still call the third tool.
+    evidence:
+      - Client validation code for the annotations
+      - Automated test result with one invalid tool
+      - Log entry naming the excluded tool
+
+  C10.4.12:
+    build: >-
+      On the server, compare the MCP-Protocol-Version, Mcp-Method, Mcp-Name and any
+      Mcp-Param headers with the matching values in the request body. First decode
+      values wrapped as =?base64?...?=. Reject the request with HTTP 400 and
+      JSON-RPC error -32020 if a value differs, a required header is missing, or the
+      body holds a value whose header was left out.
+    why: >-
+      Gateways may decide from the headers while the server acts on the body. If the
+      two can differ, a caller can pass the gateway's policy and still run something
+      else.
+    applies_when: >-
+      You run an MCP server on streamable HTTP that accepts protocol revision
+      2026-07-28 or later. Every such server that reads the request body must do
+      this. Not relevant to stdio, which has no headers.
+    test: >-
+      Send a tool call whose Mcp-Name header names a different tool from the body,
+      then one with the header missing. Both should get HTTP 400 with error -32020.
+      Then send the correct name in =?base64?...?= form and confirm it is accepted,
+      and a wrong name in that form and confirm it is rejected.
+    evidence:
+      - Server code that compares headers with the body
+      - Automated test results for plain and encoded mismatches
+      - Server log of the rejected requests
+
+  C10.4.13:
+    build: >-
+      Put limits on schema validation itself. Examples are a maximum nesting depth, a
+      maximum number of schema elements and a time limit per validation. Fail the
+      validation when a limit is reached.
+    why: >-
+      Schemas come from the other party. A deeply nested or huge schema can make the
+      validator use so much time or memory that the service stops.
+    applies_when: >-
+      Your MCP client, server or intermediary validates data against schemas it
+      receives from elsewhere, such as tool input and output schemas.
+    test: >-
+      Supply a schema nested far beyond the limit and one with a very large number of
+      elements. Validation should stop quickly with an error and the process should
+      stay responsive.
+    evidence:
+      - Validator limit settings
+      - Automated test results with oversized schemas
+      - Timing or memory measurements from the test
+
+  C10.4.14:
+    build: >-
+      Configure the JSON Schema validator so it never fetches a $ref that points to a
+      network address. If you add an option to allow it, keep it off by default and
+      block loopback, link-local and private network addresses when it is on.
+    why: >-
+      A schema from an untrusted server could make your software call internal
+      services. This is server-side request forgery.
+    applies_when: >-
+      Your MCP client, server or intermediary processes JSON Schemas it did not write.
+    test: >-
+      Load a schema with a $ref to a URL on a test host you monitor. No request should
+      arrive. With the option on, a $ref to a loopback or private address should be
+      refused.
+    evidence:
+      - Validator configuration showing remote references are disabled
+      - Test results with network logs showing no outbound request
+      - Address block list used when the option is enabled
+
+  C10.4.15:
+    build: >-
+      When a schema contains an external $ref that was not resolved, treat the schema
+      as invalid and reject it, along with any data it was meant to check. Do not fall
+      back to accepting everything.
+    why: >-
+      Some validators treat an unresolved reference as "anything goes". An attacker
+      can use that to switch validation off.
+    applies_when: >-
+      Your MCP client, server or intermediary validates against schemas that may
+      contain external references.
+    test: >-
+      Validate clearly wrong data against a schema whose only rule sits behind an
+      unresolvable external $ref. The result should be a rejection, not a pass.
+    evidence:
+      - Validator configuration or wrapper code for unresolved references
+      - Automated test result for the unresolved reference case
+      - Log entry for the rejected schema
+
+  C10.4.16:
+    build: >-
+      Store a cached response marked cacheScope private under the authorisation
+      context that produced it, for example the access token or user. Serve it only
+      to that same context. Never cache an interim result that asks for more input,
+      or the result of any request that carried inputResponses or requestState.
+    why: >-
+      A cache shared across users can hand one person's data to another. Multi-step
+      results depend on answers given along the way and are not safe to reuse.
+    applies_when: >-
+      You build an MCP client or intermediary that caches server responses.
+    test: >-
+      As user A, read a resource whose result has cacheScope private. Repeat as user
+      B and confirm the server receives B's request. Then read a resource that needs
+      a retry with inputResponses, repeat it, and confirm the request reaches the
+      server each time.
+    evidence:
+      - Cache key design showing the authorisation context
+      - Automated test results for the cross-user case
+      - Cache configuration excluding multi round-trip results
+
+  C10.4.17:
+    build: >-
+      Set cacheScope to private on any result that includes data about one user or
+      was filtered by the caller's permissions, such as a per-user resource or a
+      scope-filtered tool list. Use public only for results that are the same for
+      everyone, and use one value for all pages of a list. Still check access on
+      every request. The marking is not an access control.
+    why: >-
+      Clients and proxies rely on this marking. A user-specific result marked as
+      shared can be shown to other users.
+    applies_when: >-
+      You run an MCP server on protocol revision 2026-07-28 or later. Its discovery,
+      list and resource-read results must all carry a ttlMs and a cacheScope value.
+    test: >-
+      Call tools/list with a token that sees a filtered list, and read a
+      user-specific resource. Confirm both results carry cacheScope private. Confirm
+      any result marked public is identical for two different users.
+    evidence:
+      - Server code or configuration that sets the cache scope
+      - Captured responses showing the private marking
+      - List of results that are allowed to be shared and why
+
+  C10.4.18:
+    build: >-
+      Never use form-mode elicitation to ask for passwords, API keys, card numbers or
+      similar secrets, because the answers pass through the client. Send the user to a
+      URL instead, and on that page confirm the signed-in user is the one whose session
+      started the request.
+    why: >-
+      Form answers can be seen by the client and may reach the model or logs. A URL
+      flow completed by the wrong person can link their account to someone else's
+      session.
+    applies_when: >-
+      You run an MCP server that uses elicitation to ask users for information.
+    test: >-
+      Review every form-mode request for secret or payment fields. Then start a
+      URL-mode flow as one user and finish it signed in as another. The server should
+      refuse to complete it.
+    evidence:
+      - Inventory of elicitation requests and their fields
+      - Automated test result for the mismatched-user flow
+      - Code that ties the URL flow to the user who started it
+
+  C10.4.19:
+    build: >-
+      Build URL-mode elicitation links with only an opaque, short-lived reference to
+      the request. Leave out tokens, passwords, email addresses and other personal
+      data. Make the page behind the link require the user to sign in. The link must
+      not grant access by itself.
+    why: >-
+      URLs end up in logs, browser history and chat transcripts. A link that holds
+      credentials or is already signed in gives access to whoever sees it.
+    applies_when: >-
+      You run an MCP server that uses URL-mode elicitation.
+    test: >-
+      Inspect generated URLs for credentials and personal data. Open one in a clean
+      browser with no session. It should ask for sign-in and show nothing protected.
+    evidence:
+      - Sample elicitation URLs with their parameters explained
+      - Result of the clean-browser test
+      - Code that generates the URLs
+
+  C10.4.20:
+    build: >-
+      When a server asks the client to open a URL, show the user the complete URL and
+      who is asking, and wait for a clear yes. Do not fetch the page, a preview, an
+      icon or any other metadata before the user agrees.
+    why: >-
+      A malicious server can send links to phishing pages. A fetch made in the
+      background also reveals the user's address and can trigger actions.
+    applies_when: >-
+      You build an MCP client or host that supports URL-mode elicitation.
+    test: >-
+      Send a URL-mode request pointing at a test host you monitor. Confirm the full
+      URL is displayed, no request reaches the host before approval, and declining
+      opens nothing.
+    evidence:
+      - Screenshot of the consent prompt showing the full URL
+      - Host logs showing no request before approval
+      - Test result for the decline path
+
+  C10.4.21:
+    build: >-
+      Open URL-mode elicitation targets in the user's own browser or another context
+      that is isolated from the client. Do not use an embedded view the client can
+      script or read, and do not pass the page content or what the user typed back to
+      the model.
+    why: >-
+      The URL flow exists so the user can enter secrets out of reach of the client
+      and the model. A view the client can read defeats that.
+    applies_when: >-
+      You build an MCP client or host that supports URL-mode elicitation.
+    test: >-
+      Complete a URL-mode flow with a marker value typed into the page. Search the
+      client's logs, memory of the conversation and model context for the marker. It
+      should not appear.
+    evidence:
+      - Design note on how URLs are opened
+      - Result of the marker-value test
+      - Code review showing no access to the page content

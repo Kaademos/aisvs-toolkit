@@ -1,0 +1,35 @@
+# AISVS check for CircleCI.
+# If you already have a .circleci/config.yml, copy the parameter, the `aisvs` job and
+# the workflow entry into it.
+version: 2.1
+
+parameters:
+  aisvs-toolkit-ref:
+    description: >-
+      Version of AISVS Toolkit to install: a release tag. For the strongest guarantee,
+      use the full commit SHA of that release instead, because a tag can be moved.
+    type: string
+    default: "v1.0.0"
+
+jobs:
+  aisvs:
+    description: Check the AISVS profile and assessment
+    docker:
+      - image: cimg/python:3.13
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Install AISVS Toolkit
+          command: >-
+            pip install --user
+            "aisvs-toolkit @ git+https://github.com/Kaademos/aisvs-toolkit@<< pipeline.parameters.aisvs-toolkit-ref >>"
+      - run:
+          name: Validate security/aisvs-profile.yml and the assessment
+          # Add --strict to fail on warnings as well as errors.
+          command: aisvs validate
+
+workflows:
+  aisvs:
+    jobs:
+      - aisvs

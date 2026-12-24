@@ -1,0 +1,33 @@
+# AISVS check for GitHub Actions.
+name: AISVS
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Weekly, so an accepted risk that expires is noticed even when nothing changes.
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+env:
+  # Version of AISVS Toolkit to install: a release tag. For the strongest guarantee, use
+  # the full commit SHA of that release instead, because a tag can be moved.
+  AISVS_TOOLKIT_REF: v1.0.0
+
+jobs:
+  validate:
+    name: Check the AISVS profile and assessment
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate security/aisvs-profile.yml and the assessment
+        # Add --strict to fail on warnings as well as errors.
+        run: >-
+          pipx run --spec
+          "git+https://github.com/Kaademos/aisvs-toolkit@${AISVS_TOOLKIT_REF}"
+          aisvs validate --format github

@@ -1,0 +1,95 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+# Architecture profile for OWASP AISVS 1.01.
+# AISVS Toolkit guidance, not part of the standard. A profile shows where to start.
+# It never takes a requirement out of scope.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+id: llm-application
+title: LLM application
+summary: >-
+  An application that sends user input and a system prompt to a large language model and
+  shows or uses the answer. The model is usually a hosted one called through an API. It
+  has no retrieval, no tools and no memory beyond the conversation.
+use_cases:
+  - A chatbot or writing assistant inside a product
+  - Summarising, classifying or translating text that users submit
+  - Extracting structured data from documents with a model
+capabilities:
+  llm: true
+  rag: false
+  agentic: false
+  mcp: false
+diagram: |
+  flowchart LR
+    user([User]) --> app[Application]
+    app --> input[Input checks]
+    input --> model[[Language model]]
+    model --> output[Output checks]
+    output --> app
+    app --> logs[(Logs and monitoring)]
+    subgraph provider [Model provider or model host]
+      model
+    end
+components:
+  - name: Application
+    description: Builds the prompt from the system prompt and the user's input, and decides what to do with the answer.
+  - name: Input checks
+    description: Normalise, limit and screen input before it reaches the model.
+  - name: Language model
+    description: A hosted or self-hosted model. Treat its output as untrusted, like user input.
+  - name: Output checks
+    description: Validate format, limit length and screen content before the answer is shown or used.
+  - name: Logs and monitoring
+    description: Record AI interactions and raise alerts on attack patterns.
+trust_boundaries:
+  - Between the user and the application. Everything the user sends, including files and pasted text, can carry instructions aimed at the model.
+  - Between the application and the model. The model can be manipulated, so its output must be checked before it is shown, stored or passed to other code.
+  - Between your organisation and the model provider. Prompts and data leave your control, and the provider can change the model.
+risks:
+  - title: Prompt injection
+    description: Input that makes the model ignore its instructions, reveal its system prompt or produce content you did not intend.
+  - title: Unsafe or malformed output
+    description: Harmful content shown to users, or output that breaks or attacks the code that consumes it.
+  - title: Unexpected model changes
+    description: A new model version behaves differently and nobody tested it before it reached production.
+  - title: No visibility
+    description: Attacks and misuse go unnoticed because AI interactions are not logged or monitored.
+  - title: Sensitive information disclosure
+    description: The model reveals personal data, secrets or confidential content in its answers.
+  - title: Runaway cost and overload
+    description: Someone sends very many or very large requests to run up cost, slow the service or copy the model's behaviour.
+  - title: Untrusted models and libraries
+    description: A model or AI library from an unexpected source carries hidden behaviour or malicious code.
+focus:
+  - section: C2.1
+    reason: The first line of defence against prompt injection.
+  - section: C2.2
+    reason: Screens prompts for harmful content before they reach the model.
+  - section: C7.1
+    reason: Stops malformed or oversized output from reaching users and other code.
+  - section: C7.3
+    reason: Blocks harmful content in responses.
+  - section: C3.1
+    reason: Makes sure only approved models and versions are used.
+  - section: C3.2
+    reason: Tests a model before it is deployed or changed.
+  - section: C6.1
+    reason: Checks that models and AI libraries come from where you expect.
+  - section: C11.1
+    reason: Tests how the model behaves under adversarial input.
+  - section: C12.1
+    reason: Logs AI requests and responses so incidents can be investigated.
+  - section: C12.2
+    reason: Detects and alerts on jailbreak and injection attempts.
+  - section: C11.2
+    reason: Limits what the model reveals about people and how fast one caller can query it.
+references:
+  - title: "OWASP Top 10 for LLM Applications 2025"
+    url: https://genai.owasp.org/llm-top-10/
+  - title: "OWASP LLM Prompt Injection Prevention Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html

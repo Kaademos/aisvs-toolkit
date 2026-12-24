@@ -1,0 +1,129 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Everything listed here stays on your machine and is never pushed.
+# Files that MUST be committed: uv.lock, catalog/ (sources and generated files),
+# LICENSES/, REUSE.toml.
+
+# --- Python: bytecode and caches ---
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyright/
+.pytype/
+.hypothesis/
+.tox/
+.nox/
+
+# --- Python: virtual environments ---
+.venv/
+venv/
+env/
+.python-version
+
+# --- Python: build and packaging output ---
+build/
+dist/
+wheels/
+*.egg-info/
+*.egg
+.eggs/
+pip-wheel-metadata/
+
+# --- Test and coverage reports ---
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+junit*.xml
+test-results/
+aisvs-evidence*.json
+aisvs-issues/
+.cache/
+
+# --- Node.js (used only for Markdown linting, and later the portal) ---
+node_modules/
+package-lock.json
+# Screenshots and downloads from the portal browser test
+portal-test-output/
+# Default output of `aisvs portal` when run in the repository
+/aisvs-portal.html
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.npm/
+
+# --- Secrets and local configuration ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+secrets*.y*ml
+.netrc
+
+# --- Local assessment working files (may hold confidential findings) ---
+# Finished examples that should be published belong in examples/.
+*.local.xlsx
+*.local.yml
+*.local.yaml
+*.local.json
+/local/
+/scratch/
+/tmp/
+
+# --- Spreadsheet and office temporary files ---
+~$*
+.~lock.*#
+*.tmp
+*.bak
+
+# --- AI assistant and agent tooling ---
+.claude/
+CLAUDE.local.md
+.cursor/
+.aider*
+.continue/
+.codeium/
+
+# --- Editors and IDEs ---
+.idea/
+.vscode/
+*.code-workspace
+*.swp
+*.swo
+*~
+.project
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# --- Operating system files ---
+.DS_Store
+.AppleDouble
+._*
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*:Zone.Identifier
+.directory
+.Trash-*
+
+# --- Logs and archives ---
+*.log
+logs/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z

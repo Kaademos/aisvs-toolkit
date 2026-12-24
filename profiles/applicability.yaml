@@ -1,0 +1,115 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+# Applicability questionnaire for OWASP AISVS 1.01.
+#
+# This is AISVS Toolkit guidance, not part of the OWASP standard. It is a triage aid:
+# it suggests which chapters to review first. It never excludes a requirement by
+# itself. A team must still confirm and justify every exclusion.
+#
+# A chapter is suggested for "Review" when the application has at least one of the
+# capabilities in `review_if`. Otherwise the suggestion is "Confirm scope".
+# `check_anyway` lists requirements in a chapter that apply even when the chapter as a
+# whole is "Confirm scope".
+#
+# What AISVS itself says (1.01, "Using the AISVS"): it gives no mapping from kinds of
+# system to chapters, and asks readers to "treat the standard as a whole". The only
+# exclusion it describes is to "mark requirements outside the organization's control
+# as out of scope". The mapping below is therefore ours. The level hint follows the
+# "typical use" of each level in AISVS and its README.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+
+capabilities:
+  - id: llm
+    question: Does the application use a large language model or any other AI or machine learning model?
+    help: Includes calling a hosted model through an API, and models that are not generative.
+  - id: rag
+    question: Does it use retrieval-augmented generation, embeddings or a vector database?
+    help: Any feature that stores or retrieves content to add to a prompt, including memory kept between conversations.
+  - id: agentic
+    question: Can the AI take actions, call tools or run multi-step tasks by itself?
+    help: Agents, function or tool calling, plugins, workflow orchestration.
+  - id: mcp
+    question: Does it use the Model Context Protocol (MCP), as a client or a server?
+    help: Any MCP server you run or connect to.
+  - id: model_training
+    question: Do you train or fine-tune models?
+    help: Includes fine-tuning a hosted model with your own data.
+  - id: self_hosted_models
+    question: Do you host and run model files yourself?
+    help: Open-weight or in-house models on your own infrastructure, cloud or edge devices.
+  - id: sensitive_data
+    question: Does the AI handle personal, confidential or regulated data?
+    help: Does not change which chapters apply. It raises the suggested target level to 2.
+  - id: production
+    question: Is it used in production, by customers, or to make decisions that affect people?
+    help: Does not change which chapters apply. It raises the suggested target level to 2.
+  - id: high_assurance
+    question: Does it make life-safety decisions, run critical infrastructure or handle highly sensitive personal data?
+    help: Does not change which chapters apply. It raises the suggested target level to 3.
+  - id: ai_assisted_coding
+    question: Do developers use AI tools to write or review the code?
+    help: Coding assistants, AI code review bots, coding agents. Relates to Appendix C only.
+
+chapters:
+  C1:
+    review_if: [model_training]
+    reason: Applies when you train or fine-tune models and so handle training data.
+  C2:
+    review_if: [llm, rag, agentic, mcp, model_training, self_hosted_models]
+    reason: Every AI feature receives input that can carry a prompt injection.
+  C3:
+    review_if: [llm, rag, agentic, mcp, model_training, self_hosted_models]
+    reason: Every AI application depends on model versions that change over time.
+  C4:
+    review_if: [llm, rag, agentic, mcp, model_training, self_hosted_models]
+    reason: >-
+      AI workloads need isolation. The hardware and edge sections matter most when you
+      host models yourself.
+  C5:
+    review_if: [llm, rag, agentic, mcp, model_training, self_hosted_models]
+    reason: AI components and their users need authentication and authorisation.
+  C6:
+    review_if: [llm, rag, agentic, mcp, model_training, self_hosted_models]
+    reason: Every AI application relies on third-party models, frameworks or datasets.
+  C7:
+    review_if: [llm, rag, agentic, mcp, model_training, self_hosted_models]
+    reason: Model output reaches users or other systems and must be controlled.
+  C8:
+    review_if: [rag, agentic]
+    reason: >-
+      Applies when you store embeddings, use a vector database or keep memory between
+      conversations or agent runs.
+  C9:
+    review_if: [agentic, mcp]
+    reason: Applies when the AI can take actions or call tools, or when you provide tools to it.
+    check_anyway: [C9.5.3, C9.5.4, C9.6.1]
+  C10:
+    review_if: [mcp]
+    reason: Applies when you use the Model Context Protocol.
+  C11:
+    review_if: [llm, rag, agentic, mcp, model_training, self_hosted_models]
+    reason: Every AI application can be targeted by evasion, extraction or inference attacks.
+  C12:
+    review_if: [llm, rag, agentic, mcp, model_training, self_hosted_models]
+    reason: Every AI application needs logging and monitoring of AI activity.
+  AC:
+    review_if: [ai_assisted_coding]
+    reason: Applies when developers use AI tools to write or review code.
+
+level_hint:
+  default: 1
+  rules:
+    - level: 2
+      when: [sensitive_data, production]
+    - level: 3
+      when: [high_assurance]
+  note: >-
+    A suggestion based on the typical use AISVS gives for each level. AISVS says most
+    production systems should aim for at least Level 2, and that Level N assumes OWASP
+    ASVS Level N for the rest of the application. Agree the target level with your
+    AppSec team and system owner.

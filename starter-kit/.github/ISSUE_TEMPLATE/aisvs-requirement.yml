@@ -1,0 +1,71 @@
+name: AISVS requirement not met
+description: Track the work to meet an OWASP AISVS requirement that is failed or partial.
+title: "[v1.01-C0.0.0] Short description of the work"
+labels: [aisvs, ai-security]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        One issue per requirement. `aisvs issues` can draft these from your assessment
+        file, with the requirement text and suggested acceptance criteria filled in.
+  - type: input
+    id: requirement
+    attributes:
+      label: AISVS requirement
+      description: Versioned ID, for example v1.01-C9.1.2.
+      placeholder: v1.01-C9.1.2
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Current status
+      options:
+        - Failed
+        - Partial
+    validations:
+      required: true
+  - type: textarea
+    id: requirement-text
+    attributes:
+      label: Requirement text
+      description: Paste the official wording from OWASP AISVS. Do not rephrase it.
+    validations:
+      required: true
+  - type: textarea
+    id: gap
+    attributes:
+      label: Gap
+      description: What is missing today, and the risk while it stays that way.
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: Planned work
+      description: What will be built or changed.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] The requirement is met.
+        - [ ] An automated test or a recorded review demonstrates it.
+        - [ ] The assessment shows the requirement as verified, with a link to the evidence.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence needed to close
+      description: For example a test, a configuration file, a review record or a vendor document.
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      description: Team or person responsible.
+  - type: input
+    id: due
+    attributes:
+      label: Due date
+      placeholder: YYYY-MM-DD

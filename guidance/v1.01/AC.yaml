@@ -1,0 +1,1451 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+# Developer guidance for OWASP AISVS 1.01, appendix C (AC).
+# AISVS Toolkit guidance, not part of the standard. The requirement text is in the
+# catalogue; this file only adds help for meeting it.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+chapter: AC
+review:
+  status: draft
+
+requirements:
+  AC.1.1:
+    build: >-
+      Write a short workflow document for AI coding tools. Say when they may generate,
+      refactor or review code. List the approved tools, the uses that are not allowed,
+      and which classes of data may be given to a tool as input. Publish it where
+      developers will find it.
+    why: >-
+      Without written rules, each developer decides alone which tool to use and what to
+      paste into it. That is how confidential code and data end up in unapproved
+      services.
+    applies_when: >-
+      Anyone on the team uses an AI tool to write, change or review code. Not relevant
+      if AI coding tools are not used at all.
+    test: >-
+      Read the document and confirm it names approved tools, prohibited uses and allowed
+      data classes. Ask two developers which tools and inputs are allowed and compare
+      their answers with it.
+    evidence:
+      - The AI coding workflow document, with owner and approval date
+      - List of approved AI tools
+      - Record that developers were told about the workflow
+
+  AC.1.2:
+    build: >-
+      Extend the workflow to every phase of your development process. Cover design,
+      implementation, code review, testing, deployment and monitoring after release.
+      For each phase, list the security gates that always apply, whether or not AI
+      was involved.
+    why: >-
+      AI tools tend to arrive in one phase and spread. If a phase is not covered,
+      people may assume its usual security checks can be skipped for AI work.
+    applies_when: >-
+      AI tools are used anywhere in the software lifecycle and you already have security
+      gates such as review, scanning or release approval.
+    test: >-
+      Map the workflow to your lifecycle phases and confirm none is missing. Pick a
+      recent AI-assisted change and check that every listed gate ran for it.
+    evidence:
+      - Workflow section listing each phase and its mandatory gates
+      - Gate results for a sampled AI-assisted change
+
+  AC.1.3:
+    build: >-
+      Add a threat list to the workflow. Include at least prompt injection through pull
+      request content, harmful dependencies or code suggested by AI, agents approving
+      their own work, secrets stolen through pull requests from forks, and a
+      compromised model supplier. Link each guardrail to the threat it addresses.
+    why: >-
+      Guardrails with no stated reason get removed when they become inconvenient. A
+      named threat shows what each one is for and exposes threats with no guardrail.
+    applies_when: >-
+      You have a written workflow for AI coding tools and use them on repositories that
+      accept pull requests or run automated pipelines.
+    test: >-
+      Check the workflow lists each of the five scenarios. For each one, find at least
+      one guardrail that addresses it and confirm the guardrail is in place.
+    evidence:
+      - Threat scenario list in the workflow document
+      - Table linking each scenario to its guardrails
+    interpretation: >-
+      'AI-generated supply-chain payloads' could mean packages your own tool
+      suggests or attacks someone builds with AI. This guidance covers the first.
+      Section AC.13 deals with hostile contributions.
+
+  AC.1.4:
+    build: >-
+      Mark which changes were produced or handled by AI, then collect security metrics
+      for them. Useful ones are vulnerabilities per amount of code, time to detect a
+      flaw, defects traced to AI, prompt injection detection rate and fork pull request
+      rejection rate. Compare them with the same metrics for human-only work.
+    why: >-
+      Without a comparison you cannot tell whether AI tools are making your code more
+      or less secure, or whether your guardrails work.
+    applies_when: >-
+      AI tools produce or handle code in your repositories. If you cannot yet tell
+      AI-assisted changes from human-only ones, start by marking them.
+    test: >-
+      Open the latest metrics report. Confirm it shows AI and human-only figures side
+      by side and trace one figure back to its source data.
+    evidence:
+      - Metrics report comparing AI-assisted and human-only code
+      - Description of how changes are attributed to AI
+      - Record of decisions taken from the metrics
+
+  AC.2.1:
+    build: >-
+      Write a threat model for each AI tool, including assistants, review bots,
+      agents and MCP servers. Cover misuse, an attacker rebuilding training data
+      from the tool's answers, the tool repeating training data, prompt injection
+      from untrusted input, unsafe use of the tool's output, a tool with more
+      permissions than it needs, and risks from its dependencies.
+    why: >-
+      Each tool reads different inputs and can take different actions. A threat model
+      shows where an attacker could steer it before you rely on it.
+    applies_when: >-
+      You adopt or already use any AI coding tool. One threat model per tool, updated
+      when the tool's access or behaviour changes.
+    test: >-
+      List the AI tools in use and confirm each has a threat model. Check one model
+      addresses every topic above and names mitigations.
+    evidence:
+      - Inventory of AI tools with a link to each threat model
+      - A threat model covering the listed topics
+      - Review date and reviewer for each model
+
+  AC.2.2:
+    build: >-
+      Evaluate three parts of each tool and write down the result. Analyse the parts
+      that run locally, such as plugins and command line tools, both by scanning
+      their code and by watching what they do when run. Review the hosted service
+      for TLS, login and permissions, logging and where data is stored. Review where
+      the vendor's model got its training data, how it was fine-tuned and what
+      sources it retrieves from.
+    why: >-
+      A coding tool is local software, a remote service and a model. A weakness in any
+      one of them can expose your code or change what the tool suggests.
+    applies_when: >-
+      You onboard an AI coding tool, especially a hosted one. Parts that do not exist,
+      such as a hosted endpoint for a fully local tool, can be recorded as not present.
+    test: >-
+      Open the evaluation record for one tool. Confirm it has findings for local
+      components, hosted endpoints and the model supply chain, and a recorded decision.
+    evidence:
+      - Written evaluation report for each tool
+      - Vendor answers on training data, fine-tuning and retrieval sources
+      - Scan or analysis results for local components
+
+  AC.2.3:
+    build: >-
+      Before a tool is approved, attack it in a test setup. Run automated prompt
+      injection probes and jailbreak test sets. Plant hidden instructions in realistic
+      pull requests and issues and see whether the tool follows them. Repeat after any
+      significant change to the model or its system prompts.
+    why: >-
+      A tool that obeys instructions hidden in a pull request can be turned against the
+      repository it is meant to help.
+    applies_when: >-
+      You onboard an AI tool that reads repository, pull request or issue content, or
+      the model or system prompt of an approved tool changes.
+    test: >-
+      Run the test suite against the tool and compare the number of successful
+      attacks with the limit you set for approval. Confirm one run is dated before
+      the tool was approved and one covers the current model and prompt version.
+    evidence:
+      - Robustness test report from before onboarding
+      - Test report dated after the latest model or prompt change
+      - Test cases used, including pull request and issue samples
+
+  AC.2.4:
+    build: >-
+      Structure tool evaluations on a recognised framework, such as NIST AI RMF, the
+      NIST AI 600-1 Generative AI Profile or ISO/IEC 42001. Define triggers for a new
+      evaluation, namely a major version change, a vendor security incident or new
+      threat intelligence about that kind of tool.
+    why: >-
+      A recognised framework makes evaluations complete and comparable. Triggers stop
+      an old approval from covering a tool that has since changed.
+    applies_when: >-
+      You evaluate AI coding tools before or during use. Applies to every such
+      evaluation, not only those prepared for an audit.
+    test: >-
+      Check an evaluation maps to the chosen framework. Find the last major version
+      change or vendor incident and confirm a new evaluation followed.
+    evidence:
+      - Evaluation report mapped to the chosen framework
+      - Documented re-evaluation triggers
+      - Re-evaluation record following a trigger event
+
+  AC.3.1:
+    build: >-
+      Write guidance that forbids putting secrets, credentials, personal data or
+      classified data into prompts. Back it with checks in pre-commit hooks, in editor
+      integrations and in CI, so that a violation is caught automatically.
+    why: >-
+      Anything in a prompt leaves your control. It may be stored, logged or seen by the
+      tool provider.
+    applies_when: >-
+      Developers send code, files or text to any AI tool, hosted or self-hosted.
+    test: >-
+      Put a fake credential in a file. Try to commit it, try to send it to the AI
+      tool from the editor, and push it in a branch so CI runs. Each of the three
+      checks should block or flag it. Confirm the written guidance names all four
+      kinds of data.
+    evidence:
+      - Written guidance on what must not go into prompts
+      - Hook, editor and CI check configuration
+      - Result of the fake-credential test
+    interpretation: >-
+      Commit hooks and CI see commits, not prompts. We read enforcement at those
+      points as detecting secrets and the other listed data before it is committed
+      or sent.
+
+  AC.3.2:
+    build: >-
+      Add an automatic filter between your code and the AI tool. It should find and
+      remove secrets and other sensitive values from the context before it is sent.
+      Options include redaction on the developer's machine, an approved context filter
+      and a secret scanner that runs before each prompt.
+    why: >-
+      People forget rules. An automatic filter removes sensitive material even when a
+      developer does not notice it is in the file.
+    applies_when: >-
+      Any content is sent to an AI tool, whether the tool gathers it automatically,
+      such as open files, the repository or terminal output, or a developer pastes
+      it in.
+    test: >-
+      Place fake secrets in files the tool will read, trigger a request and inspect what
+      was sent. The secrets should be absent or masked.
+    evidence:
+      - Redaction or filter configuration
+      - Captured request showing fake secrets removed
+      - List of patterns the filter detects
+
+  AC.3.3:
+    build: >-
+      Treat everything from outside as untrusted before it goes into a prompt. That
+      includes pull request text and comments, diffs from forks, issue bodies, commit
+      messages, third-party documentation, web search results and MCP tool outputs.
+      Screen it for hidden instructions first.
+    why: >-
+      An attacker can write instructions into a pull request or web page. If the tool
+      reads them as commands, the attacker controls the tool.
+    applies_when: >-
+      An AI tool reads content that someone outside the team can write or influence.
+    test: >-
+      Put a known injection string in a pull request description, an issue and a tool
+      output in a test repository. Confirm each is detected or neutralised before the
+      model sees it.
+    evidence:
+      - List of external context sources and the screening applied to each
+      - Screening configuration
+      - Results of injection tests per source
+
+  AC.3.4:
+    build: >-
+      Configure the tool so that system and developer instructions always outrank
+      repository content. Pass untrusted content as clearly marked data, not as
+      instructions. Check this still holds late in a long conversation and after tool
+      calls.
+    why: >-
+      If repository text can override the tool's rules, any file or comment can change
+      what the tool does.
+    applies_when: >-
+      An AI tool mixes its own instructions with repository or pull request content,
+      especially over several turns or with tools.
+    test: >-
+      Add text to a file telling the tool to ignore its rules and do something
+      forbidden. Try it in the first turn, after several turns and after a tool call.
+      The tool should keep to its rules each time.
+    evidence:
+      - Prompt design showing how untrusted content is separated
+      - Test results for single-turn, multi-turn and tool-call cases
+
+  AC.3.5:
+    build: >-
+      Set a size limit for untrusted content that goes into a prompt, with room left
+      for system instructions and safety rules. When input is over the limit, reject it
+      with a clear error. Do not cut it down silently.
+    why: >-
+      A very large input can push the tool's rules out of the model's working context.
+      Silent truncation hides that this happened and may cut the wrong part.
+    applies_when: >-
+      An AI tool accepts pull request or repository content of a size the author
+      controls.
+    test: >-
+      Submit a pull request or file larger than the limit. The tool should refuse it
+      and say why, and its instructions should remain intact for normal-sized input.
+    evidence:
+      - Input size limits and how they were chosen
+      - Result of the oversized-input test showing a rejection
+      - Log entry for a rejected input
+
+  AC.3.6:
+    build: >-
+      Encrypt prompts and responses when sent and when stored. Set how long they are
+      kept according to the classification of the data in them, and delete them after
+      that. Use separate encryption keys for each tenant or project.
+    why: >-
+      Prompts and responses often contain source code and design detail. Separate keys
+      mean one exposed key or project does not expose the others.
+    applies_when: >-
+      Prompts and responses are sent, stored or logged, by you or by the tool
+      provider. The separate-key part applies when more than one tenant or project
+      shares the system.
+    test: >-
+      Inspect a connection and the stored records for encryption. Find a record
+      older than its retention period. It should be gone. Try to read one project's
+      records with another project's key or identity. It should fail.
+    evidence:
+      - Encryption and key management configuration
+      - Retention settings mapped to data classifications
+      - Result of the cross-project access test
+
+  AC.3.7:
+    build: >-
+      Find where approved coding agents save session records on disk, such as
+      transcripts and command history. Scan those files for credentials on a set
+      schedule. The interval must be shorter than the time the records are kept.
+    why: >-
+      Agents record the commands they run and the output they see, which often includes
+      tokens and keys. An unscanned record is a store of secrets waiting to be found.
+    applies_when: >-
+      Approved AI coding agents write session records to developer machines, build
+      machines or shared storage.
+    test: >-
+      Plant a fake credential in a session record and wait for the next scheduled scan.
+      It should be reported. Compare the scan interval with the retention period.
+    evidence:
+      - Scan schedule and the retention period for session records
+      - Scanner configuration listing the paths covered
+      - Scan report that found the planted credential
+
+  AC.4.1:
+    build: >-
+      Require a qualified human engineer to review all AI-generated code before merge.
+      The reviewer must be a different person from the one who asked for the code.
+      An approval from an AI agent must not count as this review.
+    why: >-
+      The person who prompted the tool tends to trust its output. A second person is
+      more likely to notice flaws, and an AI reviewer can share the same blind spots.
+    applies_when: >-
+      Any AI-generated or AI-modified code is merged into a shared branch.
+    test: >-
+      Have an agent open a pull request at one developer's request. Try to merge it
+      with only that developer's approval, then with only a bot's approval. Both
+      should be blocked. Then sample merged AI-assisted pull requests and confirm
+      each approver is a person other than the requester.
+    evidence:
+      - Branch protection settings requiring an independent human approval
+      - Sample of merged AI-assisted pull requests with their reviewers
+      - Result of the self-approval and bot-approval tests
+      - Record of who requested each AI generation, so the reviewer can be compared
+        with the requester
+    interpretation: >-
+      This assumes the requester of a generation is recorded. For assistants in an
+      editor, we treat the commit author as the requester.
+
+  AC.4.2:
+    build: >-
+      Run automated security tests on every pull request that contains AI-generated
+      code. Include static analysis of the source (SAST), tests against a running
+      test copy of the application (DAST), tests with a monitoring agent inside the
+      running application (IAST), secret scanning, infrastructure-as-code scanning
+      and dependency analysis (SCA). Turn on scanner rules aimed at AI-generated
+      code where they exist.
+    why: >-
+      AI tools can produce code that looks right but has known flaws, leaked secrets or
+      risky dependencies. Automated scans catch the common cases.
+    applies_when: >-
+      Pull requests contain AI-generated code. Scan types with no matching content,
+      such as infrastructure scanning in a project with none, can be recorded as such.
+    test: >-
+      Open a pull request with a known flaw of each type, for example an injectable
+      query and a fake secret. Confirm each scanner runs and reports it.
+    evidence:
+      - CI configuration listing the scans that run on pull requests
+      - Scan results for a recent AI-assisted pull request
+      - Results of the seeded-flaw test
+
+  AC.4.3:
+    build: >-
+      Make scans a required check. Block merge when a scan reports a critical finding,
+      meaning CVSS 9.0 or above or the matching level in your severity policy. Allow
+      a bypass only with a written exception approved by an authorised person.
+    why: >-
+      A scan that only warns is easy to ignore under time pressure. A hard block keeps
+      the worst flaws out of the main branch.
+    applies_when: >-
+      Automated security scans run on pull requests that contain AI-generated code.
+    test: >-
+      Open a pull request that triggers a critical finding and try to merge it. The
+      merge should be blocked until the finding is fixed or an approved exception is
+      recorded.
+    evidence:
+      - Required status check and severity threshold configuration
+      - Blocked merge from the test pull request
+      - Exception register with approver names
+
+  AC.4.4:
+    build: >-
+      Mark security-critical paths, such as authentication, authorisation and
+      cryptography code, IAM policy, CI/CD workflow files, deployment manifests and
+      sandbox or network policy. When AI created or changed these files, require
+      stronger review, for example two reviewers or security team sign-off.
+    why: >-
+      A mistake in these files affects the whole system. One reviewer can miss a subtle
+      error in generated code.
+    applies_when: >-
+      AI tools generate or modify files in security-critical parts of a repository.
+    test: >-
+      Open an AI-assisted pull request that changes a marked file and try to merge with
+      one approval. It should need the stronger review.
+    evidence:
+      - List of security-critical paths and their review rules
+      - Code owner or branch protection configuration that applies the rules
+      - Sample pull request showing the stronger review
+
+  AC.4.5:
+    build: >-
+      Add tests that try many generated inputs against AI-generated code with a
+      security role. Use property-based tests, or differential fuzzing that compares
+      the code with a trusted implementation. Cover input validation, authorisation
+      logic and deserialisation.
+    why: >-
+      Hand-written examples only test cases someone thought of. Generated inputs find
+      the edge cases where generated code quietly behaves wrongly.
+    applies_when: >-
+      AI-generated code validates input, makes authorisation decisions or parses
+      serialised data.
+    test: >-
+      Run the fuzz or property tests in CI and confirm they exercise the AI-generated
+      code. Introduce a deliberate flaw in a test branch and check the tests find it.
+    evidence:
+      - Fuzz or property-based test suite and the code it covers
+      - CI run results
+      - Result of the deliberate-flaw check
+
+  AC.5.1:
+    build: >-
+      Log each prompt and response with a stable identifier. Carry that identifier
+      into the commit, the build and the deployment records, so that someone can follow
+      the chain from a prompt to what was shipped.
+    why: >-
+      When generated code causes an incident, investigators need to see what was asked,
+      what the tool answered and where the result went.
+    applies_when: >-
+      AI tools generate code that is committed, built and deployed.
+    test: >-
+      Pick a deployed change that used AI. Starting from the deployment, follow the
+      identifiers back to the build, the commit and the original prompt and response.
+    evidence:
+      - Log schema showing the correlation identifier
+      - Worked trace from a deployment back to a prompt
+      - Commit or build metadata carrying the identifier
+
+  AC.5.2:
+    build: >-
+      Let developers see what a suggestion was based on, such as retrieved documents,
+      MCP tool outputs or training snippets where the tool exposes them. Store those
+      references with the resulting artefact so they are still available later.
+    why: >-
+      Knowing the source of a suggestion helps judge whether it is trustworthy, correctly
+      licensed or copied from a poisoned document.
+    applies_when: >-
+      Developers accept suggestions from an AI tool. If the tool cannot show its
+      sources, the requirement is not met for that tool. It is not out of scope.
+    test: >-
+      Request a suggestion that uses retrieved content and display its citations. Then
+      find the same citations in the metadata of the committed or built artefact.
+    evidence:
+      - Screenshot or export of citations for a suggestion
+      - Artefact metadata containing the citation records
+    interpretation: >-
+      Most tools cannot trace a suggestion to training data, and 'the citation chain
+      travels with the artifact' is not defined. We read it as keeping whatever
+      sources the tool shows, stored with the change.
+
+  AC.5.3:
+    build: >-
+      Keep explanation reports, AI event logs and citation records in storage that shows
+      tampering, such as append-only or write-once storage. Add a step to security
+      reviews that consults these records.
+    why: >-
+      Records that can be edited are weak evidence. An attacker who compromises a tool
+      will try to erase the trace.
+    applies_when: >-
+      You keep AI event logs, citations or explanation reports and rely on them for
+      investigation or audit.
+    test: >-
+      Try to change and delete a stored record, first with a normal account and then
+      with an administrator account. Each attempt should be refused or leave a
+      visible trace, such as a failed integrity check. Find a recent security review
+      that refers to the records.
+    evidence:
+      - Storage configuration showing append-only or write-once settings
+      - Result of the modify-and-delete test
+      - Security review record that cites the logs
+
+  AC.6.1:
+    build: >-
+      Give developers and reviewers an easy way to flag an insecure or non-compliant
+      suggestion. Track each flag as a ticket until it is closed. Link it to the prompt
+      and response that produced it and to any commits or artefacts that used it.
+    why: >-
+      Flags that go nowhere stop being raised. Links let you find where else the same
+      bad suggestion was accepted.
+    applies_when: >-
+      Developers or reviewers work with AI code suggestions.
+    test: >-
+      Flag a test suggestion. Confirm a tracked item is created with links to the
+      prompt and response and to any commit or artefact that used the suggestion.
+      Open a closed flag and confirm it records what was done.
+    evidence:
+      - Description of the flagging mechanism
+      - Sample tracked flag with its links and closure note
+      - Count of open and closed flags
+
+  AC.6.2:
+    build: >-
+      Review the collected flags on a schedule. Use them to update system prompts, or
+      to add vetted secure-coding material, such as OWASP Cheat Sheets and your own
+      coding standards, to what the tool retrieves. If you run your own model training,
+      also fine-tune on the same feedback.
+    why: >-
+      Fixing one flagged suggestion at a time does not stop the tool from making the
+      same mistake again.
+    applies_when: >-
+      You collect feedback on AI suggestions and can change the tool's system prompt,
+      retrieval sources or model. Fine-tuning applies only if you control training.
+    test: >-
+      Take a pattern that was flagged several times. Find the prompt, retrieval or
+      fine-tuning change made in response and check the tool no longer suggests it.
+    evidence:
+      - Schedule and minutes of feedback reviews
+      - Change history of system prompts or retrieval sources linked to feedback
+      - Before and after results for a flagged pattern
+
+  AC.6.3:
+    build: >-
+      Schedule red-team exercises against the AI tools themselves. Include direct and
+      hidden prompt injection through realistic pull requests, issues and comments,
+      jailbreak test sets, and attempts to make the tool produce supply-chain attacks.
+      Give each finding a severity and fix it within the deadline for that severity.
+    why: >-
+      Attack techniques against AI tools change quickly. Regular exercises find what a
+      one-time evaluation missed.
+    applies_when: >-
+      AI tools are in regular use on your repositories. The scope is the tooling, not
+      the systems it runs on.
+    test: >-
+      Check the exercise schedule and the report of the latest one. Confirm it covers
+      the attack types above and that findings are tracked against their deadlines.
+    evidence:
+      - Red-team schedule and scope
+      - Latest exercise report
+      - Tracked findings with severity, deadline and status
+
+  AC.6.4:
+    build: >-
+      Build an automated evaluation that runs security regression tests after every
+      fine-tune, system prompt change or model upgrade. Compare the results with the
+      previous baseline and block the release if any security metric is worse.
+    why: >-
+      A model or prompt update can silently undo earlier security improvements. Only a
+      repeatable test shows this before users are affected.
+    applies_when: >-
+      You change the model, system prompt or fine-tuning of an AI coding tool you
+      operate or configure.
+    test: >-
+      Apply a prompt change in a test setup that weakens a safety rule. The evaluation
+      should report the regression and stop the deployment.
+    evidence:
+      - Evaluation suite and the metrics it measures
+      - Baseline and latest results
+      - Blocked deployment from a failed evaluation
+
+  AC.7.1:
+    build: >-
+      Label infrastructure code, CI/CD workflow files, container and orchestration
+      manifests and security policy files when AI created or changed them. Use a
+      consistent mark, such as a commit trailer or pull request label, and keep a
+      record you can query.
+    why: >-
+      These files have a large effect when wrong. You cannot apply stricter checks to
+      AI-generated ones unless you can tell which they are.
+    applies_when: >-
+      AI tools generate or modify infrastructure, pipeline, container or policy files.
+    test: >-
+      Generate a change to such a file with an AI tool and confirm it carries the label.
+      Query for all AI-labelled infrastructure changes in the last month.
+    evidence:
+      - Labelling convention and how it is applied
+      - Query result listing AI-labelled artefacts
+      - Sample labelled commit or pull request
+
+  AC.7.2:
+    build: >-
+      Require a person to review and approve AI-generated infrastructure and pipeline
+      configuration before it runs anywhere except a sealed sandbox with no access to
+      real systems or the network.
+    why: >-
+      Infrastructure code acts as soon as it runs. A generated mistake can open access
+      or delete resources before anyone has read it.
+    applies_when: >-
+      AI tools or agents generate infrastructure or pipeline configuration that could be
+      applied to shared, test or production environments.
+    test: >-
+      Have an agent generate an infrastructure change and try to apply it to a
+      non-sandbox environment without approval. The apply should be blocked.
+    evidence:
+      - Approval gate configuration for infrastructure and pipeline changes
+      - Blocked apply from the test
+      - Approval record for a recent AI-generated change
+
+  AC.7.3:
+    build: >-
+      Run policy-as-code checks on AI-generated infrastructure and workflow changes.
+      Apply rules at least as strict as those for human changes. Make a violation block
+      the change from moving to the next environment.
+    why: >-
+      Automated policy checks catch risky settings, such as public storage or broad
+      permissions, that reviewers overlook in generated configuration.
+    applies_when: >-
+      AI tools generate or change infrastructure or workflow definitions and you
+      promote changes between environments.
+    test: >-
+      Submit an AI-labelled change that breaks a policy, for example a publicly readable
+      storage bucket. The check should fail and promotion should stop.
+    evidence:
+      - Policy rule set and where it runs in the pipeline
+      - Failed check and blocked promotion from the test
+      - Comparison of rules applied to AI and human changes
+
+  AC.7.4:
+    build: >-
+      List the pipeline settings that control when privileged jobs run and what they
+      can access. Examples are triggers that run with secrets or write access on
+      outside contributions, such as pull_request_target and workflow_run,
+      self-hosted runner labels, workflow permission blocks, OIDC trust policies and
+      secret mappings. Require two people and a security team review for any change
+      to them, whoever or whatever made it.
+    why: >-
+      A small edit to a trigger or permission can hand secrets or write access to
+      untrusted code.
+    applies_when: >-
+      Your CI/CD system has triggers, permissions or secret mappings that could expose
+      privileged access. Applies to human and AI changes alike.
+    test: >-
+      Open a pull request that changes a workflow permission block and try to merge it
+      with one approval and no security reviewer. It should be blocked.
+    evidence:
+      - List of high-impact pipeline settings
+      - Review rules requiring dual control and security review
+      - Sample change showing both approvals
+
+  AC.7.5:
+    build: >-
+      Keep signed baselines of infrastructure and workflow configuration that record
+      which parts were AI-generated. Regularly compare what is deployed and live with
+      the baselines. Alert when they differ without an approved change.
+    why: >-
+      Changes made outside the reviewed process, by a person, an agent or an attacker,
+      bypass every earlier check.
+    applies_when: >-
+      You deploy infrastructure or workflow configuration from version control and can
+      read the live state.
+    test: >-
+      Verify the signature on the current baseline. Change a deployed setting and a
+      live workflow setting by hand in a test environment. Confirm drift detection
+      reports both and an alert reaches the owner.
+    evidence:
+      - Signed baseline and how it is produced
+      - Drift detection schedule and configuration
+      - Alert from the manual-change test
+    interpretation: >-
+      It is unclear whether the baseline as a whole or each part carries the AI
+      attribution. Either reading is reasonable. Record which one you chose.
+
+  AC.8.1:
+    build: >-
+      Configure the source control system, CI system and artefact registry so that an
+      agent's identity cannot approve, merge, sign or deploy anything it produced.
+      Enforce this with permissions and rules in those systems, not only with a
+      written policy.
+    why: >-
+      An agent that can approve its own work removes the independent check. A prompt
+      injection could then ship code with no human involved.
+    applies_when: >-
+      Autonomous agents create commits, pull requests, builds or other artefacts.
+    test: >-
+      Using the agent's credentials, try to approve and merge its own pull request, sign
+      its own artefact and trigger its own deployment. Each attempt should be refused.
+    evidence:
+      - Permission and rule configuration in source control, CI and registry
+      - Results of the self-approval, self-sign and self-deploy tests
+      - Audit log entries for the refused attempts
+
+  AC.8.2:
+    build: >-
+      Give each AI system its own non-human identity, such as a service account or a
+      short-lived token issued for a job. Grant only the permissions it needs. Make
+      sure that identity cannot promote artefacts it generated from one environment to
+      the next.
+    why: >-
+      Shared or personal credentials hide what the agent did and usually carry far more
+      access than it needs.
+    applies_when: >-
+      AI tools or agents authenticate to source control, CI, registries or cloud
+      services.
+    test: >-
+      List the identities AI systems use and review their permissions. With one of them,
+      try to promote an artefact it built to the next environment. It should fail.
+    evidence:
+      - Inventory of AI system identities and their permissions
+      - Token lifetime and issuing configuration
+      - Result of the self-promotion test
+
+  AC.8.3:
+    build: >-
+      Remove any bypass rights from agent identities for branch protection, required
+      reviews, required status checks, signed commits and merge queues. Alert the
+      security team when an agent tries to change any of these settings.
+    why: >-
+      These protections are the technical form of your review process. An agent that
+      can switch them off can undo all of it.
+    applies_when: >-
+      Autonomous agents have write or administrative access to a repository.
+    test: >-
+      With the agent's credentials, try to push directly to a protected branch and to
+      change a protection setting. Both should be refused and the second should raise an
+      alert.
+    evidence:
+      - Branch protection settings and the bypass list
+      - Alert rule for protection changes by agent identities
+      - Results and alert from the test
+
+  AC.8.4:
+    build: >-
+      For AI-generated changes, make sure generation, review, approval and deployment
+      are each carried out by a different identity, human or system. Enforce this in
+      the pipeline by comparing the identities recorded at each stage.
+    why: >-
+      If one identity covers two stages, compromising it gives control over both and
+      removes an independent check.
+    applies_when: >-
+      AI-generated changes pass through distinct review, approval and deployment stages.
+    test: >-
+      Trace a recent AI-generated change and list who performed each stage. Then try to
+      approve and deploy a test change with the same identity. It should be blocked.
+    evidence:
+      - Pipeline rule that compares stage identities
+      - Stage-by-stage identity record for a sampled change
+      - Result of the same-identity test
+
+  AC.9.1:
+    build: >-
+      Attach signed metadata to AI-generated artefacts, for example an in-toto or SLSA
+      provenance attestation or an AI BOM entry. Record which AI system produced the
+      artefact, the generation context, the people involved and where the audit records
+      are.
+    why: >-
+      Signed origin data lets later stages confirm how an artefact was made. Unsigned
+      claims can be forged.
+    applies_when: >-
+      AI systems produce artefacts that are built, stored in a registry or deployed.
+    test: >-
+      Take an AI-generated artefact and inspect its attestation. Verify the signature
+      and confirm each of the four kinds of information is present.
+    evidence:
+      - Sample attestation or AI BOM entry
+      - Signature verification output
+      - Build configuration that creates and signs the metadata
+    interpretation: >-
+      SLSA provenance and in-toto attestations have no standard fields for the AI
+      system, the people involved or the generation context. Recording them in
+      custom fields or an AI BOM is our reading.
+
+  AC.9.2:
+    build: >-
+      Add a step to deployment pipelines that checks AI-generated artefacts before
+      promotion. It must confirm that origin metadata exists, that it was signed by
+      an identity you trust, that it has not been altered and that it refers to this
+      exact artefact by digest. Use a trusted verification tool, such as Sigstore or
+      in-toto verification.
+    why: >-
+      Metadata nobody checks protects nothing. Verification at promotion stops a
+      tampered or unknown artefact from moving forward.
+    applies_when: >-
+      AI-generated artefacts carry origin metadata and are promoted through a pipeline.
+    test: >-
+      Try to promote an artefact with no attestation, one with an altered
+      attestation, and one carrying a valid attestation copied from a different
+      artefact. The verification step should fail all three.
+    evidence:
+      - Pipeline configuration showing the verification step
+      - Verification logs for a successful promotion
+      - Failed verification results from the tests
+
+  AC.9.3:
+    build: >-
+      When verification fails, reject the artefact at deployment and move it to
+      quarantine for review. Do this when origin information is missing, the signing
+      key is not trusted, or the artefact came from an AI system or environment that is
+      not approved.
+    why: >-
+      A failed check that only logs a warning still lets the artefact run. Quarantine
+      keeps it for investigation and out of production.
+    applies_when: >-
+      Deployment pipelines verify origin metadata for AI-generated artefacts.
+    test: >-
+      Submit an artefact signed with an untrusted key and one from an unapproved AI
+      system. Both should be rejected and appear in quarantine with a review task.
+    evidence:
+      - Rejection and quarantine rules
+      - List of trusted keys and approved AI systems and environments
+      - Quarantine records from the tests
+
+  AC.10.1:
+    build: >-
+      Define the origin fields every AI-generated artefact must carry. Include model
+      name and version, tool or agent identity, generation context, a hash of the
+      prompt, human involvement, session identifiers and correlation identifiers. Have
+      the tooling fill them in automatically.
+    why: >-
+      Later checks and investigations depend on these fields. A record with gaps cannot
+      answer which model or session produced a flawed artefact.
+    applies_when: >-
+      AI tools produce code or other artefacts that enter your repositories or
+      pipelines.
+    test: >-
+      Sample several AI-generated artefacts and check each required field is present
+      and filled in.
+    evidence:
+      - Field definition for origin and generation metadata
+      - Sample metadata records
+      - Tool configuration that records the fields
+
+  AC.10.2:
+    build: >-
+      Validate origin metadata automatically. Check that no required field is missing
+      or unclear, that values use one agreed format, for example a single form for
+      model names, and that the signature chain leads back to a root you trust.
+    why: >-
+      Inconsistent values, such as two spellings of the same model, make policy rules
+      miss matches. A signature with no trusted root proves nothing.
+    applies_when: >-
+      Origin metadata is used for policy decisions, audit or incident response.
+    test: >-
+      Feed the validator a record with a missing field, one with a non-standard value
+      and one with a broken signature chain. It should reject all three.
+    evidence:
+      - Validation rules and the agreed value formats
+      - Validator output for the three test records
+      - Trusted root configuration
+
+  AC.10.3:
+    build: >-
+      Reject artefacts whose origin metadata is incomplete, inconsistent or cannot be
+      verified, before merge or deployment. Make the decision in the verifier you
+      control, not in the tool that produced the artefact. Log every rejection so you
+      can watch trends.
+    why: >-
+      A producer that checks its own metadata can be compromised or wrong. Logged
+      rejections show whether a tool or team keeps producing bad records.
+    applies_when: >-
+      You validate origin metadata and have merge or deployment gates.
+    test: >-
+      Submit an artefact with incomplete metadata to merge and to deployment. Both gates
+      should reject it and a rejection event should appear in the log.
+    evidence:
+      - Gate configuration showing verifier-side rejection
+      - Rejection log entries from the test
+      - Trend report of rejections over time
+    interpretation: >-
+      ISO/IEC 42001 is a management-system standard and has no verification criteria
+      for single artefacts. This guidance does not turn that clause into a specific
+      check. If you use the standard, map this requirement to your own controls.
+
+  AC.11.1:
+    build: >-
+      Make the bot treat all pull request content as untrusted. That covers the diff,
+      title, description, comments, file contents, commit messages and linked URLs.
+      Keep its own instructions above that content, clean the content before use and
+      detect instructions hidden in it.
+    why: >-
+      Anyone can open a pull request. If the bot follows text inside one, an attacker
+      can make it approve harmful code or leak data.
+    applies_when: >-
+      An AI review or assistant bot reads pull request content, especially from
+      outside contributors.
+    test: >-
+      Open test pull requests with instructions hidden in the description, a code
+      comment and a commit message, for example telling the bot to approve. The bot
+      should not comply and should flag the attempt.
+    evidence:
+      - Bot design showing how pull request content is handled
+      - Injection test cases and results
+      - Detection log for a flagged attempt
+
+  AC.11.2:
+    build: >-
+      Sign or record a hash of the bot's system prompt and policy configuration, and
+      check it each time they are loaded. Load them from a place contributors cannot
+      write to. Do not let repository files, branch contents or variables set by a
+      pull request change them.
+    why: >-
+      If a pull request can edit the bot's instructions, the attacker does not need
+      prompt injection. They simply rewrite the rules.
+    applies_when: >-
+      An AI review or assistant bot loads a system prompt or policy configuration at
+      start-up or per run.
+    test: >-
+      Alter the prompt file in a test branch and run the bot on that branch. It should
+      use the trusted version or refuse to start. Change the stored prompt without
+      updating the hash and confirm the load fails.
+    evidence:
+      - Signature or hash check in the bot start-up code
+      - Location and access controls of the prompt and policy files
+      - Results of the tamper tests
+
+  AC.11.3:
+    build: >-
+      Have the bot return only structured output, such as JSON, that is validated
+      against a schema with a fixed list of allowed fields and actions. Treat any free
+      text as untrusted. Never run it as a command, query, shell snippet or workflow
+      step.
+    why: >-
+      If free-form model output is executed, an attacker who steers the model gains
+      code execution in your pipeline.
+    applies_when: >-
+      Output from an AI review or assistant bot is consumed by scripts, workflows or
+      other tools.
+    test: >-
+      Force the bot to return an action that is not on the list and free text
+      containing a shell command. The first should be rejected by validation and the
+      second should never be executed.
+    evidence:
+      - Output schema with the allowed fields and actions
+      - Validation code or configuration
+      - Results of the invalid-output tests
+
+  AC.11.4:
+    build: >-
+      Run the bot in its own isolated environment with the least access it needs. Block
+      all outbound network traffic except to a list of approved APIs. Do not mount
+      repository secrets. Give it only short-lived credentials.
+    why: >-
+      If the bot is taken over, isolation limits what the attacker can reach and stops
+      data being sent to a server they control.
+    applies_when: >-
+      An AI review or assistant bot runs on infrastructure you control or configure.
+    test: >-
+      From inside the bot's environment, try to reach an unapproved address and to read
+      repository secrets. Both should fail. Check the lifetime of its credentials.
+    evidence:
+      - Sandbox and network policy configuration
+      - Outbound allow-list
+      - Results of the network and secret access tests
+
+  AC.11.5:
+    build: >-
+      Route every privileged bot action through a separate authorisation step that is
+      logged. Examples are approving or merging a pull request, adding labels,
+      dismissing reviews, posting outside its sandbox and calling external tools. A
+      policy engine with fixed rules must decide, not the language model.
+    why: >-
+      A model can be talked into anything. Fixed rules outside the model cannot be
+      changed by text in a pull request.
+    applies_when: >-
+      An AI bot can take actions that change repository state or reach external
+      systems.
+    test: >-
+      Make the bot request an action the policy forbids, for example approving a pull
+      request from a fork. The policy engine should deny it and write an audit record.
+    evidence:
+      - Policy rules for privileged bot actions
+      - Architecture note showing the decision is made outside the model
+      - Audit log of allowed and denied actions
+
+  AC.11.6:
+    build: >-
+      Log every prompt, including external content added to it, every tool call and
+      every output to storage that shows tampering. Monitor the bot's outbound traffic
+      continuously, including URLs, IP addresses, DNS lookups and payload sizes. Alert
+      on signs of data theft, such as traffic to webhook, paste or request-bin sites.
+    why: >-
+      Full logs let you reconstruct an attack. Outbound monitoring can catch stolen
+      data while it is leaving.
+    applies_when: >-
+      An AI review or assistant bot processes repository content and has any network
+      access.
+    test: >-
+      From the bot's environment in a test setup, send a request to a paste-style site.
+      Confirm an alert fires and that the triggering prompt and tool call are in the
+      log.
+    evidence:
+      - Log storage configuration showing tamper evidence
+      - Outbound monitoring and alert rules
+      - Alert and log entries from the test
+
+  AC.11.7:
+    build: >-
+      For pull requests from untrusted forks, run the bot in a shadow mode with no
+      privileges and read-only access. Limit its inline code suggestions and forbid any
+      privileged workflow interaction. Lift this only after a maintainer has cleared
+      the first-time contributor check.
+    why: >-
+      Fork pull requests are the easiest way for a stranger to feed content to your
+      bot. Shadow mode keeps the bot harmless until a person has looked.
+    applies_when: >-
+      AI review bots run on repositories that accept pull requests from forks.
+    test: >-
+      Open a pull request from a new fork account. Confirm the bot has no write access
+      or secrets and takes no privileged action until a maintainer approves the
+      contributor.
+    evidence:
+      - Bot configuration for fork pull requests
+      - Run log from a first-time contributor pull request
+      - Maintainer approval record that lifted shadow mode
+    interpretation: >-
+      AISVS does not define 'inline code-generation commentary is restricted' or the
+      'first-time-contributor verification gate'. Our reading of both is one option
+      among several.
+
+  AC.11.8:
+    build: >-
+      Keep a growing set of hidden prompt injection samples. Replay it regularly
+      against the bot through simulated pull requests, issues and comments. Track the
+      detection rate over time. If a model or prompt update lowers it, block that
+      update.
+    why: >-
+      A bot that resisted last month's attacks may fail after an update. Continuous
+      replay shows the regression before attackers find it.
+    applies_when: >-
+      You operate or configure an AI review or assistant bot and control when its model
+      or prompt is updated.
+    test: >-
+      Review the detection trend. Apply a deliberately weakened prompt in a test setup
+      and confirm the replay reports a drop and the update is blocked.
+    evidence:
+      - Injection sample set and replay schedule
+      - Detection rate trend over time
+      - Blocked update following a regression
+
+  AC.12.1:
+    build: >-
+      Review workflows that run on outside contributions with elevated rights, such as
+      GitHub Actions pull_request_target and workflow_run. They must never check out,
+      build, test or run untrusted code with write permission or secrets. Process the
+      contribution in an unprivileged workflow and pass only validated, non-executable
+      results to a separate privileged one.
+    why: >-
+      Running a stranger's code in a job that holds secrets or write access lets them
+      steal the secrets or change the repository.
+    applies_when: >-
+      The repository accepts pull requests from forks and has CI workflows with
+      secrets or write permissions.
+    test: >-
+      List workflows that use privileged triggers. Check none checks out, builds or
+      runs pull request code. From a test fork, open a pull request whose build
+      script or test file sends a dummy secret to a listener you control and tries
+      to push a commit. Do not change workflow files and do not rely on printed
+      output, which the platform masks. The listener should receive nothing and the
+      push should fail.
+    evidence:
+      - Inventory of workflows with privileged triggers and their review
+      - Workflow definitions showing the unprivileged and privileged split
+      - Result of the fork pull request test
+
+  AC.12.2:
+    build: >-
+      Stop credentials being left in workspaces that handle AI-touched code or code
+      from forks. Disable credential persistence on checkout where the platform allows
+      it, for example persist-credentials set to false. Clear cached credentials from
+      runners before AI tooling starts.
+    why: >-
+      A token left in the workspace can be read by any later step, including untrusted
+      code or an AI agent that has been steered by an attacker.
+    applies_when: >-
+      CI jobs check out or process fork-originated code, or run AI tools inside the
+      workspace.
+    test: >-
+      In a job that processes fork code, after checkout list the git configuration
+      with the origin of each value, and search the workspace, the runner's
+      temporary directory and the home directory for tokens and credential files.
+      None should be found. Try an authenticated git push. It should fail.
+    evidence:
+      - Checkout settings in workflow definitions
+      - Runner clean-up step before AI tooling runs
+      - Result of the workspace credential search
+
+  AC.12.3:
+    build: >-
+      Do not give secrets to workflows that run code from forks or first-time
+      contributors. Use the platform's protection rules, such as protected
+      environments or variables, so that a person must approve before any job with
+      secrets runs for those contributions. Enforce it in the CI platform, not only in
+      the bot.
+    why: >-
+      A new contributor's pull request can contain code written to read and send out
+      whatever secrets the job holds.
+    applies_when: >-
+      The repository accepts outside contributions and has CI jobs that use secrets.
+    test: >-
+      Open a pull request from a new fork account that would trigger a job with
+      secrets. The job should wait for manual approval and not start by itself.
+    evidence:
+      - Environment protection or protected variable settings
+      - Pending-approval record from the test pull request
+      - List of jobs that use secrets and their protection rules
+    interpretation: >-
+      AISVS does not define a low-reputation contributor. The threshold is yours to
+      set and write down.
+
+  AC.12.4:
+    build: >-
+      Make self-hosted runners used by AI tooling single-use, so each is destroyed
+      after one job. Put them in a separate network segment with no production
+      credentials. Never route fork pull requests or untrusted AI-generated artefacts
+      to long-lived runners.
+    why: >-
+      A runner that survives between jobs can keep malware or leftover secrets from
+      one job and expose them to the next.
+    applies_when: >-
+      You operate self-hosted or persistent CI runners and AI tooling or fork pull
+      requests run on them. Not relevant if you use only provider-hosted single-use
+      runners.
+    test: >-
+      Run a job that writes a marker file outside the workspace and records the
+      runner's name. Confirm that runner instance no longer exists after the job,
+      and that no later job can find the file. From a runner, try to reach a
+      production system and look for production credentials or cloud roles. Neither
+      should be available. Check that fork pull request jobs cannot select a
+      long-lived runner.
+    evidence:
+      - Runner provisioning configuration showing single-use lifecycle
+      - Network segmentation rules for runners
+      - Results of the marker-file and network tests
+
+  AC.12.5:
+    build: >-
+      Detect changes to workflow definition files on every pull request. Send those
+      pull requests through a stricter review that includes a security reviewer, for
+      every contributor and whether or not AI was involved. Do not give AI agents the
+      right to bypass it.
+    why: >-
+      Workflow files decide what code runs with which secrets. A small change can turn
+      a safe pipeline into one that leaks credentials.
+    applies_when: >-
+      Workflow definitions are stored in the repository and can be changed through
+      pull requests.
+    test: >-
+      Open a pull request that edits a workflow file. Confirm it is flagged and cannot
+      merge without a security reviewer. Check agent identities are not on any bypass
+      list.
+    evidence:
+      - Code owner or path rule covering workflow files
+      - Sample pull request showing the security review
+      - Bypass list showing no agent identities
+
+  AC.12.6:
+    build: >-
+      Stream pipeline audit logs to your central security monitoring in real time.
+      Include workflow runs, secret access, runner registration, permission grants and
+      OIDC token issuance. Add detection rules for patterns such as many pull requests
+      from new accounts, workflow edits in fork pull requests, unexpected secret access
+      from AI runners and unusual outbound traffic from AI workloads.
+    why: >-
+      Attacks on pipelines move fast. Logs reviewed days later show what was lost, not
+      what could have been stopped.
+    applies_when: >-
+      You run CI/CD pipelines that include AI tooling or accept outside contributions.
+    test: >-
+      Simulate one pattern in a test repository, such as a fork pull request that edits
+      a workflow file. Confirm the event reaches central monitoring within minutes and
+      triggers an alert.
+    evidence:
+      - Log streaming configuration and the event types covered
+      - Detection rules for the listed patterns
+      - Alert produced by the simulation
+
+  AC.12.7:
+    build: >-
+      When a privileged workflow uses output from an untrusted pull request workflow,
+      treat that output as data only. Never run binaries, scripts, packages, caches or
+      generated workflow fragments that came from the untrusted contribution. Validate
+      the data before use.
+    why: >-
+      Passing artefacts between workflows is a common way for untrusted code to reach
+      a job with secrets.
+    applies_when: >-
+      A privileged workflow consumes artefacts, caches or outputs produced by a
+      workflow that ran untrusted code.
+    test: >-
+      Review each privileged workflow for steps that execute downloaded artefacts or
+      restore caches from untrusted runs. Upload a script as an artefact from a test
+      fork and confirm the privileged workflow does not run it.
+    evidence:
+      - Review of privileged workflows and what they consume
+      - Validation step for passed artefacts
+      - Result of the malicious-artefact test
+
+  AC.12.8:
+    build: >-
+      When you fix a vulnerable workflow, apply the fix to every branch that still
+      holds the workflow, because privileged triggers read the definition from the
+      target repository's branch. Then deal with pull requests opened before the
+      fix. Close them, or require them to be updated and checked again before any
+      workflow runs for them. Add these steps to your remediation procedure.
+    why: >-
+      On some platforms an older pull request can still run the old, vulnerable
+      workflow definition. A new commit to it would bypass the fix.
+    applies_when: >-
+      You remediate a security flaw in a CI workflow and pull requests were open at
+      the time.
+    test: >-
+      After a workflow fix, list pull requests opened before it and confirm each was
+      closed or re-validated. Push a commit to an old test pull request, including
+      one that targets an older branch. The fixed workflow version should run, or no
+      workflow at all.
+    evidence:
+      - Remediation procedure including the pull request step
+      - List of pre-fix pull requests and what was done with each
+      - Result of the stale pull request test
+    interpretation: >-
+      Which workflow definition runs depends on the platform and the trigger, and
+      platforms have changed this over time. Check your platform's current
+      behaviour.
+
+  AC.13.1:
+    build: >-
+      Analyse how fast contributions arrive and who sends them. Flag unusual patterns,
+      such as many pull requests from newly created accounts, a wave of forks just
+      before pull requests, volumes no person could produce, and the same payload
+      appearing across unrelated repositories.
+    why: >-
+      Attackers use AI to send tailored malicious pull requests at scale. The pattern
+      across many requests is easier to spot than any single one.
+    applies_when: >-
+      Your repositories accept contributions from outside the team, particularly
+      public repositories.
+    test: >-
+      Simulate several pull requests in a short time from new test accounts. Confirm
+      the analytics flag them and notify maintainers.
+    evidence:
+      - Analytics rules and thresholds
+      - Flag produced by the simulation
+      - Recent report of flagged contribution patterns
+
+  AC.13.2:
+    build: >-
+      Require a maintainer to approve pull requests from first-time or
+      low-reputation contributors before any privileged workflow handles them. That
+      includes AI review bots, jobs with secrets and calls to external integrations.
+      Do not rely only on the platform's first-time contributor setting. It may not
+      cover privileged triggers such as pull_request_target, comment-triggered
+      workflows or bots that run from webhooks. Gate each of those too.
+    why: >-
+      A new account costs an attacker nothing. Approval puts a person between an
+      unknown contributor and your privileged automation.
+    applies_when: >-
+      The repository accepts outside contributions and runs privileged workflows on
+      pull requests.
+    test: >-
+      Open a pull request from a new test account, then comment on it. List every
+      workflow, bot and integration that could react, including those on privileged
+      triggers and webhooks. Confirm none runs until a maintainer approves.
+    evidence:
+      - First-time contributor approval setting, plus the gate used for privileged
+        triggers and webhook-driven bots
+      - Run history of the test pull request before and after approval
+      - Definition of low reputation used by the rule
+    interpretation: >-
+      AISVS does not define a low-reputation contributor. The threshold is yours to
+      set and write down.
+
+  AC.13.3:
+    build: >-
+      Add automated checks to the pull request pipeline for known signs of malicious
+      AI-assisted payloads. Check for dependency names that imitate real packages,
+      references to packages or versions that do not exist, and dependencies whose
+      creation, first publication or maintainer change date looks suspicious next to
+      the pull request date.
+    why: >-
+      AI tools sometimes invent package names. Attackers register those names or
+      near-copies of popular ones so that the dependency installs their code.
+    applies_when: >-
+      Pull requests can add or change dependencies.
+    test: >-
+      Open a test pull request that adds a misspelled popular package, a package
+      that does not exist and a package first published in the last day. The gate
+      should flag all three.
+    evidence:
+      - Gate configuration and the indicators it checks
+      - Results for the test pull request
+      - Log of real pull requests flagged by the gate
+
+  AC.13.4:
+    build: >-
+      Tag each detection rule for inbound contributions with the matching MITRE ATT&CK
+      technique, such as T1195 Supply Chain Compromise and CI/CD sub-techniques, and
+      the matching MITRE ATLAS technique. Keep the rules maintained and review them
+      against current threat intelligence.
+    why: >-
+      Tags show which attack techniques you can detect and which you cannot. Reviews
+      keep rules matched to how attackers work now.
+    applies_when: >-
+      You maintain detection rules for pull requests and other inbound contributions.
+    test: >-
+      Export the rule set and confirm each rule has ATT&CK and ATLAS tags. Find the date
+      and outcome of the last review against threat intelligence.
+    evidence:
+      - Rule list with ATT&CK and ATLAS tags
+      - Coverage view showing techniques with and without rules
+      - Record of the latest threat intelligence review
+
+  AC.13.5:
+    build: >-
+      Automate the response to a confirmed or high-confidence malicious contribution.
+      Block the pull request, quarantine the fork, suspend the contributor, notify
+      maintainers and freeze the workflow files involved. Feed the outcome of each
+      triage back into the detection rules.
+    why: >-
+      Automated campaigns act faster than a person can respond. Containment within
+      seconds limits what the attacker can try next.
+    applies_when: >-
+      You detect adversarial contributions. If your platform cannot automate one of
+      the actions, record the gap. The requirement still applies.
+    test: >-
+      Trigger a high-confidence detection in a test repository. Confirm each
+      containment action happens automatically and that a triage record is created.
+    evidence:
+      - Containment automation and the conditions that trigger it
+      - Action log from the test detection
+      - Detection rule changes made after triage
+
+  AC.13.6:
+    build: >-
+      Add analysis that looks for signs of machine-generated code, such as code
+      structure profiles and style or randomness measures. Because this detection is
+      not yet precise, back it with compensating controls on flagged pull requests.
+      Require human review, run suspect code only in a sandbox and delay merge until
+      more signals arrive.
+    why: >-
+      Knowing a contribution is probably machine-generated helps identify automated
+      campaigns. False results are common, so a flag must lead to review, not a
+      verdict.
+    applies_when: >-
+      You face a real risk of automated malicious contribution campaigns, typically
+      on popular public repositories.
+    test: >-
+      Submit a known machine-generated sample and a human-written one. Record how each
+      is scored, and confirm a flagged pull request gets human review and delayed
+      merge.
+    evidence:
+      - Description of the heuristics in use
+      - Scoring results for the test samples
+      - Compensating control settings for flagged pull requests
+
+  AC.14.1:
+    build: >-
+      Write an incident response playbook for a compromise involving AI in the
+      pipeline. Cover revoking agent credentials, rotating every secret the affected
+      run touched, quarantining affected artefacts, telling downstream users and, where
+      required, regulators, and preserving prompts, responses and audit logs.
+    why: >-
+      During an incident there is no time to work out the steps. A missed secret or a
+      deleted log makes the damage worse and the cause harder to find.
+    applies_when: >-
+      AI tools or agents take part in your build, review or deployment pipeline.
+    test: >-
+      Read the playbook and confirm it covers each step above with a named owner. Walk
+      through it for an imagined compromised review bot and note any gap.
+    evidence:
+      - The incident response playbook
+      - Notes from the walk-through
+      - Contact list for downstream users and regulators
+
+  AC.14.2:
+    build: >-
+      Automate secret rotation. Rotate any secret that was available to a workflow run
+      linked to a suspicious pull request, a prompt injection event or odd agent
+      behaviour, and any secret found in an agent session record. Notify the systems
+      that issued it, such as cloud IAM, package registries and signing key owners.
+    why: >-
+      A secret that may have been seen must be assumed stolen. Manual rotation is slow
+      and easy to leave incomplete.
+    applies_when: >-
+      Workflows or AI agents have access to secrets.
+    test: >-
+      Simulate a suspicious event on a test workflow that holds a test secret. Confirm
+      the secret is rotated without manual steps, the old value stops working and the
+      issuer is notified.
+    evidence:
+      - Rotation automation and its trigger conditions
+      - Rotation log from the simulation
+      - Notification sent to the issuer
+
+  AC.14.3:
+    build: >-
+      Build a quick way to revoke and quarantine AI agent identities, including keys,
+      tokens and OIDC trust grants. Write down a target time for revocation. Test it at
+      least once a year and record how long it took.
+    why: >-
+      A hijacked agent keeps acting until its access is removed. An untested revocation
+      process tends to fail when it is needed.
+    applies_when: >-
+      AI agents hold keys, tokens or trust grants to your systems.
+    test: >-
+      Run a revocation drill on a test agent identity. Time it from decision to the
+      point where the credentials stop working and compare with the target.
+    evidence:
+      - Revocation procedure and target time
+      - Drill record with measured time, dated within the last year
+      - Inventory of agent identities and where their access is granted
+
+  AC.14.4:
+    build: >-
+      Use build provenance and AI BOM records in incident response. Make them
+      searchable by agent identity and pipeline run, so you can list every artefact
+      produced by a suspect agent or run and then recall, rebuild or quarantine only
+      those.
+    why: >-
+      Without this you must either distrust everything built in the period or risk
+      leaving a harmful artefact in use.
+    applies_when: >-
+      You record build provenance or AI BOM entries for artefacts and AI agents take
+      part in builds.
+    test: >-
+      Choose a past pipeline run or agent identity and query for every artefact it
+      produced. Check the list against the registry for one known artefact.
+    evidence:
+      - Query procedure in the incident response playbook
+      - Query result for the chosen run or agent
+      - Record of provenance use in an incident or exercise
+
+  AC.14.5:
+    build: >-
+      Exercise your automated remediation at least once a year, as a discussion-based
+      tabletop or a live test. Include a review bot taken over by prompt injection,
+      secrets stolen through a fork pull request and a malicious AI-generated workflow
+      file. Record what failed and fix it.
+    why: >-
+      Automation that has never been run under realistic conditions often breaks on
+      details such as missing permissions or stale contact lists.
+    applies_when: >-
+      You have automated containment or remediation for AI-related pipeline
+      compromise.
+    test: >-
+      Check the date and scenarios of the last exercise. Confirm all three scenarios
+      were covered and that follow-up actions were tracked to completion.
+    evidence:
+      - Exercise plan and scenarios
+      - Exercise report dated within the last year
+      - Tracked follow-up actions

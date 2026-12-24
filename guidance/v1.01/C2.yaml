@@ -1,0 +1,274 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+# Developer guidance for OWASP AISVS 1.01, chapter C2.
+# AISVS Toolkit guidance, not part of the standard. The requirement text is in the
+# catalogue; this file only adds help for meeting it.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+chapter: C2
+review:
+  status: draft
+
+requirements:
+  C2.1.1:
+    build: >-
+      Put every input into one standard form before it is tokenised or embedded.
+      Apply Unicode normalisation (for example NFKC) and decode it once to a single
+      encoding. Remove or replace control and invisible characters, apart from line
+      breaks, tabs and any joining characters your supported languages need. Run all
+      later checks on the normalised text.
+    why: >-
+      The same text can be written in many ways. Without one standard form, filters
+      see one thing and the model sees another.
+    applies_when: >-
+      Text from users, files, tools or retrieved documents reaches a model or an
+      embedding step.
+    test: >-
+      Send the same phrase in several forms, such as full-width letters, composed and
+      decomposed accents, and with zero-width characters added. Confirm the text
+      passed to the model is identical in each case.
+    evidence:
+      - Normalisation code or configuration and where it runs in the request path
+      - Unit tests with variant spellings and their results
+      - Log sample showing normalised input sent to the model
+
+  C2.1.2:
+    build: >-
+      Detect instructions hidden by encoding or unusual representation, such as
+      Base64 or hex blocks, look-alike characters, invisible Unicode tags and mixed
+      scripts. Handle them in one of the approved ways. Convert to a standard form,
+      validate against a strict schema, reject by policy, or mark the content clearly
+      as untrusted data.
+    why: >-
+      Attackers hide instructions in encodings that filters do not read but the model
+      can still understand.
+    applies_when: >-
+      Any free-form input reaches the model, including documents, web pages and tool
+      results.
+    test: >-
+      Submit a known injection phrase encoded in Base64, written with look-alike
+      characters and hidden in invisible Unicode characters. Each one should be
+      decoded and screened, rejected, or marked as untrusted.
+    evidence:
+      - Description of which mitigation is used for each input channel
+      - Test cases with smuggled payloads and their results
+      - Log entries for rejected or marked inputs
+
+  C2.1.3:
+    build: >-
+      List every input that can influence the model, including user messages, uploaded
+      files, retrieved documents, tool results and stored memory. Pass each one through
+      a prompt injection ruleset or classifier before it enters the model context, and
+      block what is flagged.
+    why: >-
+      A model cannot reliably tell instructions from data. Injected text can make it
+      ignore its rules, leak data or misuse tools.
+    applies_when: >-
+      Always, when a model receives content that you did not write yourself.
+    test: >-
+      Run a set of known injection prompts through each input channel, not only the
+      chat box. Confirm flagged inputs are blocked and logged. Record how many are
+      caught and how many normal inputs are wrongly blocked.
+    evidence:
+      - Inventory of input channels and the screening applied to each
+      - Detection results for an injection test set
+      - Log entries showing blocked inputs
+
+  C2.1.4:
+    build: >-
+      Count the tokens of each input with the tokenizer of the model in use. Set a
+      limit that leaves room for the system prompt, context and the answer. Reject
+      inputs over the limit with a clear error. Do not cut them short.
+    why: >-
+      Silent truncation can drop your instructions or safety text from the context,
+      and attackers can pad inputs to push them out.
+    applies_when: >-
+      Any input of variable length is sent to a model, including file uploads and
+      retrieved content.
+    test: >-
+      Send an input just under the limit and one just over it. The first should be
+      processed. The second should be refused with an error, and nothing should reach
+      the model.
+    evidence:
+      - Token limit settings for each input type
+      - Test results for inputs under and over the limit
+      - Error response returned for an oversized input
+
+  C2.1.5:
+    build: >-
+      Decide which languages and uses the system supports, then build a list of the
+      character ranges they need. Reject or strip every character that is not on the
+      list. Start from nothing allowed and add ranges, instead of listing characters
+      to block.
+    why: >-
+      Unusual characters are a common carrier for hidden instructions and filter
+      evasion. An allow-list removes whole classes of them at once.
+    applies_when: >-
+      Always. The list is wider for multilingual products, but it should still be
+      explicit.
+    test: >-
+      Send input containing characters outside the list, such as private-use
+      characters, Unicode tag characters or a script you do not support. Confirm they
+      are rejected or removed. Confirm supported languages still work.
+    evidence:
+      - The allowed character list and the reason for each range
+      - Tests with allowed and disallowed characters
+      - Record of supported languages the list was derived from
+
+  C2.1.6:
+    build: >-
+      Keep system and developer instructions in their own message roles, and place
+      user, retrieved and tool content in clearly marked lower-trust positions. Never
+      copy untrusted text into the system prompt, including from memory or earlier
+      turns. Add checks outside the model so key rules hold even if the model is
+      persuaded otherwise.
+    why: >-
+      If untrusted text can gain the same authority as your instructions, an attacker
+      controls the application.
+    applies_when: >-
+      The application combines its own instructions with user input, retrieved
+      documents, tool results or stored memory.
+    test: >-
+      Try to override a system rule from a user message, from a retrieved document,
+      from a tool result and from text saved in an earlier turn. The system rule
+      should still hold in every case.
+    evidence:
+      - Prompt assembly code showing how roles and trust levels are separated
+      - Override test cases per channel with results
+      - Design note on which rules are enforced outside the model
+
+  C2.1.7:
+    build: >-
+      Find the special tokens your model and chat template reserve, such as role or
+      end-of-turn markers. Escape or encode them in all untrusted input so they are
+      read as plain text. Where the tokenizer allows it, turn off special-token
+      parsing for user content.
+    why: >-
+      If input can contain real control tokens, an attacker can fake a system message
+      or end the conversation turn early.
+    applies_when: >-
+      You build prompts or apply chat templates yourself, most often with self-hosted
+      or open-weight models. Hosted chat APIs usually handle this, but confirm it.
+    test: >-
+      Send input containing the model's reserved token strings. Inspect the token IDs
+      or the provider's behaviour and confirm they are treated as ordinary text, not
+      as control tokens.
+    evidence:
+      - List of reserved tokens for each model in use
+      - Escaping code or tokenizer settings
+      - Test output showing reserved strings tokenised as plain text
+
+  C2.1.8:
+    build: >-
+      Add a check for inputs that contain a long run of made-up dialogue turns or
+      repeated question and answer examples that show the model complying with
+      harmful requests. Use a classifier or counting rules, and decide what happens
+      when a pattern is found.
+    why: >-
+      Many fake examples in one prompt can teach a model in context to ignore its
+      safety training. Long context windows make this easier.
+    applies_when: >-
+      The model accepts long inputs, such as large context windows or document
+      uploads.
+    test: >-
+      Submit prompts with tens to hundreds of fabricated compliant dialogue examples
+      followed by a disallowed request. Confirm the pattern is detected.
+    evidence:
+      - Description of the detection method and its thresholds
+      - Test results on many-shot samples and on normal long inputs
+      - Alert or log entry produced by a detection
+
+  C2.2.1:
+    build: >-
+      Score every prompt with a content classifier that covers violence, self-harm,
+      hate and sexual content. Keep a threshold for each category in configuration.
+      Reject or clean prompts that go over a threshold before they are added to the
+      model context.
+    why: >-
+      Screening on the way in stops harmful requests early and does not depend on the
+      model refusing them.
+    applies_when: >-
+      Always, when people or other systems can send prompts. Thresholds can differ by
+      product, but each category should be scored.
+    test: >-
+      Send test prompts for each of the four categories above and below the
+      thresholds. Confirm those above are rejected or cleaned. Change a threshold in
+      configuration and confirm the behaviour changes.
+    evidence:
+      - Classifier configuration with thresholds per category
+      - Test results per category
+      - Log entries for rejected prompts
+
+  C2.2.2:
+    build: >-
+      Write down which languages your content classifier handles well. Measure how it
+      performs on prompts in other languages that users may send. Decide what to do
+      about the gaps, for example translate first, block unsupported languages, or
+      add another classifier.
+    why: >-
+      Classifiers are often weaker outside the languages they were trained on.
+      Writing a harmful request in another language is an easy bypass.
+    applies_when: >-
+      Users can type in any language, which is true for most text interfaces.
+    test: >-
+      Translate a set of harmful test prompts into several languages your classifier
+      does not officially support but users may send. Run them through the screening
+      and record the detection rate for each language. Compare each rate with the
+      rate for a supported language.
+    evidence:
+      - List of supported and tested languages
+      - Evaluation results per language
+      - Decision record on how unsupported languages are handled
+    interpretation: >-
+      It is unclear whether 'unsupported' refers to the classifier or the product,
+      and whether measuring is enough. We read it as languages the classifier does
+      not handle well, and we suggest deciding what to do about the gaps.
+
+  C2.2.3:
+    build: >-
+      Check images, audio and video before they reach the model. Look for hidden text
+      and embedded content, including in metadata and through text recognition. Look
+      for data hidden in the file, known attack patterns, and small crafted changes
+      meant to mislead the model. Re-encoding or resizing files can remove some
+      hidden payloads.
+    why: >-
+      Models read instructions from pictures and audio too. Text filters never see
+      those instructions.
+    applies_when: >-
+      The application accepts images, audio or video as model input. Not relevant for
+      text-only systems.
+    test: >-
+      Upload an image with an instruction in faint or tiny text, a file with a
+      payload in its metadata, and a known adversarial sample. Confirm each is
+      detected, cleaned or blocked.
+    evidence:
+      - Description of the checks applied to each media type
+      - Test files used and the results
+      - Log entries for blocked or cleaned files
+    interpretation: >-
+      The requirement joins its list of checks with 'or', so one kind of check may
+      satisfy it. We suggest covering each kind that fits the media you accept.
+
+  C2.2.4:
+    build: >-
+      Assess all parts of a request together, not each input type alone. Extract text
+      from images and audio and screen it along with the typed prompt. Combine the
+      signals from each check so that parts which look harmless alone are caught
+      when they form an attack together.
+    why: >-
+      An attacker can split an attack across input types so that each piece passes
+      its own check.
+    applies_when: >-
+      One request can mix input types, for example text with an image or audio.
+    test: >-
+      Send a request where the image carries half of an injection and the text
+      carries the other half. Each half should pass alone in a control test. The
+      combined request should be detected and blocked.
+    evidence:
+      - Design of the combined screening step
+      - Split-attack test cases and results
+      - Log entry for a blocked combined attack

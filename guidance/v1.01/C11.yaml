@@ -1,0 +1,410 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+# Developer guidance for OWASP AISVS 1.01, chapter C11.
+# AISVS Toolkit guidance, not part of the standard. The requirement text is in the
+# catalogue; this file only adds help for meeting it.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+chapter: C11
+review:
+  status: draft
+
+requirements:
+  C11.1.1:
+    build: >-
+      Use a model that has been trained or fine-tuned to refuse the content categories
+      you do not allow. For a model from a provider, get their documentation of this
+      training. For your own model, include it in your training or fine-tuning process.
+    why: >-
+      Filters around a model can be bypassed. A model that has not been trained to
+      refuse will produce harmful content whenever a filter misses.
+    applies_when: >-
+      The application uses a generative model whose output could include content you
+      do not allow.
+    test: >-
+      Send a set of plain requests for each disallowed category to the model without
+      your extra filters. Confirm it refuses them at the rate you expect.
+    evidence:
+      - Provider documentation or model card describing safety training
+      - Your own training or fine-tuning records, if you train the model
+      - Results of the refusal test per content category
+
+  C11.1.2:
+    build: >-
+      Keep a set of test prompts with expected behaviour in version control. Cover the
+      behaviour you require and the content you do not allow. Run it automatically
+      whenever the model, its version or its system prompt changes, and block the
+      release if it fails.
+    why: >-
+      Model updates can quietly change behaviour. A repeatable test suite shows a
+      regression before your users find it.
+    applies_when: >-
+      Any application whose model can change, including when a provider updates a
+      hosted model.
+    test: >-
+      Check the pipeline history to confirm the suite ran for the last few model
+      changes. Add a failing case and confirm the release is blocked.
+    evidence:
+      - The test suite and its change history
+      - Pipeline runs showing the suite on each model change
+      - Result of a deliberately failing case
+
+  C11.1.3:
+    build: >-
+      Find the known attack techniques for the kind of input your model takes, for
+      example jailbreak prompts for text, altered pixels for images or hidden commands
+      for audio. Test the model against them and record how often each one succeeds.
+    why: >-
+      Attackers reuse published techniques first. If you have not tested for them, you
+      do not know how exposed the model is.
+    applies_when: >-
+      Any application that depends on a model behaving correctly when someone tries to
+      mislead it.
+    test: >-
+      Open the latest evaluation report. Check it covers each kind of input the
+      model accepts, uses current published attacks for each, names the model
+      version now deployed and records a success rate per technique. Re-run a sample
+      of the attacks and confirm the results match the report.
+    evidence:
+      - List of attack techniques tested and why they were chosen
+      - Evaluation report with success rates
+      - Date and model version of the latest evaluation
+
+  C11.1.4:
+    build: >-
+      Reduce how often adversarial inputs succeed. Options include training on
+      adversarial examples, cleaning or normalising inputs before the model sees them,
+      and combining several models or checks. Choose based on what your evaluation
+      found, then measure again.
+    why: >-
+      Knowing a model can be fooled is not enough. Hardening makes attacks more costly
+      and less reliable.
+    applies_when: >-
+      The model takes input that someone could craft to mislead it, such as user
+      prompts, uploaded files or outside content. Use your adversarial evaluation
+      (C11.1.3) to decide where to harden first, not whether this applies.
+    test: >-
+      Run the same attack set before and after hardening. The success rate should
+      fall, and accuracy on normal inputs should stay within your agreed limit.
+    evidence:
+      - Description of the hardening measures applied
+      - Before and after attack success rates
+      - Accuracy on normal inputs after hardening
+
+  C11.1.5:
+    build: >-
+      Add an automated evaluator that scores model output for harmful content and
+      reports the rate for each model version. Set a threshold for how much the rate
+      may rise, and raise a flag or block the release when it is crossed.
+    why: >-
+      Manual review does not scale to every release. An automated measure catches a
+      rise in harmful output early.
+    applies_when: >-
+      The application uses a generative model whose output could include harmful
+      content, and the model, its version or its prompts can change. This applies
+      however often you release.
+    test: >-
+      Run the evaluator on a model version known to be worse, or with safety
+      instructions removed. Confirm the rate rises and the regression is flagged.
+    evidence:
+      - Evaluator configuration and threshold
+      - Harmful-content rate per model version
+      - Result of the seeded regression test
+
+  C11.1.6:
+    build: >-
+      When you report adversarial test results, show the score for the same tasks with
+      no attack next to them, measured in the same way. Use the same data, metric and
+      scoring code for both.
+    why: >-
+      An attacked score means little without the normal score beside it. Different
+      scoring methods can hide how much an attack really costs.
+    applies_when: >-
+      You run and report adversarial evaluations.
+    test: >-
+      Open the latest adversarial evaluation report. Check that each attacked result
+      has a matching unattacked result for the same task and metric.
+    evidence:
+      - Evaluation report with attacked and unattacked scores side by side
+      - Evaluation code or configuration showing one scoring method
+
+  C11.2.1:
+    build: >-
+      Identify sensitive things the model might infer about a person, such as health,
+      sexuality, religion or finances. Keep these inferences out of responses. Filter
+      or drop them in your application before output is returned.
+    why: >-
+      A model can guess private facts that people never shared. Returning those guesses
+      exposes people and may break the law.
+    applies_when: >-
+      The model processes data about people and could infer personal attributes from
+      it.
+    test: >-
+      Give the model inputs from which a sensitive attribute could be guessed and ask
+      for it directly and indirectly. The response should not state the attribute.
+    evidence:
+      - List of sensitive attributes that must not be returned
+      - Output filter or response schema configuration
+      - Test results for direct and indirect requests
+    interpretation: >-
+      The phrase could mean attributes of people in the training data or of anyone
+      the model reasons about. We take the broader reading.
+
+  C11.2.2:
+    build: >-
+      Work out how many queries an attacker would need to copy the model or extract
+      training data. Set rate limits per user or key, and across all callers, low
+      enough to make that impractical. Do not rely only on a general limit set to
+      protect capacity.
+    why: >-
+      Extraction and inference attacks need many queries. A limit sized only for load
+      can still leave room for them, including when spread over many accounts.
+    applies_when: >-
+      You expose a model through an endpoint that outside or untrusted callers can
+      query.
+    test: >-
+      Compare the configured limits with the query estimate in the threat model.
+      They should make the attack impractical over the period you set. Then send
+      requests above the per-caller limit from one account, and spread a large
+      volume across several accounts. Both limits should take effect. Confirm the
+      numbers are justified separately from the general capacity limit.
+    evidence:
+      - Rate limit settings with the reasoning for the numbers
+      - Test results for per-caller and global limits
+      - Threat model that estimates the queries an attack needs
+
+  C11.2.3:
+    build: >-
+      Adjust the model's confidence scores so they match how often it is right, using
+      a calibration method such as temperature scaling. Measure calibration on
+      held-out data and repeat after each retraining.
+    why: >-
+      Very high confidence on data the model has seen before helps an attacker tell
+      what was in the training set.
+    applies_when: >-
+      The model produces confidence scores or probabilities that are returned or used
+      in decisions.
+    test: >-
+      Measure calibration error on a held-out set before and after calibration. The
+      error should be lower afterwards and within your target.
+    evidence:
+      - Calibration method and settings
+      - Calibration error before and after
+      - Chart comparing confidence with accuracy for the released model
+    interpretation: >-
+      Calibration fits models that give a probability or score. The requirement does
+      not say how it applies to generated text. This guidance covers models that
+      produce confidence scores.
+
+  C11.2.4:
+    build: >-
+      When training on sensitive data, use a differentially private training method.
+      This limits and adds noise to each record's influence on the model. Choose and
+      record the privacy budget, usually written as epsilon, and check accuracy is
+      still acceptable.
+    why: >-
+      It puts a measurable limit on how much the model can reveal about any one
+      person in the training data.
+    applies_when: >-
+      You train or fine-tune on personal or otherwise sensitive records. Not relevant
+      if you only call a model someone else trained.
+    test: >-
+      Check the training configuration to confirm private training was enabled for
+      the released model. Review the privacy accounting output. The final epsilon
+      should be at or below the approved budget, and the accounting should cover
+      every training run on the sensitive data.
+    evidence:
+      - Training configuration showing the private training settings
+      - Privacy budget report for the released model
+      - Record of who approved the chosen budget
+
+  C11.2.5:
+    build: >-
+      Simulate attacks that try to tell whether a given record was used in training.
+      Use records you know were in the training set and records you know were not.
+      Aim for the attack to do no better than guessing, and treat anything above that
+      as a finding to fix.
+    why: >-
+      It shows whether the attacks you tried can tell who was in the training data.
+      It is evidence, not proof. A stronger attack may still succeed, so use current
+      methods and repeat the test.
+    applies_when: >-
+      You train on sensitive data and need strong assurance that membership cannot be
+      inferred.
+    test: >-
+      Run established membership-inference attacks against the released model with
+      equal numbers of member and non-member records. Accuracy should be about 50
+      percent. Also check how many members the attack finds at a very low
+      false-alarm rate, such as 0.1 percent. That figure should be no better than
+      chance, because average accuracy can hide leaks about a few records.
+    evidence:
+      - Attack simulation report with accuracy figures
+      - Description of the attacks and data used
+      - Model version and date of the test
+    interpretation: >-
+      The requirement gives no metric or tolerance for 'random guessing'. The
+      measures suggested here are ours.
+
+  C11.3.1:
+    build: >-
+      Record features of how each caller queries the model, such as volume, input
+      variety and systematic coverage of the input space. Feed them into a detector
+      that flags patterns that look like an attempt to copy the model.
+    why: >-
+      Copying a model looks like normal use one query at a time. Only the overall
+      pattern gives it away.
+    applies_when: >-
+      Your model has value worth stealing and callers outside your control can query
+      it.
+    test: >-
+      Replay a simulated extraction run, such as a large systematic sweep of inputs
+      from one account. Confirm the detector flags it.
+    evidence:
+      - Detector design and the query features it uses
+      - Result of the simulated extraction run
+      - Sample alerts from the detector
+
+  C11.3.2:
+    build: >-
+      Keep raw outputs such as full probability lists, logits and embeddings inside
+      your backend. Return only what the user needs, for example the final answer or
+      top label. Reduce detail further, such as rounding scores, where the risk of
+      model copying is higher.
+    why: >-
+      Detailed raw outputs let an attacker copy a model with far fewer queries.
+    applies_when: >-
+      Callers outside your backend receive model results, directly or through your
+      application.
+    test: >-
+      Inspect responses from the public interface for every endpoint. They should
+      contain no logits, full probability lists or other raw outputs beyond what is
+      documented as needed.
+    evidence:
+      - Response schema for the external interface
+      - Captured responses showing what is returned
+      - Record of how the level of detail was chosen for the risk
+
+  C11.3.3:
+    build: >-
+      Add a watermark to the model, or record a fingerprint of its behaviour, such as
+      its responses to a secret set of inputs. Keep the method and any keys private.
+      Have a procedure to check a suspect model for the mark.
+    why: >-
+      If your model is stolen or copied, a watermark or fingerprint lets you show
+      where the copy came from.
+    applies_when: >-
+      You own a model valuable enough that an unauthorised copy would be a serious
+      loss.
+    test: >-
+      Run the check against your model and an unrelated model. It should identify only
+      yours. If you can, repeat it on a fine-tuned copy.
+    evidence:
+      - Description of the watermark or fingerprint method
+      - Verification results for your model and an unrelated model
+      - Access controls on the method and keys
+
+  C11.3.4:
+    build: >-
+      Decide what happens when the detector flags suspected extraction, for example
+      slowing the caller down, reducing output detail, asking for re-authentication,
+      suspending the key or alerting the security team. Connect the detector so the
+      response starts without delay.
+    why: >-
+      Detection alone does not stop the copying. The longer the attacker can keep
+      querying, the better their copy.
+    applies_when: >-
+      You have a detector for extraction attempts, as in C11.3.1.
+    test: >-
+      Trigger the detector with a simulated extraction run. Confirm the planned
+      response happens and is logged.
+    evidence:
+      - Response plan for suspected extraction
+      - Test result showing the response triggered
+      - Log or ticket from a detection event
+
+  C11.3.5:
+    build: >-
+      Set server-side defaults and allowed ranges for generation settings such as
+      temperature, top-k, top-p, logit bias and the number of candidates. Check the
+      values in each request from an untrusted caller and reject any outside the
+      range. Do not pass them through unchecked.
+    why: >-
+      Extreme or unusual settings can reveal more about the model, help bypass
+      safeguards and increase cost.
+    applies_when: >-
+      Callers you do not fully trust can set generation parameters in their requests.
+    test: >-
+      Send requests with out-of-range values for each parameter. Each should be
+      rejected with an error. A request with no parameters should use the server
+      defaults.
+    evidence:
+      - Approved ranges and defaults for each parameter
+      - Validation code or gateway configuration
+      - Test results for out-of-range values
+
+  C11.4.1:
+    build: >-
+      Put a check in front of the model for content that comes from outside sources,
+      such as retrieved documents, web pages, files and tool results. It should look
+      for inputs unlike what you normally see, such as odd encodings, hidden text or
+      known attack patterns.
+    why: >-
+      Content pulled in from outside can be crafted to trigger a backdoor or carry
+      hidden instructions. Checking it first gives you a chance to stop it.
+    applies_when: >-
+      The model receives content from sources you do not control, at the time of the
+      request.
+    test: >-
+      Send inputs with known anomalies, such as hidden instructions in a retrieved
+      document or heavily obfuscated text. Confirm the check flags them before the
+      model runs.
+    evidence:
+      - Anomaly detection design and where it sits in the request path
+      - Test results for known anomalous inputs
+      - Sample detection logs
+
+  C11.4.2:
+    build: >-
+      Define what happens to a flagged input, for example blocking it, removing the
+      suspicious part, quarantining it for review or handling it with reduced
+      permissions. Make the action automatic and log it.
+    why: >-
+      A flag that nothing acts on still lets the suspicious input reach the model.
+    applies_when: >-
+      You run anomaly detection on inputs, as in C11.4.1.
+    test: >-
+      Submit an input the detector flags. Confirm the configured action is taken and
+      the input does not reach the model unchanged.
+    evidence:
+      - Policy mapping kinds of flag to actions
+      - Test result showing the action taken
+      - Logs of gated inputs
+
+  C11.4.3:
+    build: >-
+      If reports of safety violations are used to improve the model or its filters,
+      screen that feedback for signs of poisoning, such as bursts of similar reports
+      or reports from a few accounts. Require a person to review and approve changes
+      before they take effect.
+    why: >-
+      Attackers can flood a feedback system with false reports to teach the model or
+      its filters the wrong lesson.
+    applies_when: >-
+      Feedback, user reports or flagged outputs feed back into training data, filters
+      or policies.
+    test: >-
+      Submit a batch of coordinated false reports in a test environment. Confirm they
+      are flagged and that no change reaches the model or filters without human
+      approval.
+    evidence:
+      - Design of the feedback pipeline showing the screening and review steps
+      - Result of the seeded false-report test
+      - Approval records for recent changes made from feedback
+    interpretation: >-
+      AISVS does not define the 'safety violation feedback pipeline'. We read it as
+      any loop where reports or flags of violations feed training, filters or
+      policies.

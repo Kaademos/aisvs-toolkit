@@ -1,0 +1,107 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+# SPDX-License-Identifier: Apache-2.0
+
+# Licensing information for files that cannot carry their own SPDX header.
+# Checked by `uv run reuse lint`. See LICENSING.md for the policy in plain language.
+#
+# Rule of thumb when adding a path here:
+#   - software we wrote                      -> Apache-2.0
+#   - documentation and content we wrote     -> CC-BY-SA-4.0
+#   - anything containing AISVS text         -> CC-BY-SA-4.0, crediting The AISVS Project
+#   - templates adopters copy (starter kit)  -> CC0-1.0, no attribution needed
+
+version = 1
+
+# Exact copies of OWASP AISVS v1.01. Not modified by this project.
+[[annotations]]
+path = "catalog/sources/v1.01/*.md"
+precedence = "override"
+SPDX-FileCopyrightText = "2025-2026 The AISVS Project"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Catalogue generated from AISVS v1.01: an adaptation of the upstream text.
+[[annotations]]
+path = [
+    "catalog/json/**",
+    "catalog/yaml/**",
+    "catalog/csv/**",
+    "catalog/sources/v1.01/SOURCE.json",
+    # Workbooks contain the AISVS requirement text plus toolkit content.
+    "toolbox/excel/**",
+    "examples/**/*.xlsx",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "2025-2026 The AISVS Project",
+    "2026 AISVS Toolkit contributors",
+]
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Developer guidance as data. Our own text: it contains no AISVS requirement text.
+[[annotations]]
+path = "guidance/**/guidance.json"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 AISVS Toolkit contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Original software and configuration that cannot hold a comment header.
+[[annotations]]
+path = [
+    "catalog/schema/**",
+    "src/aisvs_toolkit/assessment/assessment.schema.json",
+    "src/aisvs_toolkit/guidance/*.schema.json",
+    "src/aisvs_toolkit/starter/profile.schema.json",
+    "src/aisvs_toolkit/evidence.schema.json",
+    "src/aisvs_toolkit/portal/assets/portal.html",
+    "uv.lock",
+    "NOTICE",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 AISVS Toolkit contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Third-party code built into the portal: js-yaml 4.3.3, unmodified, from npm.
+[[annotations]]
+path = "src/aisvs_toolkit/portal/assets/vendor/js-yaml.*"
+precedence = "override"
+SPDX-FileCopyrightText = "2011-2015 Vitaly Puzrin"
+SPDX-License-Identifier = "MIT"
+
+# The portal is one generated file. It holds the portal code (Apache-2.0), js-yaml
+# (MIT), the AISVS v1.01 requirement text and the toolkit guidance (CC BY-SA 4.0).
+[[annotations]]
+path = "portal/*.html"
+precedence = "override"
+SPDX-FileCopyrightText = [
+    "2025-2026 The AISVS Project",
+    "2026 AISVS Toolkit contributors",
+    "2011-2015 Vitaly Puzrin",
+]
+SPDX-License-Identifier = "Apache-2.0 AND CC-BY-SA-4.0 AND MIT"
+
+# Starter kit templates are dedicated to the public domain, so adopters can copy them
+# with no attribution duty. They carry no header, so there is nothing to keep or remove.
+# The starter kit README is documentation and has its own header.
+[[annotations]]
+path = [
+    "starter-kit/security/**",
+    "starter-kit/.circleci/**",
+    "starter-kit/.github/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 AISVS Toolkit contributors"
+SPDX-License-Identifier = "CC0-1.0"
+
+# GitHub shows the pull request template to authors verbatim, so it has no header.
+[[annotations]]
+path = ".github/pull_request_template.md"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 AISVS Toolkit contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Contributor Covenant 2.1, used unmodified apart from the contact method.
+[[annotations]]
+path = "CODE_OF_CONDUCT.md"
+precedence = "override"
+SPDX-FileCopyrightText = "2014-2021 Contributor Covenant contributors"
+SPDX-License-Identifier = "CC-BY-4.0"

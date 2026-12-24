@@ -1,0 +1,323 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: CC-BY-SA-4.0
+
+# Developer guidance for OWASP AISVS 1.01, chapter C3.
+# AISVS Toolkit guidance, not part of the standard. The requirement text is in the
+# catalogue; this file only adds help for meeting it.
+schema_version: "1.0.0"
+standard:
+  id: OWASP-AISVS
+  version: "1.01"
+chapter: C3
+review:
+  status: draft
+
+requirements:
+  C3.1.1:
+    build: >-
+      Keep a model registry that lists every model artefact running in any
+      deployment. For each one record its version, where it came from (provider, base
+      model, training run or download source) and where it is deployed. Update the
+      registry as part of the deployment process.
+    why: >-
+      You cannot patch, recall or investigate a model you do not know you are
+      running.
+    applies_when: >-
+      Always. For hosted models, record the provider, model name and version you
+      call.
+    test: >-
+      List the models that production really loads or calls, from deployment
+      configuration or runtime. Compare the list with the registry. Every model
+      should have an entry with its origin.
+    evidence:
+      - Registry export showing deployed models and their origin
+      - Comparison of running models with registry entries
+      - Deployment step that writes to the registry
+
+  C3.1.2:
+    build: >-
+      Sign every model artefact when it is produced or approved. That covers weights,
+      configuration, tokenizer files, base models, fine-tunes, adapters and safety or
+      policy models. Limit signing keys to named people or pipeline identities, and
+      keep the signatures with the artefacts.
+    why: >-
+      A signature shows who approved an artefact and that it has not changed since.
+      Unsigned parts, such as a tokenizer or adapter, are a way in for tampering.
+    applies_when: >-
+      You store, build or deploy model files. For hosted-only models it covers the
+      artefacts you control, such as adapters and configuration.
+    test: >-
+      Pick a deployed model and list all its artefacts. Verify the signature on each
+      one and check the signer is on the authorised list.
+    evidence:
+      - Signatures for each artefact of a released model
+      - List of authorised signers and how keys are protected
+      - Signing step in the build or release pipeline
+
+  C3.1.3:
+    build: >-
+      Verify signatures at two points. First when a deployment is admitted, for
+      example in the release pipeline or cluster admission control. Second when the
+      serving process loads the model. Refuse to deploy or load if a signature is
+      missing, invalid or from an unapproved signer.
+    why: >-
+      Signing only helps if something checks it. Checking at load time catches files
+      swapped after deployment.
+    applies_when: >-
+      You deploy and load model artefacts yourself.
+    test: >-
+      Try to deploy an unsigned model, and replace a file of a deployed model with a
+      changed copy and restart. Deployment should be refused and the load should
+      fail.
+    evidence:
+      - Admission policy or pipeline check configuration
+      - Load-time verification code or setting
+      - Results of the unsigned and tampered model tests
+
+  C3.2.1:
+    build: >-
+      Add an automated test stage that every model or model change must pass before
+      deployment. Include tests of how it handles malformed and hostile input, a
+      safety evaluation set, and checks that outputs are cleaned before use. Block
+      the release when the stage fails.
+    why: >-
+      A new model version can behave very differently from the last one. Automated
+      checks catch unsafe changes before users do.
+    applies_when: >-
+      Always, including when you switch to a new version of a hosted model.
+    test: >-
+      Review the pipeline for the three kinds of test. Make one test fail on purpose
+      and confirm the deployment is blocked.
+    evidence:
+      - Pipeline definition showing the test stage as a required gate
+      - Test results for the current production model
+      - Record of a blocked release or the forced-failure test
+
+  C3.2.2:
+    build: >-
+      After you quantise a trained model, run the same safety and alignment test
+      suite on the compressed file that you ran on the original. Compare the results
+      and only deploy the compressed model if it still passes.
+    why: >-
+      Reducing numeric precision changes model behaviour. Safety properties measured
+      on the original do not carry over automatically.
+    applies_when: >-
+      You quantise or otherwise compress models after training. Not relevant if you
+      only call hosted models.
+    test: >-
+      Compare the list of tests run on the quantised artefact with the list run on
+      the original. They should be the same suite. Check the results carry the hash
+      of the quantised artefact that is deployed, and are dated before its
+      deployment.
+    evidence:
+      - Evaluation report for the quantised artefact, with its hash
+      - Comparison with results for the original model
+      - Pipeline step that runs the suite after quantisation
+
+  C3.2.3:
+    build: >-
+      Pin the provider, model and version you use. Detect when any of them changes,
+      including provider-side updates behind an alias and changes in a routing or
+      gateway layer. When a change is detected, run your security evaluation again
+      before you keep using the model.
+    why: >-
+      Providers and routers can change the model behind a name. Your earlier test
+      results may no longer describe what you are running.
+    applies_when: >-
+      You call models through a provider API, gateway or router that can change the
+      model served.
+    test: >-
+      Change the pinned model version in a test environment. Confirm the change is
+      detected and that use is held until the security evaluation has run and passed.
+    evidence:
+      - Configuration showing pinned model identifiers
+      - Change detection mechanism and a sample notification
+      - Re-evaluation report triggered by a model change
+
+  C3.3.1:
+    build: >-
+      Release model changes gradually, for example to a small share of traffic first.
+      Define health and safety measures to watch, such as error rate or blocked
+      output rate, with thresholds. Roll back automatically when a threshold is
+      crossed.
+    why: >-
+      Problems with a model often show only under real traffic. Automatic rollback
+      limits how many users are affected.
+    applies_when: >-
+      You deploy model, prompt or configuration changes to production.
+    test: >-
+      In a test environment, deploy a version that breaks a monitored measure.
+      Confirm the rollout stops and returns to the previous version without manual
+      action.
+    evidence:
+      - Rollout configuration with rollback thresholds
+      - Record of the rollback test
+      - Deployment history showing staged rollouts
+
+  C3.3.2:
+    build: >-
+      Version everything that shapes model behaviour as one release. That includes
+      weights, adapters, tokenizer, system prompts, generation settings, safety
+      filters and related indices. Make rollback restore the whole set, not only the
+      weights.
+    why: >-
+      Rolling back the weights but keeping a newer prompt or filter leaves a mix that
+      was never tested.
+    applies_when: >-
+      You deploy models with any accompanying configuration, which is nearly always.
+    test: >-
+      Roll back in a test environment. Compare every component with the earlier
+      release manifest and confirm they all match.
+    evidence:
+      - Release manifest listing all versioned components
+      - Rollback procedure
+      - Comparison of state after a rollback test
+
+  C3.3.3:
+    build: >-
+      Give each model version that runs side by side its own AI-specific state. That
+      includes response and prompt caches, conversation memory, embedding indices and
+      adapter storage. Include the model version in cache keys, or use separate
+      instances.
+    why: >-
+      Shared state lets a faulty or compromised version affect the other, and makes
+      comparisons between versions unreliable.
+    applies_when: >-
+      You run more than one model version at once, for example in canary, A/B or
+      blue-green deployments.
+    test: >-
+      Run two versions in parallel. Write a cache entry or memory item through one
+      and confirm the other cannot read or reuse it.
+    evidence:
+      - Deployment configuration showing separate state per version
+      - Cache key design that includes the model version
+      - Result of the cross-version isolation test
+    interpretation: >-
+      AISVS does not define 'AI-specific shared resources'. The list of caches,
+      memory, indices and adapter storage is ours.
+
+  C3.4.1:
+    build: >-
+      Give development, staging and production their own AI components. That covers
+      self-hosted model endpoints, vector stores, caches, prompt stores and agent
+      memory. Where every environment must call the same hosted provider address,
+      use a separate key and a separate account or project for each. Do not point a
+      lower environment at production components.
+    why: >-
+      A shared component lets test data or a mistake in development reach production
+      users, and exposes production data to less protected environments.
+    applies_when: >-
+      You have more than one environment, which is the normal case.
+    test: >-
+      Review each environment's configuration for AI endpoints, data stores and
+      credentials. No credential or self-run component should appear in two
+      environments. From development, try to read a production secret and to reach a
+      production vector store or cache. Both attempts should be refused.
+    evidence:
+      - Environment configuration showing separate components and credentials
+      - Network or access policy between environments
+      - Result of the cross-environment access test
+    interpretation: >-
+      AISVS does not define 'AI-specific runtime components', and does not cover a
+      hosted provider whose address is the same for every environment. The component
+      list and the separate key and account approach are our reading.
+
+  C3.4.2:
+    build: >-
+      Run training and fine-tuning in accounts, networks and identities that are
+      separate from production. Move a finished model to production only through the
+      controlled release process. Do not give training jobs production credentials.
+    why: >-
+      Training runs large amounts of data and code that are harder to trust. Keeping
+      it apart stops a compromised training job from reaching live systems.
+    applies_when: >-
+      You train or fine-tune models. Not relevant if you only call hosted models
+      without fine-tuning.
+    test: >-
+      From a training job, try to reach a production service or data store. The
+      attempt should fail. Check that training identities hold no production
+      permissions.
+    evidence:
+      - Architecture diagram showing the separation
+      - Access policy for training identities
+      - Result of the connection test
+
+  C3.5.1:
+    build: >-
+      Give every model used in fine-tuning with human feedback (RLHF) a version in
+      the registry and a recorded hash or signature. That covers the base model, the
+      reward model and any other model in the run. Verify each one before the run
+      starts and record which versions were used.
+    why: >-
+      A swapped or altered reward model quietly changes what the final model learns
+      to prefer.
+    applies_when: >-
+      You fine-tune with reinforcement learning from human feedback or a similar
+      reward-driven method.
+    test: >-
+      Start a test run with a reward model file that does not match its recorded
+      hash. The run should refuse to start.
+    evidence:
+      - Registry entries for the models used in a run
+      - Verification log from the start of a training run
+      - Result of the mismatch test
+    interpretation: >-
+      We read 'models used in RLHF fine-tuning' as every model in the run: the base
+      model, the reward model and any others.
+
+  C3.5.2:
+    build: >-
+      Add automated checks to each reward-driven training stage that spot the model
+      gaming the reward. Watch for reward rising while independent quality or safety
+      measures fall, and for outputs that exploit quirks of the reward model. Stop
+      or flag the run when this happens.
+    why: >-
+      A model can learn to score well on the reward without doing what you want.
+      The result may be unsafe yet look like progress.
+    applies_when: >-
+      You fine-tune with a reward model or other automated reward signal.
+    test: >-
+      Run a test stage with a deliberately flawed reward that is easy to exploit.
+      Confirm the check detects the divergence and flags or stops the run.
+    evidence:
+      - Description of the detection measures and thresholds
+      - Monitoring output from a recent training run
+      - Result of the flawed-reward test
+
+  C3.5.3:
+    build: >-
+      At the end of each fine-tuning stage, hash or sign its output. At the start of
+      the next stage, verify that hash or signature before loading the artefact, and
+      stop the pipeline if it does not match.
+    why: >-
+      Later stages trust what earlier stages produce. One altered file in the middle
+      carries through to the final model.
+    applies_when: >-
+      Your fine-tuning pipeline has more than one stage that hands artefacts to the
+      next.
+    test: >-
+      Change the output of one stage in a test pipeline before the next stage
+      starts. The next stage should fail its check and not run.
+    evidence:
+      - Pipeline definition showing sign and verify steps between stages
+      - Verification logs from a pipeline run
+      - Result of the tamper test
+
+  C3.5.4:
+    build: >-
+      Register each saved fine-tuning checkpoint as its own artefact in the model
+      registry. Give it a unique identifier, a hash, and a link to the run, parent
+      model and data that produced it.
+    why: >-
+      Checkpoints are full models that can be deployed or stolen. If they are not
+      tracked, you cannot say which one is in use or where it came from.
+    applies_when: >-
+      Your fine-tuning jobs save checkpoints.
+    test: >-
+      List the checkpoint files in training storage and compare them with the
+      registry. Every checkpoint should have its own entry.
+    evidence:
+      - Registry entries for the checkpoints of a run
+      - Training job step that registers checkpoints
+      - Comparison of storage contents with the registry

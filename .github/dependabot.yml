@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Dependabot opens pull requests for outdated Python dependencies.
+# CI runs on CircleCI (.circleci/config.yml); this repository has no GitHub Actions.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build

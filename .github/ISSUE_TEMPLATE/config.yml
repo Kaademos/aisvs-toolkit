@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 AISVS Toolkit contributors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Kaademos/aisvs-toolkit/security/advisories/new
+    about: Please report security problems privately, not in a public issue.
+  - name: Problem with the wording of an AISVS requirement
+    url: https://github.com/OWASP/AISVS/issues
+    about: Requirement text is owned by the OWASP AISVS project. Raise wording issues there.
