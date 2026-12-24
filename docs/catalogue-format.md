@@ -11,7 +11,8 @@ same structure. The CSV file is a flat view of the same requirements.
 
 The format has its own version number, `schema_version`, which is separate from the AISVS
 version. It follows [semantic versioning](https://semver.org/): a field is only removed
-or changed in meaning in a new major version.
+or changed in meaning in a new major version. See the
+[compatibility policy](compatibility.md#file-formats).
 
 ## JSON and YAML
 

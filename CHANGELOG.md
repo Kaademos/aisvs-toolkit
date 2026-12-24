@@ -13,8 +13,41 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-No version has been tagged yet. The first tagged release will be v1.0.0. The headings
-below mark completed stages of the [roadmap](ROADMAP.md).
+Nothing yet.
+
+## [1.0.0] - 2026-12-24
+
+The first release. It was built in stages, shown by the headings below. The stage
+numbers were never released separately. From this release on, the
+[compatibility policy](docs/compatibility.md) applies.
+
+### Stage v1.0.0: First stable release
+
+#### Added
+
+- [Compatibility policy](docs/compatibility.md): what stays the same between releases
+  for file formats, commands, exit codes, exports, AISVS versions and Python versions
+- Format version rule in every reader. A file with the same major format version and
+  the same or an older minor version is read. A newer file is refused with a message
+  asking to upgrade, instead of being read in part. The portal applies the same rule
+  on import
+- `aisvs schema`: lists the file formats and their versions, or prints the JSON Schema
+  of one. The catalogue schema now ships inside the package
+- Integration test that takes one assessment through the command line tool, the
+  report, the JSON and CSV exports, the issue drafts, the workbook and the portal, and
+  requires the same numbers from each
+- CircleCI job that builds the package, installs it on its own and runs it outside the
+  repository
+- [Release guide](docs/releasing.md) for maintainers
+
+#### Changed
+
+- The starter kit's CI templates and all install instructions use the release tag
+  `v1.0.0` instead of the `develop` branch
+- The profile and evidence schemas accept any 1.x format version instead of exactly
+  `1.0.0`, so that later 1.x releases can read today's files and add optional fields.
+  The assessment schema, which accepted any version, now accepts 1.x only
+- Package metadata: version 1.0.0, status "Production/Stable"
 
 ### Stage v0.6.0: Self-service portal
 
@@ -214,4 +247,5 @@ below mark completed stages of the [roadmap](ROADMAP.md).
 
 - Rewrote the README around what is available today and how to use it.
 
-[Unreleased]: https://github.com/Kaademos/aisvs-toolkit/commits/develop
+[Unreleased]: https://github.com/Kaademos/aisvs-toolkit/compare/v1.0.0...develop
+[1.0.0]: https://github.com/Kaademos/aisvs-toolkit/releases/tag/v1.0.0

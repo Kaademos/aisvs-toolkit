@@ -23,17 +23,17 @@ results kept as files in the application's own repository.
 
 ## Install
 
-There is no package on PyPI yet. Install from GitHub with
+There is no package on PyPI. Install a release from GitHub with
 [pipx](https://pipx.pypa.io/) or [uv](https://docs.astral.sh/uv/):
 
 ```bash
-pipx install "git+https://github.com/Kaademos/aisvs-toolkit@develop"
+pipx install "git+https://github.com/Kaademos/aisvs-toolkit@v1.0.0"
 # or
-uv tool install "git+https://github.com/Kaademos/aisvs-toolkit@develop"
+uv tool install "git+https://github.com/Kaademos/aisvs-toolkit@v1.0.0"
 ```
 
-Replace `develop` with a commit SHA to pin a version. Release tags start at v1.0.0. You
-need Python 3.11 or newer.
+You need Python 3.11 or newer. `aisvs --version` shows what is installed. The
+[compatibility policy](compatibility.md) says what stays the same between releases.
 
 Inside a clone of this repository, use `uv run aisvs ...` instead.
 
@@ -297,7 +297,22 @@ the other version. When a new AISVS release is added to the toolkit, `aisvs diff
 Requirements are matched by ID. AISVS does not reuse identifiers, so a requirement that
 moved appears as one removed and one added.
 
+## aisvs schema
+
+Lists the file formats and their versions, or prints the JSON Schema of one. Use a
+schema to check files in your editor or in your own tooling.
+
+```bash
+aisvs schema                                   # list formats and versions
+aisvs schema assessment --output assessment.schema.json
+```
+
+The formats are `assessment`, `profile`, `evidence`, `catalog`, `guidance` and
+`architecture-profile`. See the [compatibility policy](compatibility.md#file-formats).
+
 ## Exit codes
+
+The exit codes are part of the stable interface.
 
 | Code | Meaning |
 | :---: | --- |

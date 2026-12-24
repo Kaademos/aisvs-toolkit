@@ -62,9 +62,13 @@ npx --yes markdownlint-cli2   # lint the Markdown (needs Node.js)
 
 | Branch | Purpose |
 | --- | --- |
-| `main` | Released, stable state |
+| `main` | Released, stable state. Every release is a tag on `main` |
 | `develop` | Integration branch for the next release |
 | `feat/...`, `fix/...`, `docs/...` | Short-lived branches for one change, opened against `develop` |
+
+A change to a file format, a command, an option or an exit code must follow the
+[compatibility policy](docs/compatibility.md). The release steps are in
+[releasing](docs/releasing.md).
 
 ## Commit messages
 

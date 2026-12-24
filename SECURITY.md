@@ -29,7 +29,9 @@ This is a volunteer-run project, so these are goals rather than guarantees.
 
 ## Supported versions
 
-The project is in pre-release. Only the latest commit on `main` is supported.
+Security fixes are made for the latest release only. Upgrade to the latest release to
+receive them. The [compatibility policy](docs/compatibility.md) explains what an upgrade
+may change.
 
 ## Scope
 

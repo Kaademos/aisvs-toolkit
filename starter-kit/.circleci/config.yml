@@ -6,10 +6,10 @@ version: 2.1
 parameters:
   aisvs-toolkit-ref:
     description: >-
-      Version of AISVS Toolkit to install. Replace the branch name with a full commit
-      SHA so the tool cannot change under you. Release tags start at v1.0.0.
+      Version of AISVS Toolkit to install: a release tag. For the strongest guarantee,
+      use the full commit SHA of that release instead, because a tag can be moved.
     type: string
-    default: "develop"
+    default: "v1.0.0"
 
 jobs:
   aisvs:

@@ -11,8 +11,9 @@ build on the same requirements catalogue.
 
 This is a plan, not a promise. Dates are deliberately left out.
 
-Work is merged on the `develop` branch as each stage is completed. The first tagged
-release will be v1.0.0; until then, the version numbers below mark stages of work.
+v1.0.0 is the first tagged release. The earlier version numbers below mark the stages
+of work that led to it; they were never released separately. From here on the project
+follows its [compatibility policy](docs/compatibility.md).
 
 ## Where we are
 
@@ -24,7 +25,7 @@ release will be v1.0.0; until then, the version numbers below mark stages of wor
 | v0.4.0 | Repository integration | Complete |
 | v0.5.0 | Security as code | Complete |
 | v0.6.0 | Self-service portal | Complete |
-| v1.0.0 | First stable release | Next |
+| v1.0.0 | First stable release | Complete |
 
 ## Releases in detail
 
@@ -87,7 +88,7 @@ A [starter kit](starter-kit/README.md) that a team copies into its own repositor
       a clone
 
 Not included: a CircleCI orb and a reusable GitHub workflow. Both need publishing under
-an account and are candidates for v1.0.0, when release tags exist to pin to.
+an account. The templates pin a release tag instead.
 
 ### v0.5.0: Security as code
 
@@ -115,8 +116,26 @@ place to share and review an assessment.
 
 ### v1.0.0: First stable release
 
-- [ ] All modules integrated, documented and tested
-- [ ] Stable file formats with a documented compatibility policy
+- [x] All modules integrated, documented and tested: one assessment is taken through
+      the command line tool, the report, the exports, the workbook and the portal in an
+      automated test, and all must give the same numbers
+- [x] Stable file formats with a documented
+      [compatibility policy](docs/compatibility.md): every format carries a version,
+      and the tools refuse a file they cannot read correctly instead of guessing
+- [x] `aisvs schema` prints the JSON Schema of each format
+- [x] Starter kit and install instructions pin the release tag
+- [x] The package is built and installed in CI on every change
+
+## After v1.0.0
+
+Not scheduled. Ideas that have come up while building:
+
+- Security practitioner sign-off of the guidance, chapter by chapter (every chapter is
+  marked Draft today)
+- AISVS 1.02 when it is released upstream
+- A package on PyPI
+- Evidence adapters for test runners other than pytest
+- A CircleCI orb and a reusable GitHub workflow
 
 ## Following new AISVS releases
 

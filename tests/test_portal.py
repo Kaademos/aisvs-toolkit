@@ -327,6 +327,9 @@ exceptions: [{id: EX-1, requirement: C2.1.1, expires_on: "not a date", evil: "x"
         ({"standard": {"id": "ASVS", "version": "1.01"}}, "does not say it is for OWASP AISVS"),
         (minimal_assessment(standard={"id": "OWASP-AISVS", "version": "9.99"}), "AISVS 9.99"),
         (minimal_assessment(application={}), "no application name"),
+        (minimal_assessment(schema_version="1.1.0"), "newer than this portal understands"),
+        (minimal_assessment(schema_version="2.0.0"), "newer than this portal understands"),
+        (minimal_assessment(schema_version="0.9.0"), "no longer reads"),
     ],
 )
 def test_unusable_files_are_refused_with_a_reason(data, document, message):

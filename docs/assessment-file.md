@@ -18,7 +18,12 @@ filled-in workbook.
 A complete example is in
 [`examples/customer-support-assistant/aisvs-assessment.yml`](../examples/customer-support-assistant/aisvs-assessment.yml).
 The format is defined by a
-[JSON Schema](../src/aisvs_toolkit/assessment/assessment.schema.json).
+[JSON Schema](../src/aisvs_toolkit/assessment/assessment.schema.json), which
+`aisvs schema assessment` also prints.
+
+`schema_version` is the version of this file format, currently `"1.0.0"`. Every 1.x
+release of AISVS Toolkit reads it. See the
+[compatibility policy](compatibility.md#file-formats).
 
 ## Minimal file
 

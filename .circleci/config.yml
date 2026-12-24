@@ -107,6 +107,36 @@ jobs:
       - store_artifacts:
           path: portal-test-output
 
+  package:
+    description: Build the package and use it from a clean install
+    docker:
+      - image: cimg/python:3.13
+    resource_class: small
+    steps:
+      - checkout
+      - install-dependencies
+      - run:
+          name: Build the source archive, and the wheel from that archive
+          command: uv build --out-dir dist
+      - run:
+          name: Install the wheel on its own and run it outside the repository
+          command: |
+            uv venv /tmp/clean
+            uv pip install --python /tmp/clean/bin/python dist/*.whl
+            repo="$PWD"
+            mkdir /tmp/app && cd /tmp/app
+            /tmp/clean/bin/aisvs --version
+            /tmp/clean/bin/aisvs schema
+            /tmp/clean/bin/aisvs schema catalog --output catalog.schema.json
+            /tmp/clean/bin/aisvs init --name ci-app --owner "CI" --architecture rag
+            /tmp/clean/bin/aisvs show C2.1.1
+            /tmp/clean/bin/aisvs validate
+            /tmp/clean/bin/aisvs export --format xlsx --output ci-app.xlsx
+            /tmp/clean/bin/aisvs portal --output portal.html
+            cmp portal.html "$repo/portal/aisvs-portal-v1.01.html"
+      - store_artifacts:
+          path: dist
+
   licensing:
     description: Check that every file states its licence (REUSE)
     docker:
@@ -141,5 +171,6 @@ workflows:
               python-version: ["3.11", "3.13"]
       - portal
       - portal-browser
+      - package
       - licensing
       - docs

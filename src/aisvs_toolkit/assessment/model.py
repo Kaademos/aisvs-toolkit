@@ -15,6 +15,8 @@ from typing import Any
 import jsonschema
 import yaml
 
+from aisvs_toolkit.formats import version_problem
+
 #: Assessment statuses, as stored in YAML and as shown in the workbook.
 STATUS_LABELS = {
     "verified": "Verified",
@@ -156,6 +158,8 @@ class Assessment:
 
 
 def parse_assessment(data: Any, source: str = "assessment") -> Assessment:
+    if problem := version_problem("assessment", data):
+        raise AssessmentError(f"{source}: {problem}")
     errors = sorted(
         jsonschema.Draft202012Validator(assessment_schema()).iter_errors(data),
         key=lambda e: list(e.absolute_path),

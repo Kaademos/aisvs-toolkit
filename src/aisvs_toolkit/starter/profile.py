@@ -16,6 +16,7 @@ import jsonschema
 import yaml
 
 from aisvs_toolkit.assessment.model import _load_yaml
+from aisvs_toolkit.formats import version_problem
 
 DEFAULT_PROFILE = "security/aisvs-profile.yml"
 DEFAULT_ASSESSMENT = "security/aisvs-assessment.yml"
@@ -42,6 +43,8 @@ def profile_schema() -> dict[str, Any]:
 
 
 def parse_profile(data: Any, source: str = "profile") -> Profile:
+    if problem := version_problem("profile", data):
+        raise ProfileError(f"{source}: {problem}")
     validator = jsonschema.Draft202012Validator(profile_schema())
     errors = sorted(validator.iter_errors(data), key=lambda e: list(e.absolute_path))
     if errors:

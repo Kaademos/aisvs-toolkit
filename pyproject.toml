@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aisvs-toolkit"
-version = "0.6.0"
+version = "1.0.0"
 description = "Tools that help development teams adopt the OWASP AI Security Verification Standard (AISVS)."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -16,10 +16,13 @@ license = "Apache-2.0"
 license-files = ["LICENSES/Apache-2.0.txt", "NOTICE"]
 keywords = ["aisvs", "owasp", "ai-security", "appsec", "verification"]
 classifiers = [
-  "Development Status :: 2 - Pre-Alpha",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
   "Intended Audience :: Information Technology",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Security",
 ]
 dependencies = [
@@ -32,6 +35,8 @@ dependencies = [
 [project.urls]
 Repository = "https://github.com/Kaademos/aisvs-toolkit"
 Changelog = "https://github.com/Kaademos/aisvs-toolkit/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/Kaademos/aisvs-toolkit/blob/main/docs/README.md"
+Issues = "https://github.com/Kaademos/aisvs-toolkit/issues"
 
 [project.scripts]
 aisvs = "aisvs_toolkit.cli:main"
@@ -54,6 +59,7 @@ packages = ["src/aisvs_toolkit"]
 # The layout under `_data` mirrors the repository. See src/aisvs_toolkit/data.py.
 [tool.hatch.build.targets.wheel.force-include]
 "catalog/json" = "aisvs_toolkit/_data/catalog/json"
+"catalog/schema" = "aisvs_toolkit/_data/catalog/schema"
 "profiles" = "aisvs_toolkit/_data/profiles"
 "guidance" = "aisvs_toolkit/_data/guidance"
 

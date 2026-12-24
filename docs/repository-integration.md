@@ -62,7 +62,7 @@ architectures: [rag]
 
 | Field | Required | Meaning |
 | --- | :---: | --- |
-| `schema_version` | Yes | Always `"1.0.0"` |
+| `schema_version` | Yes | Version of the file format, currently `"1.0.0"`. See the [compatibility policy](compatibility.md#file-formats) |
 | `standard.id`, `standard.version` | Yes | `OWASP-AISVS` and the AISVS version, in quotes: `"1.01"` |
 | `application.name`, `application.owner` | Yes | Name of the application and who is accountable for it |
 | `application.team`, `repository`, `environment`, `description` | No | `environment` is `Development`, `Staging` or `Production` |
@@ -109,16 +109,16 @@ Validation passed: 0 error(s), 1 warning(s)
 ```
 
 > [!IMPORTANT]
-> **Pin the toolkit version.** The templates install from the `develop` branch so that
-> they work as copied. Replace `develop` with a full commit SHA, so the tool cannot
-> change without you knowing. Find it with
-> `git ls-remote https://github.com/Kaademos/aisvs-toolkit develop`.
-> Release tags will be available from v1.0.0.
+> **The toolkit version is pinned.** The templates install release `v1.0.0`, so the
+> check does not change until you change that value. A tag can be moved, so for the
+> strongest guarantee use the commit SHA of the release instead. Find it with
+> `git ls-remote https://github.com/Kaademos/aisvs-toolkit "v1.0.0^{}"`.
+> The [compatibility policy](compatibility.md) says what an upgrade may change.
 
 To run the same check on your own machine, with [pipx](https://pipx.pypa.io/):
 
 ```bash
-pipx run --spec "git+https://github.com/Kaademos/aisvs-toolkit@develop" aisvs validate
+pipx run --spec "git+https://github.com/Kaademos/aisvs-toolkit@v1.0.0" aisvs validate
 ```
 
 ### What the check looks for
@@ -257,6 +257,4 @@ uv run aisvs-toolbox build \
   to copy.
 - The CircleCI template's steps were run in the container image it uses. The GitHub
   Actions template passes `actionlint` but has not been run on GitHub by this project.
-- Until release tags exist, `@develop` points at a moving branch. Use a commit ID
-  instead, for example `...aisvs-toolkit@<commit>`, when you need repeatable builds.
-- The file formats may still change before v1.0.0.
+- The toolkit is installed from GitHub. There is no package on PyPI.

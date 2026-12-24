@@ -26,6 +26,7 @@ Start here to find the right guide.
 | [Assessment file format](assessment-file.md) | Keeping an assessment as a YAML file and turning it into a workbook |
 | [Getting started with the catalogue](getting-started.md) | Using the requirements as data in a spreadsheet, on the command line and in code |
 | [Catalogue format](catalogue-format.md) | Every field in the JSON, YAML and CSV files |
+| [Compatibility policy](compatibility.md) | What stays the same between releases: file formats, commands, exit codes, AISVS versions |
 | [Licensing](../LICENSING.md) | What you may do with the code and the catalogue |
 
 ## For maintainers and contributors
@@ -35,10 +36,12 @@ Start here to find the right guide.
 | [Maintaining the catalogue](maintaining-the-catalogue.md) | How the catalogue is built and how to add a new AISVS release |
 | [Profiles](../profiles/README.md) | How the applicability questionnaire maps answers to chapters |
 | [Guidance folder](../guidance/README.md) | How the guidance files are organised and how to change them |
+| [Releasing](releasing.md) | How a release is checked, tagged and published |
 | [Contributing](../CONTRIBUTING.md) | Environment setup, checks, commit and pull request rules |
 | [Roadmap](../ROADMAP.md) | Planned releases |
 | [Changelog](../CHANGELOG.md) | What has changed |
 
-## Coming later
+## Stability
 
-A guide for the self-service portal will be added here when it is released. See the [roadmap](../ROADMAP.md).
+AISVS Toolkit 1.0.0 is a stable release. The
+[compatibility policy](compatibility.md) lists what you can rely on between releases.

@@ -20,7 +20,9 @@ from typing import Any
 
 import jsonschema
 
-SCHEMA_VERSION = "1.0.0"
+from aisvs_toolkit.formats import FORMATS, version_problem
+
+SCHEMA_VERSION = FORMATS["evidence"].version
 NOTE = (
     "Automated test results. A passing test is evidence for the behaviour it checks, "
     "not proof that the whole requirement is met."
@@ -93,6 +95,8 @@ def build_document(
 
 
 def parse_evidence(data: Any, source: str = "evidence") -> Evidence:
+    if problem := version_problem("evidence", data):
+        raise EvidenceError(f"{source}: {problem}")
     errors = sorted(
         jsonschema.Draft202012Validator(evidence_schema()).iter_errors(data),
         key=lambda e: list(e.absolute_path),

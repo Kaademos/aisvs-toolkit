@@ -6,7 +6,11 @@
   "type": "object",
   "required": ["schema_version", "standard", "requirements"],
   "properties": {
-    "schema_version": { "const": "1.0.0" },
+    "schema_version": {
+      "description": "Version of this file format (semantic versioning). Files with the same major version stay readable. Not the AISVS version or the toolkit version.",
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$"
+    },
     "standard": {
       "type": "object",
       "required": ["id", "version"],

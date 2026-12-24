@@ -31,6 +31,11 @@
   const STATES = ["Open", "In progress", "Done"];
   const EXPIRY_NOTICE_DAYS = 30;
   const DATE = /^\d{4}-\d{2}-\d{2}$/;
+  // Version of the assessment file format this portal reads and writes. Files with the
+  // same major version and the same or an older minor version are read.
+  const FORMAT_VERSION = "1.0.0";
+  const FORMAT_MAJOR = 1;
+  const FORMAT_MINOR = 0;
 
   const APPLICATION_FIELDS = [
     "name", "repository", "owner", "team", "environment", "architecture",
@@ -276,6 +281,18 @@
         problems: [`The file is for AISVS ${version || "?"}. This portal holds AISVS ${catalog.standard.version}.`],
       };
     }
+    const format = /^(\d+)\.(\d+)\.\d+$/.exec(typeof data.schema_version === "string" ? data.schema_version : "");
+    if (format && (Number(format[1]) !== FORMAT_MAJOR || Number(format[2]) > FORMAT_MINOR)) {
+      const newer = Number(format[1]) >= FORMAT_MAJOR;
+      return {
+        doc: null,
+        problems: [
+          newer
+            ? `The file uses format ${data.schema_version}, which is newer than this portal understands (${FORMAT_VERSION}). Use a newer portal.`
+            : `The file uses format ${data.schema_version}, which this portal no longer reads (it reads ${FORMAT_MAJOR}.x).`,
+        ],
+      };
+    }
     const application = {};
     const sourceApp = isObject(data.application) ? data.application : {};
     for (const field of APPLICATION_FIELDS) {
@@ -328,7 +345,7 @@
       problems.push(`Results for IDs that are not active requirements were dropped: ${dropped.join(", ")}.`);
     }
     const doc = {
-      schema_version: "1.0.0",
+      schema_version: FORMAT_VERSION,
       standard: { id: "OWASP-AISVS", version },
       application,
       target_level: level,
@@ -376,7 +393,7 @@
     const capabilities = {};
     for (const capability of questionnaire.capabilities) capabilities[capability.id] = false;
     return {
-      schema_version: "1.0.0",
+      schema_version: FORMAT_VERSION,
       standard: { id: "OWASP-AISVS", version: catalog.standard.version },
       application: { name },
       target_level: 1,

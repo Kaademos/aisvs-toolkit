@@ -96,8 +96,11 @@ uv run aisvs-catalog --version 1.01 fetch --commit <new-commit-hash>
 
 ## Changing the file format
 
+The [compatibility policy](compatibility.md#file-formats) applies.
+
 - Adding an optional field: raise the minor part of `SCHEMA_VERSION` in
-  `src/aisvs_toolkit/catalog/model.py` and update the schema and
-  [catalogue format](catalogue-format.md).
+  `src/aisvs_toolkit/catalog/model.py` and of the `catalog` entry in
+  `src/aisvs_toolkit/formats.py`, and update the schema and
+  [catalogue format](catalogue-format.md). This needs a minor release of the toolkit.
 - Removing or renaming a field, or changing its meaning: raise the major part and
-  describe the migration in the changelog.
+  describe the migration in the changelog. This needs a major release of the toolkit.

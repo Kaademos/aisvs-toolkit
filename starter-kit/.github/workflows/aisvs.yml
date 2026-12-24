@@ -13,9 +13,9 @@ permissions:
   contents: read
 
 env:
-  # Version of AISVS Toolkit to install. Replace the branch name with a full commit SHA
-  # so the tool cannot change under you. Release tags start at v1.0.0.
-  AISVS_TOOLKIT_REF: develop
+  # Version of AISVS Toolkit to install: a release tag. For the strongest guarantee, use
+  # the full commit SHA of that release instead, because a tag can be moved.
+  AISVS_TOOLKIT_REF: v1.0.0
 
 jobs:
   validate:

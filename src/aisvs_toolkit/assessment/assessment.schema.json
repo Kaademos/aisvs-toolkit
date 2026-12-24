@@ -7,7 +7,11 @@
   "additionalProperties": false,
   "required": ["schema_version", "standard", "application", "target_level", "capabilities"],
   "properties": {
-    "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "schema_version": {
+      "description": "Version of this file format (semantic versioning). Files with the same major version stay readable. Not the AISVS version or the toolkit version.",
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$"
+    },
     "standard": {
       "type": "object",
       "additionalProperties": false,

@@ -10,7 +10,7 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 [![CircleCI](https://dl.circleci.com/status-badge/img/gh/Kaademos/aisvs-toolkit/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/Kaademos/aisvs-toolkit/tree/main)
 [![AISVS version](https://img.shields.io/badge/OWASP%20AISVS-v1.01-blue)](https://github.com/OWASP/AISVS/tree/v1.01/1.01/en)
-[![Status](https://img.shields.io/badge/status-early%20development%20(v0.6.0)-orange)](ROADMAP.md)
+[![Release](https://img.shields.io/badge/release-v1.0.0-brightgreen)](CHANGELOG.md)
 [![Code licence](https://img.shields.io/badge/code%20licence-Apache%202.0-blue)](LICENSES/Apache-2.0.txt)
 [![Content licence](https://img.shields.io/badge/content%20licence-CC%20BY--SA%204.0-green)](LICENSES/CC-BY-SA-4.0.txt)
 [![REUSE 3.3](https://img.shields.io/badge/REUSE-3.3%20checked%20in%20CI-brightgreen)](LICENSING.md#how-licences-are-recorded)
@@ -35,7 +35,8 @@ files and checks that run in your own repository.
 
 ## What is available today
 
-The project is built in stages. Only the items marked **Available** exist right now.
+Version 1.0.0 is the first stable release. Its file formats and commands are covered by
+a [compatibility policy](docs/compatibility.md).
 
 | Module | What it gives you | Status |
 | --- | --- | --- |
@@ -44,7 +45,7 @@ The project is built in stages. Only the items marked **Available** exist right 
 | [Developer guidance](docs/developer-guidance.md) | For each requirement: what to build, why, how to test it and what evidence to keep. Plus architecture profiles and verification examples | **Available** |
 | [Starter kit for your repository](docs/repository-integration.md) | Application profile, a CI check for CircleCI and GitHub Actions, issue drafts for gaps, and a pull request checklist | **Available** |
 | [`aisvs` command line tool](docs/cli.md) | Create, scope, record, check, report on and export an assessment, and compare AISVS versions. Keeps automated test results apart from reviewed status | **Available** |
-| Self-service portal | Browser-based assessment and portfolio view | Planned for v0.6.0 |
+| [Self-service portal](docs/portal.md) | One HTML file that runs an assessment in your browser, with no server, and shows all your applications side by side | **Available** |
 
 See the [roadmap](ROADMAP.md) for details.
 
@@ -112,7 +113,7 @@ uploaded: your answers stay in your browser until you download them. See the
 ## Work from the command line
 
 ```bash
-pipx install "git+https://github.com/Kaademos/aisvs-toolkit@develop"
+pipx install "git+https://github.com/Kaademos/aisvs-toolkit@v1.0.0"
 
 aisvs init --name my-app --owner "My team" --architecture rag   # create the files
 aisvs scope --level 1                                           # what to review first

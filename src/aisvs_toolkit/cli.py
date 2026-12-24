@@ -13,7 +13,9 @@ validate    check the profile and assessment for integrity problems
 report      write a Markdown report
 export      export the assessment as CSV, JSON or an Excel workbook
 issues      draft an issue for each failed or partial requirement
+portal      write the browser portal as one HTML file
 diff        compare two versions of AISVS
+schema      list the file formats, or print the JSON Schema of one
 ==========  ===========================================================
 """
 
@@ -41,6 +43,7 @@ from aisvs_toolkit.diff import diff_catalogs
 from aisvs_toolkit.diff import render as render_diff
 from aisvs_toolkit.edit import set_results
 from aisvs_toolkit.evidence import Evidence, EvidenceError, load_evidence
+from aisvs_toolkit.formats import FORMATS
 from aisvs_toolkit.guidance.model import GuidanceError
 from aisvs_toolkit.guidance.profiles import load_profile as load_architecture
 from aisvs_toolkit.guidance.render import requirement_text
@@ -563,6 +566,17 @@ def cmd_diff(args: argparse.Namespace) -> int:
 # --------------------------------------------------------------------------- parser
 
 
+def cmd_schema(args: argparse.Namespace) -> int:
+    if args.name is None:
+        width = max(len(name) for name in FORMATS)
+        lines = [f"{f.name:<{width}}  {f.version}  {f.title}" for f in FORMATS.values()]
+        _write("\n".join(lines) + "\n", args.output)
+        return 0
+    schema = FORMATS[args.name].load_schema()
+    _write(json.dumps(schema, indent=2, ensure_ascii=False) + "\n", args.output)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="aisvs",
@@ -715,6 +729,11 @@ def build_parser() -> argparse.ArgumentParser:
     diff.add_argument("--format", choices=("markdown", "json"), default="markdown")
     output(diff)
     diff.set_defaults(func=cmd_diff)
+
+    schema = sub.add_parser("schema", help="list the file formats, or print the JSON Schema of one")
+    schema.add_argument("name", nargs="?", choices=tuple(FORMATS), help="format to print")
+    output(schema)
+    schema.set_defaults(func=cmd_schema)
     return parser
 
 
