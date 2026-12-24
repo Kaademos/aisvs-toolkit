@@ -260,10 +260,49 @@ def cmd_init(args: argparse.Namespace) -> int:
     )
     print(f"Wrote {profile_path}")
     print(f"Wrote {assessment_path}")
+    ci = args.ci
+    if ci is None and interactive:
+        answer = _ask("Add a CI check? (circleci, github or none)", "none").lower()
+        if answer not in ("circleci", "github", "none"):
+            raise UsageError("the CI check must be circleci, github or none")
+        ci = answer
+    wanted = list(CI_FILES.get(ci or "none", ()))
+    if args.github_templates:
+        wanted += GITHUB_TEMPLATES
+    _copy_templates(args.repository, wanted)
     if level < suggested:
         print(f"Note: the questionnaire suggests at least level {suggested} for these answers.")
     print("Next: run 'aisvs scope' to see which requirements to review first.")
     return 0
+
+
+#: Files `aisvs init` can add next to the profile, by path in the repository.
+CI_FILES = {
+    "circleci": (".circleci/config.yml",),
+    "github": (".github/workflows/aisvs.yml",),
+    "none": (),
+}
+GITHUB_TEMPLATES = [
+    ".github/pull_request_template.md",
+    ".github/ISSUE_TEMPLATE/aisvs-requirement.yml",
+]
+_STARTER_KIT = "https://github.com/Kaademos/aisvs-toolkit/tree/main/starter-kit"
+
+
+def _copy_templates(repository: Path, names: list[str]) -> None:
+    """Copy starter kit files. A file that already exists is never overwritten."""
+    source = data.data_root() / "starter-kit"
+    for name in names:
+        target = repository / name
+        if target.exists():
+            print(
+                f"Left {target} alone: it already exists. "
+                f"Merge in the contents of {_STARTER_KIT}/{name}"
+            )
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((source / name).read_bytes())
+        print(f"Wrote {target}")
 
 
 # ---------------------------------------------------------------------------- scope
@@ -641,7 +680,19 @@ def build_parser() -> argparse.ArgumentParser:
         help="capability the application has, for example sensitive_data. May be repeated",
     )
     init.add_argument("--aisvs-version", default=data.DEFAULT_VERSION, help="default: %(default)s")
-    init.add_argument("--force", action="store_true", help="overwrite existing files")
+    init.add_argument(
+        "--force", action="store_true", help="overwrite an existing profile and assessment"
+    )
+    init.add_argument(
+        "--ci",
+        choices=tuple(CI_FILES),
+        help="also add a CI check that runs 'aisvs validate'. An existing CI file is kept",
+    )
+    init.add_argument(
+        "--github-templates",
+        action="store_true",
+        help="also add a pull request checklist and an issue form for GitHub",
+    )
     init.set_defaults(func=cmd_init)
 
     scope = sub.add_parser("scope", help="list the requirements to review, most relevant first")

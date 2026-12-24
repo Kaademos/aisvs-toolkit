@@ -26,6 +26,7 @@ follows its [compatibility policy](docs/compatibility.md).
 | v0.5.0 | Security as code | Complete |
 | v0.6.0 | Self-service portal | Complete |
 | v1.0.0 | First stable release | Complete |
+| v1.1.0 | Easier to adopt | Complete |
 
 ## Releases in detail
 
@@ -126,14 +127,26 @@ place to share and review an assessment.
 - [x] Starter kit and install instructions pin the release tag
 - [x] The package is built and installed in CI on every change
 
-## After v1.0.0
+### v1.1.0: Easier to adopt
+
+- [x] Package on PyPI: `pipx install aisvs-toolkit`
+- [x] `aisvs init --ci circleci|github` sets up the profile, the assessment and the CI
+      check in one command, and `--github-templates` adds the checklist and issue form
+- [x] README rebuilt around three ways to start: browser, spreadsheet, repository
+- [x] [Start here](docs/start-here.md) page, [ten-minute walkthrough](docs/walkthrough.md)
+      and [glossary](docs/glossary.md), written for people new to AISVS
+- [x] Step-by-step portal setup, including how a team hosts its own copy
+
+Not included: a hosted copy of the portal. This project has nowhere to host one.
+Hosting your own takes a few minutes; see the [portal guide](docs/portal.md#set-it-up-for-a-team).
+
+## Later
 
 Not scheduled. Ideas that have come up while building:
 
 - Security practitioner sign-off of the guidance, chapter by chapter (every chapter is
   marked Draft today)
 - AISVS 1.02 when it is released upstream
-- A package on PyPI
 - Evidence adapters for test runners other than pytest
 - A CircleCI orb and a reusable GitHub workflow
 

@@ -10,8 +10,25 @@ Keep an application's AISVS status in its own repository, next to the code, and 
 in CI. A spreadsheet is a good way to start; files in the repository are easier to keep
 up to date, review and automate.
 
-This guide is for a team that owns an AI application. You need Python 3.11 or newer in
-CI. You do not need a clone of AISVS Toolkit.
+This guide is for a team that owns an AI application. You need Python 3.11 or newer.
+
+## The short version
+
+```bash
+pipx install aisvs-toolkit
+cd your-application
+aisvs init --ci circleci --github-templates
+```
+
+`aisvs init` asks for the application's name and owner and ten yes/no questions, then
+creates the files shown below. Use `--ci github` for GitHub Actions, or leave `--ci`
+out if you do not want a CI check yet. Commit the files and open a pull request: the
+check should pass with nothing assessed yet.
+
+A CI file you already have is never replaced. `aisvs init` tells you which
+[starter kit](../starter-kit/README.md) file to merge in by hand.
+
+The rest of this guide explains each file.
 
 ## What you add to your repository
 
@@ -26,9 +43,8 @@ your-application/
     └── pull_request_template.md
 ```
 
-All of these are in the [starter kit](../starter-kit/README.md), ready to copy. The
-two files under `security/` can also be created with `aisvs init`; see the
-[command reference](cli.md).
+`aisvs init` creates them. They are also in the
+[starter kit](../starter-kit/README.md), if you prefer to copy them by hand.
 
 ## 1. Describe the application
 
@@ -86,14 +102,15 @@ That way a capability cannot be switched on in one file and forgotten in the oth
 
 ## 3. Check it in CI
 
-Copy one of the CI files from the starter kit:
+`aisvs init --ci circleci` or `--ci github` adds the CI file. To add it by hand, copy
+one from the starter kit:
 
 | CI system | File |
 | --- | --- |
 | CircleCI | [`.circleci/config.yml`](../starter-kit/.circleci/config.yml) |
 | GitHub Actions | [`.github/workflows/aisvs.yml`](../starter-kit/.github/workflows/aisvs.yml) |
 
-Both install AISVS Toolkit from GitHub and run one command:
+Both install AISVS Toolkit from PyPI and run one command:
 
 ```bash
 aisvs validate
@@ -109,16 +126,15 @@ Validation passed: 0 error(s), 1 warning(s)
 ```
 
 > [!IMPORTANT]
-> **The toolkit version is pinned.** The templates install release `v1.0.0`, so the
-> check does not change until you change that value. A tag can be moved, so for the
-> strongest guarantee use the commit SHA of the release instead. Find it with
-> `git ls-remote https://github.com/Kaademos/aisvs-toolkit "v1.0.0^{}"`.
-> The [compatibility policy](compatibility.md) says what an upgrade may change.
+> **The toolkit version is pinned.** The CI file installs one exact version, so the
+> check does not change until you change that value. PyPI never lets a published
+> version be replaced. The [compatibility policy](compatibility.md) says what an
+> upgrade may change.
 
 To run the same check on your own machine, with [pipx](https://pipx.pypa.io/):
 
 ```bash
-pipx run --spec "git+https://github.com/Kaademos/aisvs-toolkit@v1.0.0" aisvs validate
+pipx run --spec aisvs-toolkit aisvs validate
 ```
 
 ### What the check looks for
@@ -257,4 +273,4 @@ uv run aisvs-toolbox build \
   to copy.
 - The CircleCI template's steps were run in the container image it uses. The GitHub
   Actions template passes `actionlint` but has not been run on GitHub by this project.
-- The toolkit is installed from GitHub. There is no package on PyPI.
+- `aisvs init` never changes a CI file that already exists. Merge the job in by hand.

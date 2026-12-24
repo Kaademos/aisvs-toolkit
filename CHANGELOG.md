@@ -15,6 +15,42 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.1.0] - 2026-12-24
+
+Makes the toolkit easier to start with. Nothing that worked in 1.0.0 changes.
+
+### Added
+
+- Package on PyPI: `pipx install aisvs-toolkit`
+- `aisvs init --ci circleci|github` also adds a CI check, and `--github-templates`
+  adds the pull request checklist and the issue form. Asked as a question when run in
+  a terminal. A file that already exists is never replaced
+- [Start here](docs/start-here.md) page, [ten-minute walkthrough](docs/walkthrough.md)
+  and [glossary](docs/glossary.md)
+- Step-by-step portal setup, for one person and for a team, including hosting on GitHub
+  Pages or an internal web server
+- Portal screenshots in the documentation
+
+### Changed
+
+- README rebuilt around three ways to start: browser, spreadsheet and repository
+- The starter kit's CI templates and all install instructions use PyPI and an exact
+  version, instead of installing from GitHub by tag. The template variable is now
+  `aisvs-toolkit-version` (CircleCI) and `AISVS_TOOLKIT_VERSION` (GitHub Actions).
+  Copies you already made keep working
+- The package's licence metadata now names every licence of the material inside it:
+  Apache-2.0, CC BY-SA 4.0, CC0 1.0 and MIT. Version 1.0.0 named Apache-2.0 only. The
+  licences themselves have not changed
+- The README shown on PyPI has working links
+
+### Fixed
+
+- The portal and its guide said that data is kept "for this copy of the file only".
+  That is wrong for Chrome and Edge when the portal is opened as a file from disk:
+  those browsers keep one storage area for all local files, so another local web page
+  could read it. The text is corrected, with advice to use a web address of its own
+  for regular or team use. The portal's behaviour has not changed
+
 ## [1.0.0] - 2026-12-24
 
 The first release. It was built in stages, shown by the headings below. The stage
@@ -247,5 +283,6 @@ numbers were never released separately. From this release on, the
 
 - Rewrote the README around what is available today and how to use it.
 
-[Unreleased]: https://github.com/Kaademos/aisvs-toolkit/compare/v1.0.0...develop
+[Unreleased]: https://github.com/Kaademos/aisvs-toolkit/compare/v1.1.0...develop
+[1.1.0]: https://github.com/Kaademos/aisvs-toolkit/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Kaademos/aisvs-toolkit/releases/tag/v1.0.0

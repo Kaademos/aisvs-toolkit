@@ -4,12 +4,12 @@
 version: 2.1
 
 parameters:
-  aisvs-toolkit-ref:
+  aisvs-toolkit-version:
     description: >-
-      Version of AISVS Toolkit to install: a release tag. For the strongest guarantee,
-      use the full commit SHA of that release instead, because a tag can be moved.
+      Version of AISVS Toolkit to install from PyPI. The check does not change until
+      you change this value.
     type: string
-    default: "v1.0.0"
+    default: "1.1.0"
 
 jobs:
   aisvs:
@@ -23,7 +23,7 @@ jobs:
           name: Install AISVS Toolkit
           command: >-
             pip install --user
-            "aisvs-toolkit @ git+https://github.com/Kaademos/aisvs-toolkit@<< pipeline.parameters.aisvs-toolkit-ref >>"
+            "aisvs-toolkit==<< pipeline.parameters.aisvs-toolkit-version >>"
       - run:
           name: Validate security/aisvs-profile.yml and the assessment
           # Add --strict to fail on warnings as well as errors.
